@@ -1,14 +1,156 @@
-.produto-content div {
-  display: flex;
-  justify-content: center;
+/* =========================================================
+   ECO-MERCADO · QUEM SOMOS
+   Complementa o home.css (mesma identidade da landing page)
+   ========================================================= */
+
+.topo-sobre {
+  padding-bottom: 120px;
+}
+
+.topo-sobre .img-topo-site img {
+  width: min(320px, 75%);
+}
+
+/* destaque principal: logo + missão */
+.valor-destaque {
+  display: grid;
+  grid-template-columns: auto 1fr;
   align-items: center;
+  gap: 48px;
+  padding: 48px 56px;
+  border-radius: 40px;
+  background: linear-gradient(135deg, rgba(152, 251, 152, 0.45), rgba(236, 248, 229, 0.85));
+  border: 1px solid rgba(46, 139, 87, 0.12);
+  position: relative;
+  overflow: hidden;
 }
 
-.produto-content {
-  width: 100%;
-  text-align: center;
+.valor-destaque::before {
+  content: "";
+  position: absolute;
+  width: 380px;
+  height: 380px;
+  right: -120px;
+  top: -140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.75), transparent 70%);
+  pointer-events: none;
 }
 
-footer {
-  margin-top: 40px;
+.valor-logo {
+  display: grid;
+  place-items: center;
+  width: 180px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--branco);
+  box-shadow: var(--sombra-forte);
+  position: relative;
+}
+
+.valor-logo::after {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border: 2px dashed rgba(46, 139, 87, 0.35);
+  border-radius: 50%;
+  animation: girar 30s linear infinite;
+}
+
+.valor-logo img {
+  width: 140px;
+  height: 140px;
+  animation: flutuar 6s ease-in-out infinite;
+}
+
+.valor-destaque p {
+  position: relative;
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--verde-escuro);
+}
+
+/* cards */
+.valor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 28px;
+  margin-top: 28px;
+}
+
+.valor-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 34px 32px;
+  border-radius: var(--raio);
+  background: var(--branco);
+  border: 1px solid rgba(46, 139, 87, 0.12);
+  box-shadow: var(--sombra);
+  transition: transform 0.4s var(--ease), box-shadow 0.4s;
+}
+
+.valor-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 0 0 2px var(--verde), var(--sombra-forte);
+}
+
+.valor-icone {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--verde-escuro);
+  color: var(--fundo);
+  font-size: 24px;
+  transition: transform 0.4s var(--ease);
+}
+
+.valor-card:hover .valor-icone {
+  transform: rotate(-10deg);
+}
+
+.valor-card p {
+  font-size: 19px;
+  color: var(--verde);
+}
+
+.valor-cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 48px;
+}
+
+@media (max-width: 1020px) {
+  .valor-destaque {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    padding: 40px 28px;
+  }
+
+  .valor-grid {
+    grid-template-columns: 1fr;
+    max-width: 620px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .valor-destaque {
+    border-radius: 28px;
+  }
+
+  .valor-card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 28px 22px;
+  }
 }

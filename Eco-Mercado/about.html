@@ -1,115 +1,168 @@
 <!DOCTYPE html>
 <html lang="pt-br">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Meu Portfólio</title>
-    <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="about.css" />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
-    />
-    <script src="script.js" defer></script>
-  </head>
-  <body>
-    <header id="header">
-        <div class="interface">
-            <div class="logo">
-                <a href="index.html">
-                    <img src="imgs/logo.png" alt="">
-                </a>
-            </div><!--logo-->
-            <nav class="menu-desktop">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quem Somos · Eco-Mercado</title>
+    <meta name="description" content="Conheça o Eco-Mercado: promover um estilo de vida sustentável, oferecendo produtos ecologicamente responsáveis.">
+    <meta name="theme-color" content="#2e8b57">
+    <link rel="icon" href="imgs/logo.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600;700;900&display=swap">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="about.css">
+    <script src="home.js" defer></script>
+</head>
+<body>
+    <div class="progresso" id="progresso" aria-hidden="true"></div>
+
+    <!-- ============ HEADER ============ -->
+    <header id="header" class="header">
+        <div class="interface header-in">
+            <a href="index.html" class="logo" aria-label="Eco-Mercado, início">
+                <img src="imgs/logo.png" alt="Logo do Eco-Mercado" width="56" height="56">
+                <span>Eco<b>-</b>Mercado</span>
+            </a>
+
+            <nav class="menu-desktop" aria-label="Menu principal">
                 <ul>
-                    <li><a href="about.html">Quem Somos</a></li>
-                    <li><a href="index.html#produto">Produtos</a></li>
-                    <li><input type="text"><i class="bi bi-search"></i></li>
+                    <li><a href="about.html" class="ativo" aria-current="page">Quem Somos</a></li>
+                    <li><a href="index.html#produtos">Produtos</a></li>
                     <li><a href="index.html#parceiros">Parceiros</a></li>
                     <li><a href="index.html#calcCarbono">Consciência</a></li>
                 </ul>
             </nav>
-            <div>
-                <div class="btn-login"><a href=""><button>LOGIN</button></a></div>
-            </div>
-            <div class="btn-abrir-menu" id="btn-menu">
-                <i class="bi bi-list"></i>
-            </div>
-            <div class="menu-mobile" id="menu-mobile">
-                <div class="btn-fechar">
-                    <i class="bi bi-x-lg"></i>
-                </div>
-                <nav>
-                    <ul>
-                        <li><a href="index.html">Ínicio</a></li>
-                        <li><a href="about.html">Quem Somos</a></li>
-                        <li><a href="index.html#produto">Produtos</a></li>
-                        <li><a href="index.html#projeto">Parceiros</a></li>
-                        <li><a href="index.html#calcCarbono">Consciência</a></li>
-                    </ul>
-                </nav>
 
-            </div><!--menu-mobile-->
-            <div class="overlay-menu" id="overlay-menu"></div>
-        </div> <!--interface-->
+            <div class="header-acoes">
+                <form class="busca" id="busca" role="search">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <input type="search" id="buscador" name="buscador" placeholder="Buscar produto..." autocomplete="off" aria-label="Buscar produto">
+                    <ul class="busca-resultados" id="busca-resultados" role="listbox"></ul>
+                </form>
+                <a href="login.html" class="btn btn-primario btn-login-topo"><i class="bi bi-person"></i> LOGIN</a>
+                <button class="btn-abrir-menu" id="btn-menu" aria-label="Abrir menu" aria-expanded="false">
+                    <i class="bi bi-list"></i>
+                </button>
+            </div>
+        </div>
 
+        <div class="menu-mobile" id="menu-mobile" aria-hidden="true">
+            <button class="btn-fechar" id="btn-fechar" aria-label="Fechar menu"><i class="bi bi-x-lg"></i></button>
+            <nav aria-label="Menu mobile">
+                <ul>
+                    <li><a href="login.html">Login</a></li>
+                    <li><a href="index.html">Ínicio</a></li>
+                    <li><a href="about.html">Quem Somos</a></li>
+                    <li><a href="index.html#produtos">Produtos</a></li>
+                    <li><a href="index.html#parceiros">Parceiros</a></li>
+                    <li><a href="index.html#calcCarbono">Consciência</a></li>
+                </ul>
+            </nav>
+        </div>
+        <div class="overlay-menu" id="overlay-menu"></div>
     </header>
+
     <main>
-      <section class="topo-do-site">
-          <div class="interface">
-              <div class="flex">
-                  <div class="txt-topo-site">
-                      <h1>Eco<spam>-</spam>Mercado</h1>
-                      <p>Onde cada compra é uma decisão pelo bem do planeta.</p>
-                  <div><!--txt-topo-site-->
-              </div><!--flex-->
-          </div><!--interface-->
-          <div class="img-topo-site">
-              <img src="imgs/img-topo.png" alt="">
-          </div><!--img-topo-site-->
-      </section><!--topo-do-site-->
-      <section id="produto" class="produto">
-        <div class="interface">
-            <h2 class="titulo">Valor
-            </h2>
-            <div class="flex">
-              <div class="produto-content">
-                <p>Promover um estilo de vida sustentável, oferecendo produtos ecologicamente responsáveis.</p>
-                <p>Nossos clientes não apenas investiram em qualidade, mas também contribuíram ativamente para a preservação do meio ambiente.</p>
-                <p>Nosso compromisso vai além da venda, empenhados em educar e inspirar a comunidade a fazer escolhas mais conscientes.</p>
-                <div class=""><img src="imgs/logo.png" alt="" /></div>
-              </div><!--produto-content-->
-            </div><!--flex-->
-        </div><!--interface-->
-    </section><!--produto-->
+        <!-- ============ TOPO ============ -->
+        <section class="topo-do-site topo-sobre">
+            <div class="folhas" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="interface topo-grid">
+                <div class="txt-topo-site">
+                    <span class="selo-chip"><i class="bi bi-people-fill"></i> Quem Somos</span>
+                    <h1>Eco<span>-</span>Mercado</h1>
+                    <p>Onde cada compra é uma decisão pelo bem do planeta.</p>
+                    <div class="topo-botoes">
+                        <a href="#valor" class="btn btn-primario">Nosso Valor <i class="bi bi-arrow-down"></i></a>
+                        <a href="index.html#produtos" class="btn btn-contorno">Produtos</a>
+                    </div>
+                </div>
+                <div class="img-topo-site">
+                    <div class="blob" aria-hidden="true"></div>
+                    <div class="anel" aria-hidden="true"></div>
+                    <img src="imgs/img-topo.png" alt="Mão segurando o planeta com árvores" width="384" height="458">
+                </div>
+            </div>
+            <svg class="onda" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0,64 C240,120 480,0 720,48 C960,96 1200,24 1440,64 L1440,120 L0,120 Z"></path>
+            </svg>
+        </section>
+
+        <!-- ============ VALOR ============ -->
+        <section id="valor" class="secao valor">
+            <div class="interface">
+                <span class="rotulo"><i class="bi bi-heart"></i> Quem Somos</span>
+                <h2 class="titulo">Nosso <span>Valor</span></h2>
+
+                <div class="valor-destaque revelar">
+                    <div class="valor-logo">
+                        <img src="imgs/logo.png" alt="Logo do Eco-Mercado" width="225" height="225">
+                    </div>
+                    <p>Promover um estilo de vida sustentável, oferecendo produtos ecologicamente responsáveis.</p>
+                </div>
+
+                <div class="valor-grid">
+                    <article class="valor-card revelar">
+                        <span class="valor-icone"><i class="bi bi-gem"></i></span>
+                        <p>Nossos clientes não apenas investiram em qualidade, mas também contribuíram ativamente para a preservação do meio ambiente.</p>
+                    </article>
+                    <article class="valor-card revelar">
+                        <span class="valor-icone"><i class="bi bi-lightbulb"></i></span>
+                        <p>Nosso compromisso vai além da venda, empenhados em educar e inspirar a comunidade a fazer escolhas mais conscientes.</p>
+                    </article>
+                </div>
+
+                <div class="valor-cta revelar">
+                    <a href="index.html#produtos" class="btn btn-primario">Produtos <i class="bi bi-arrow-right"></i></a>
+                    <a href="index.html#calcCarbono" class="btn btn-contorno">Consciência</a>
+                </div>
+            </div>
+        </section>
     </main>
-    <footer>
-      <div class="interface"><!--interface-->
-          <div class="line-footer">
-              <div class="flex">
-                <div class="logo">
-                  <h1>Eco<spam>-</spam>Mercado</h1>
-                  <a href="#">
-                      <img src="imgs/logo.png" alt="">
-                  </a>
-                  <p>Onde cada compra é uma decisão pelo bem do planeta.</p>
-                </div><!--logo-->
-                <div class="btn-social">
-                    <h3>Redes Sociais</h3>
-                    <a href="https://www.instagram.com/" target="_blank"><button><i class="bi bi-instagram"></i></button></a>
-                    <a href="https://www.linkedin.com/home" target="_blank"><button><i class="bi bi-linkedin"></i></button></a>
-                    <a href="https://www.facebook.com/login/?privacy_mutation_token=eyJ0eXBlIjowLCJjcmVhdGlvbl90aW1lIjoxNzAyNDcwOTc0LCJjYWxsc2l0ZV9pZCI6MjY5NTQ4NDUzMDcyMDk1MX0%3D" target="_blank"><button><i class="bi bi-facebook"></i></i></button></a>
-                </div><!--btn-social-->
-              </div><!--flex-->
-          </div><!--line-footer-->
-          <div class="line-footer borda">
-            <h3>Somos uma empresa com selo ESG</h3>
-            <img src="imgs/seloesg.png" alt="">
-            <h3>Dicas e/ou Sugestões</h3>
-            <p><i class="bi bi-envelope-fill"> <a href="mailto:andersonrdutra7@gmail.com"> ecomercado@gmail.com</a></i></p>
-            <p>Created by&nbsp;<a href="time.html" target="_blank"> Alunos do Senac Palhoça </a></i>.</p>
-        </div><!--line-footer-->
-      </div><!--interface-->
-  </footer>
-  </body>
+
+    <!-- ============ FOOTER ============ -->
+    <footer class="rodape">
+        <svg class="onda onda-topo" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,64 C240,120 480,0 720,48 C960,96 1200,24 1440,64 L1440,0 L0,0 Z"></path>
+        </svg>
+        <div class="interface">
+            <div class="rodape-grid">
+                <div class="rodape-marca">
+                    <a href="index.html" class="logo logo-rodape">
+                        <img src="imgs/logo.png" alt="Logo do Eco-Mercado" width="64" height="64" loading="lazy">
+                        <span>Eco<b>-</b>Mercado</span>
+                    </a>
+                    <p>Onde cada compra é uma decisão pelo bem do planeta.</p>
+                    <div class="btn-social">
+                        <h3>Redes Sociais</h3>
+                        <a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                        <a href="https://www.linkedin.com/home" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+                        <a href="https://www.facebook.com/" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                    </div>
+                </div>
+                <div class="rodape-esg">
+                    <h3>Somos uma empresa com selo ESG</h3>
+                    <img src="imgs/seloesg.png" alt="Selo ESG" loading="lazy" width="700" height="356">
+                </div>
+                <div class="rodape-contato">
+                    <h3>Dicas e/ou Sugestões</h3>
+                    <a class="rodape-email" href="mailto:andersonrdutra7@gmail.com"><i class="bi bi-envelope-fill"></i> ecomercado@gmail.com</a>
+                    <nav aria-label="Links do rodapé">
+                        <a href="about.html">Quem Somos</a>
+                        <a href="index.html#produtos">Produtos</a>
+                        <a href="index.html#parceiros">Parceiros</a>
+                        <a href="index.html#calcCarbono">Consciência</a>
+                    </nav>
+                </div>
+            </div>
+            <div class="rodape-base">
+                <p>Created by Anderson Dutra.</p>
+                <a href="#" class="topo-link" aria-label="Voltar ao topo"><i class="bi bi-arrow-up"></i></a>
+            </div>
+        </div>
+    </footer>
+</body>
 </html>

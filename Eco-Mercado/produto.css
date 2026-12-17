@@ -1,0 +1,453 @@
+/* =========================================================
+   ECO-MERCADO · PÁGINAS DE PRODUTO
+   Complementa o home.css (mesma identidade da landing page)
+   ========================================================= */
+
+/* ---------- TOPO DO PRODUTO ---------- */
+.produto-topo {
+  position: relative;
+  margin-top: calc(var(--header-h) * -1);
+  padding: calc(var(--header-h) + 28px) 0 130px;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.7), transparent 40%),
+    radial-gradient(circle at 10% 90%, rgba(60, 179, 113, 0.25), transparent 45%),
+    linear-gradient(180deg, #c8fcc8 0%, #b5f5bc 60%, #a6efb0 100%);
+  overflow: hidden;
+}
+
+.produto-topo .interface {
+  position: relative;
+  z-index: 2;
+}
+
+.trilha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 28px;
+  font-size: 15px;
+  color: var(--verde-escuro);
+}
+
+.trilha a {
+  color: var(--verde-escuro);
+  text-decoration: none;
+  font-weight: 600;
+  opacity: 0.75;
+  transition: opacity 0.3s;
+}
+
+.trilha a:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.trilha i {
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+.trilha span {
+  font-weight: 700;
+}
+
+.produto-detalhe {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: center;
+}
+
+/* imagem */
+.produto-galeria {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 40px;
+  box-shadow: 0 40px 80px -30px rgba(46, 139, 87, 0.6);
+  animation: aparecer 0.9s var(--ease) both;
+}
+
+.produto-galeria img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 40px;
+  border: 6px solid rgba(255, 255, 255, 0.8);
+}
+
+.produto-galeria .produto-num {
+  width: 76px;
+  height: 76px;
+  font-size: 26px;
+  bottom: -20px;
+  right: -16px;
+}
+
+.selo-bio {
+  position: absolute;
+  top: 22px;
+  left: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(6px);
+  color: var(--verde-escuro);
+  font-weight: 600;
+  font-size: 14px;
+  box-shadow: var(--sombra);
+}
+
+/* informações */
+.produto-info {
+  animation: subir 0.8s 0.15s var(--ease) both;
+}
+
+.produto-info .titulo-produto {
+  margin: 18px 0 6px;
+  font-size: clamp(48px, 6vw, 76px);
+  letter-spacing: -2px;
+}
+
+.produto-sub {
+  font-size: clamp(20px, 2vw, 24px);
+  color: var(--verde-escuro);
+  font-weight: 600;
+}
+
+.preco-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: fit-content;
+  margin: 26px 0;
+  padding: 20px 28px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--sombra);
+}
+
+.preco {
+  font-size: clamp(38px, 4vw, 48px);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--verde-escuro);
+}
+
+.span-preco {
+  color: var(--verde);
+  font-weight: 600;
+}
+
+.span-preco i {
+  margin-right: 4px;
+}
+
+.produto-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+
+.quantidade {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--branco);
+  box-shadow: var(--sombra);
+}
+
+.quantidade button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--menta);
+  color: var(--verde-escuro);
+  font-size: 20px;
+  cursor: pointer;
+  transition: background 0.3s, color 0.3s;
+}
+
+.quantidade button:hover {
+  background: var(--verde-escuro);
+  color: var(--fundo);
+}
+
+.qtd-valor {
+  min-width: 34px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--verde-escuro);
+}
+
+.btn-carrinho {
+  padding: 14px 30px;
+  font-size: 18px;
+}
+
+.btn-carrinho i {
+  font-size: 20px;
+}
+
+.btn-voltar {
+  margin-top: 14px;
+}
+
+.produto-garantias {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin-top: 28px;
+  color: var(--verde-escuro);
+  font-weight: 600;
+}
+
+.produto-garantias i {
+  color: var(--verde);
+  margin-right: 4px;
+}
+
+/* ---------- DESTAQUES ---------- */
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.feature-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 30px 28px;
+  border-radius: var(--raio);
+  background: var(--branco);
+  border: 1px solid rgba(46, 139, 87, 0.12);
+  box-shadow: var(--sombra);
+  transition: transform 0.4s var(--ease), box-shadow 0.4s;
+}
+
+.feature-card:nth-child(3n + 2) {
+  transition-delay: 0.05s;
+}
+
+.feature-card:nth-child(3n) {
+  transition-delay: 0.1s;
+}
+
+.feature-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 0 0 2px var(--verde), var(--sombra-forte);
+}
+
+.feature-icone {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 6px;
+  border-radius: 16px;
+  background: var(--verde-escuro);
+  color: var(--fundo);
+  font-size: 22px;
+  transition: transform 0.4s var(--ease);
+}
+
+.feature-card:hover .feature-icone {
+  transform: rotate(-10deg);
+}
+
+.feature-card p {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.5px;
+  color: var(--verde-escuro);
+}
+
+.feature-card > span:last-child {
+  color: var(--verde);
+  font-size: 16px;
+}
+
+/* ---------- OUTROS PRODUTOS ---------- */
+.outros {
+  background: linear-gradient(180deg, var(--fundo), var(--menta));
+}
+
+.outros-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px;
+}
+
+.outro-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 14px 18px;
+  border-radius: 24px;
+  background: var(--branco);
+  text-decoration: none;
+  box-shadow: var(--sombra);
+  transition: transform 0.4s var(--ease), box-shadow 0.4s;
+}
+
+.outro-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 0 0 2px var(--verde), var(--sombra-forte);
+}
+
+.outro-card img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 16px;
+  margin-bottom: 8px;
+  transition: transform 0.6s var(--ease);
+}
+
+.outro-card:hover img {
+  transform: scale(1.04);
+}
+
+.outro-card strong {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--verde-escuro);
+  line-height: 1.1;
+}
+
+.outro-card strong span {
+  color: var(--verde);
+}
+
+.outro-card small {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+/* ---------- TOAST ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 1002;
+  width: max-content;
+  max-width: min(460px, 92vw);
+  padding: 14px 22px;
+  border-radius: 18px;
+  background: #10301f;
+  color: var(--fundo);
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 20px 40px -16px rgba(0, 0, 0, 0.5);
+  transform: translate(-50%, 140%);
+  opacity: 0;
+  transition: transform 0.5s var(--ease), opacity 0.4s;
+  pointer-events: none;
+}
+
+.toast.mostrar {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+/* ---------- RESPONSIVO ---------- */
+@media (max-width: 1100px) {
+  .outros-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 1020px) {
+  .produto-detalhe {
+    grid-template-columns: 1fr;
+    gap: 48px;
+    text-align: center;
+  }
+
+  .produto-galeria {
+    width: min(440px, 100%);
+    margin: 0 auto;
+  }
+
+  .preco-card {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .produto-acoes,
+  .produto-garantias,
+  .trilha {
+    justify-content: center;
+  }
+
+  .feature-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .produto-topo {
+    padding-bottom: 110px;
+  }
+
+  .produto-galeria,
+  .produto-galeria img {
+    border-radius: 28px;
+  }
+
+  .produto-galeria .produto-num {
+    width: 62px;
+    height: 62px;
+    font-size: 21px;
+    right: -6px;
+  }
+
+  .btn-carrinho {
+    flex: 1;
+    justify-content: center;
+    padding: 14px 18px;
+    font-size: 16px;
+  }
+
+  .feature-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .outros-grid {
+    display: flex;
+    gap: 14px;
+    margin: 0 -4%;
+    padding: 6px 4% 18px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .outros-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .outro-card {
+    flex: 0 0 62%;
+    scroll-snap-align: center;
+  }
+
+  .outro-card strong {
+    font-size: 18px;
+  }
+}
