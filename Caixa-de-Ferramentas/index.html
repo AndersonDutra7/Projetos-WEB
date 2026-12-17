@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="pt-br" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Caixa de Ferramentas Ralph &amp; Teddy · Anderson Dutra</title>
+    <meta
+      name="description"
+      content="Gerador de QR Code, gerador de Box Shadow, gerador de senhas, calculadora de IMC e tabuada, reunidos numa só aplicação por Anderson Dutra."
+    />
+    <meta name="author" content="Anderson Dutra" />
+    <meta name="theme-color" content="#070b1a" />
+
+    <!-- aplica o tema salvo no portfólio antes de pintar a página -->
+    <script>
+      (function () {
+        var t = localStorage.getItem("tema");
+        if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
+
+    <link rel="icon" href="../imagens/favicon/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../imagens/favicon/favicon-32.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Sora:wght@300;400;600;700;800&display=swap"
+    />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="css/style.css" />
+
+    <script src="js/app.js" defer></script>
+    <script src="js/qrcode.js" defer></script>
+    <script src="js/sombra.js" defer></script>
+    <script src="js/senhas.js" defer></script>
+    <script src="js/imc.js" defer></script>
+    <script src="js/tabuada.js" defer></script>
+  </head>
+
+  <body>
+    <!-- ============ TOPO ============ -->
+    <header class="topo">
+      <a href="../index.html#portfolio" class="marca" aria-label="Voltar ao portfólio de Anderson Dutra">
+        <span class="marca-logo">&lt;AD/&gt;</span>
+        <span class="marca-texto">
+          <strong>Caixa de Ferramentas</strong>
+          <small class="mono">ralph &amp; teddy</small>
+        </span>
+      </a>
+
+      <nav class="abas" aria-label="Ferramentas">
+        <a href="#inicio" data-rota="inicio"><i class="bi bi-grid-fill"></i><span>Início</span></a>
+        <a href="#qrcode" data-rota="qrcode"><i class="bi bi-qr-code"></i><span>QR Code</span></a>
+        <a href="#sombra" data-rota="sombra"><i class="bi bi-layers-half"></i><span>Box Shadow</span></a>
+        <a href="#senhas" data-rota="senhas"><i class="bi bi-shield-lock"></i><span>Senhas</span></a>
+        <a href="#imc" data-rota="imc"><i class="bi bi-heart-pulse"></i><span>IMC</span></a>
+        <a href="#tabuada" data-rota="tabuada"><i class="bi bi-calculator"></i><span>Tabuada</span></a>
+      </nav>
+
+      <button class="btn-tema" id="btn-tema" type="button" aria-label="Alternar tema claro e escuro">
+        <i class="bi bi-moon-stars icone-escuro"></i>
+        <i class="bi bi-sun icone-claro"></i>
+      </button>
+    </header>
+
+    <main>
+      <!-- ============ INÍCIO ============ -->
+      <section class="tela" id="inicio" data-titulo="Caixa de Ferramentas">
+        <div class="inicio-hero">
+          <div class="inicio-texto">
+            <span class="rotulo mono">// caixa de ferramentas</span>
+            <h1>Ferramentas do dia a dia, com a ajuda do <span class="grad">Ralph &amp; Teddy</span>.</h1>
+            <p>
+              Cinco projetos que nasceram separados e agora moram juntos: gere QR Codes, sombras CSS e senhas
+              seguras, calcule seu IMC e pratique a tabuada, tudo num lugar só.
+            </p>
+          </div>
+          <div class="inicio-dogs" aria-hidden="true">
+            <img class="dog dog-ralph" src="img/ralph.webp" alt="" width="360" height="481" />
+            <img class="dog dog-teddy" src="img/teddy.webp" alt="" width="360" height="443" />
+          </div>
+        </div>
+
+        <div class="cards">
+          <a class="card" href="#qrcode" style="--cor: #4fd8ff">
+            <span class="card-icone"><i class="bi bi-qr-code"></i></span>
+            <span class="card-tag mono">// gerador</span>
+            <h2>QR Code</h2>
+            <p>Transforme qualquer URL ou texto em um QR Code pronto para baixar.</p>
+            <span class="card-ir">Abrir <i class="bi bi-arrow-right"></i></span>
+          </a>
+          <a class="card" href="#sombra" style="--cor: #a98bff">
+            <span class="card-icone"><i class="bi bi-layers-half"></i></span>
+            <span class="card-tag mono">// gerador</span>
+            <h2>Box Shadow</h2>
+            <p>Configure sombras visualmente e copie a regra CSS com um clique.</p>
+            <span class="card-ir">Abrir <i class="bi bi-arrow-right"></i></span>
+          </a>
+          <a class="card" href="#senhas" style="--cor: #3ddc84">
+            <span class="card-icone"><i class="bi bi-shield-lock"></i></span>
+            <span class="card-tag mono">// gerador</span>
+            <h2>Senhas</h2>
+            <p>Crie senhas fortes com letras, números e caracteres especiais.</p>
+            <span class="card-ir">Abrir <i class="bi bi-arrow-right"></i></span>
+          </a>
+          <a class="card" href="#imc" style="--cor: #ff6b8b">
+            <span class="card-icone"><i class="bi bi-heart-pulse"></i></span>
+            <span class="card-tag mono">// calculadora</span>
+            <h2>IMC</h2>
+            <p>Calcule seu Índice de Massa Corporal e veja a classificação.</p>
+            <span class="card-ir">Abrir <i class="bi bi-arrow-right"></i></span>
+          </a>
+          <a class="card" href="#tabuada" style="--cor: #e0a96d">
+            <span class="card-icone"><i class="bi bi-calculator"></i></span>
+            <span class="card-tag mono">// calculadora</span>
+            <h2>Tabuada</h2>
+            <p>Gere a tabuada de qualquer número e pratique com o Ralph e o Teddy.</p>
+            <span class="card-ir">Abrir <i class="bi bi-arrow-right"></i></span>
+          </a>
+        </div>
+      </section>
+
+      <!-- ============ QR CODE ============ -->
+      <section class="tela ferramenta" id="qrcode" data-titulo="Gerador de QR Code" style="--cor: #4fd8ff" hidden>
+        <header class="ferramenta-topo">
+          <a href="#inicio" class="voltar mono"><i class="bi bi-arrow-left"></i> todas as ferramentas</a>
+          <span class="rotulo mono">// gerador</span>
+          <h1>Gerador de QR Code</h1>
+          <p>Insira uma URL ou texto para criar um QR Code</p>
+        </header>
+
+        <div class="painel painel-qr">
+          <form class="qr-form" id="qr-form">
+            <label class="campo">
+              <span>URL ou texto</span>
+              <input type="text" id="qr-texto" placeholder="Digite a URL ou texto" autocomplete="off" />
+            </label>
+            <div class="linha">
+              <label class="campo">
+                <span>Tamanho</span>
+                <select id="qr-tamanho">
+                  <option value="200">Pequeno</option>
+                  <option value="300" selected>Médio</option>
+                  <option value="500">Grande</option>
+                </select>
+              </label>
+              <label class="campo campo-cor">
+                <span>Cor</span>
+                <input type="color" id="qr-cor" value="#070b1a" />
+              </label>
+              <label class="campo campo-cor">
+                <span>Fundo</span>
+                <input type="color" id="qr-fundo" value="#ffffff" />
+              </label>
+            </div>
+            <button class="btn btn-primario" type="submit" id="qr-gerar">
+              <i class="bi bi-magic"></i> <span>Gerar QR Code</span>
+            </button>
+          </form>
+
+          <div class="qr-palco" id="qr-palco">
+            <img class="qr-dog qr-ralph" src="img/ralph.webp" alt="Ralph" width="360" height="481" />
+            <img class="qr-dog qr-teddy" src="img/teddy.webp" alt="Teddy" width="360" height="443" />
+            <div class="qr-moldura">
+              <img id="qr-imagem" alt="QR Code gerado" width="300" height="300" hidden />
+              <div class="qr-vazio" id="qr-vazio">
+                <i class="bi bi-qr-code-scan"></i>
+                <span class="mono">seu QR Code aparece aqui</span>
+              </div>
+            </div>
+            <div class="qr-acoes">
+              <button class="btn" type="button" id="qr-baixar" disabled><i class="bi bi-download"></i> Baixar PNG</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ BOX SHADOW ============ -->
+      <section class="tela ferramenta" id="sombra" data-titulo="Gerador de Box Shadow" style="--cor: #a98bff" hidden>
+        <header class="ferramenta-topo">
+          <a href="#inicio" class="voltar mono"><i class="bi bi-arrow-left"></i> todas as ferramentas</a>
+          <span class="rotulo mono">// gerador</span>
+          <h1>Configure seu <span class="grad">Box Shadow</span></h1>
+          <p>Ajuste os controles, veja o resultado ao vivo e copie a regra pronta.</p>
+        </header>
+
+        <div class="painel painel-sombra">
+          <div class="controles" id="sombra-controles">
+            <div class="presets" role="group" aria-label="Sugestões prontas">
+              <button type="button" class="chip" data-preset="suave">Suave</button>
+              <button type="button" class="chip" data-preset="flutuante">Flutuante</button>
+              <button type="button" class="chip" data-preset="neon">Neon</button>
+              <button type="button" class="chip" data-preset="interna">Interna</button>
+            </div>
+
+            <div class="controle">
+              <label for="horizontal">Deslocamento Horizontal</label>
+              <input type="range" id="horizontal" min="-100" max="100" value="5" />
+              <span class="valor"><input type="number" data-ref="horizontal" min="-100" max="100" aria-label="Deslocamento horizontal em px" />px</span>
+            </div>
+            <div class="controle">
+              <label for="vertical">Deslocamento Vertical</label>
+              <input type="range" id="vertical" min="-100" max="100" value="5" />
+              <span class="valor"><input type="number" data-ref="vertical" min="-100" max="100" aria-label="Deslocamento vertical em px" />px</span>
+            </div>
+            <div class="controle">
+              <label for="blur">Intensidade do Borrão (Blur)</label>
+              <input type="range" id="blur" min="0" max="100" value="10" />
+              <span class="valor"><input type="number" data-ref="blur" min="0" max="100" aria-label="Blur em px" />px</span>
+            </div>
+            <div class="controle">
+              <label for="spread">Intensidade do Espalhamento (Spread)</label>
+              <input type="range" id="spread" min="-100" max="100" value="3" />
+              <span class="valor"><input type="number" data-ref="spread" min="-100" max="100" aria-label="Spread em px" />px</span>
+            </div>
+            <div class="controle">
+              <label for="opacity">Opacidade</label>
+              <input type="range" id="opacity" min="0" max="100" value="100" />
+              <span class="valor"><input type="number" data-ref="opacity" min="0" max="100" aria-label="Opacidade em porcentagem" />%</span>
+            </div>
+            <div class="controle controle-linha">
+              <label for="color">Cor da Sombra</label>
+              <span class="cor-campo">
+                <input type="color" id="color" value="#000000" />
+                <code class="mono" id="color-valor">#000000</code>
+              </span>
+            </div>
+            <label class="controle controle-linha interruptor">
+              <span>Sombra Interna (Inset)</span>
+              <input type="checkbox" id="inset" />
+              <span class="trilho" aria-hidden="true"></span>
+            </label>
+          </div>
+
+          <div class="sombra-lado">
+            <div class="preview-palco">
+              <div class="preview-box" id="preview-box"><span>Preview</span></div>
+            </div>
+
+            <div class="regra">
+              <h2>Copie e cole no <span class="grad">seu CSS</span></h2>
+              <button type="button" class="regra-area mono" id="regra-area" aria-label="Copiar regras CSS">
+                <span><b>box-shadow:</b> <em id="regra"></em>;</span>
+                <span><b>-webkit-box-shadow:</b> <em id="regra-webkit"></em>;</span>
+                <span><b>-moz-box-shadow:</b> <em id="regra-moz"></em>;</span>
+              </button>
+              <p class="dica mono" id="regra-dica">Clique no quadro acima para copiar as regras</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SENHAS ============ -->
+      <section class="tela ferramenta" id="senhas" data-titulo="Gerador de Senhas" style="--cor: #3ddc84" hidden>
+        <header class="ferramenta-topo">
+          <a href="#inicio" class="voltar mono"><i class="bi bi-arrow-left"></i> todas as ferramentas</a>
+          <span class="rotulo mono">// gerador</span>
+          <h1>Gerador de Senhas</h1>
+          <p>Quer ajuda para criar uma senha segura? O Ralph e o Teddy guardam o cofre.</p>
+        </header>
+
+        <div class="painel painel-senhas">
+          <div class="cofre" aria-hidden="true">
+            <div class="cofre-dogs">
+              <img src="img/ralph.webp" alt="" width="360" height="481" />
+              <img src="img/teddy.webp" alt="" width="360" height="443" />
+            </div>
+            <p class="mono">// ralph &amp; teddy guardando o cofre</p>
+          </div>
+
+          <div class="senha-conteudo">
+            <div class="senha-saida">
+              <p class="senha-rotulo">Aqui está a sua senha:</p>
+              <output class="senha-texto mono" id="senha-texto">··········</output>
+              <div class="forca" id="senha-forca" data-nivel="0">
+                <span></span><span></span><span></span><span></span>
+                <small class="mono" id="senha-forca-texto">—</small>
+              </div>
+              <div class="senha-botoes">
+                <button class="btn btn-primario" type="button" id="senha-copiar"><i class="bi bi-clipboard"></i> <span>Copiar</span></button>
+                <button class="btn" type="button" id="senha-gerar"><i class="bi bi-arrow-repeat"></i> Criar Senha</button>
+              </div>
+            </div>
+
+            <div class="senha-opcoes">
+              <p>Selecione as opções que deseja</p>
+              <div class="controle">
+                <label for="senha-tamanho">Quantidade de caracteres</label>
+                <input type="range" id="senha-tamanho" min="4" max="64" value="16" />
+                <span class="valor"><input type="number" data-ref="senha-tamanho" min="4" max="64" aria-label="Quantidade de caracteres" /></span>
+              </div>
+              <label class="controle controle-linha interruptor">
+                <span>Letras</span>
+                <input type="checkbox" id="senha-letras" checked />
+                <span class="trilho" aria-hidden="true"></span>
+              </label>
+              <label class="controle controle-linha interruptor">
+                <span>Números</span>
+                <input type="checkbox" id="senha-numeros" checked />
+                <span class="trilho" aria-hidden="true"></span>
+              </label>
+              <label class="controle controle-linha interruptor">
+                <span>Caracteres Especiais</span>
+                <input type="checkbox" id="senha-simbolos" checked />
+                <span class="trilho" aria-hidden="true"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ IMC ============ -->
+      <section class="tela ferramenta" id="imc" data-titulo="Calculadora de IMC" style="--cor: #ff6b8b" hidden>
+        <header class="ferramenta-topo">
+          <a href="#inicio" class="voltar mono"><i class="bi bi-arrow-left"></i> todas as ferramentas</a>
+          <span class="rotulo mono">// calculadora</span>
+          <h1>Calculadora de IMC</h1>
+          <p>Informe sua altura e seu peso para descobrir seu Índice de Massa Corporal.</p>
+        </header>
+
+        <div class="painel painel-imc">
+          <form class="imc-form" id="imc-form" novalidate>
+            <div class="linha">
+              <label class="campo">
+                <span>Altura:</span>
+                <input type="text" id="imc-altura" inputmode="decimal" placeholder="Ex: 1,75" autocomplete="off" />
+              </label>
+              <label class="campo">
+                <span>Peso:</span>
+                <input type="text" id="imc-peso" inputmode="decimal" placeholder="Ex: 70,5" autocomplete="off" />
+              </label>
+            </div>
+            <p class="erro-msg" id="imc-erro" role="alert"></p>
+            <div class="linha">
+              <button class="btn btn-primario" type="submit"><i class="bi bi-calculator"></i> Calcular</button>
+              <button class="btn" type="button" id="imc-limpar"><i class="bi bi-eraser"></i> Limpar</button>
+            </div>
+
+            <div class="imc-resultado" id="imc-resultado" hidden>
+              <div class="imc-cena" id="imc-cena">
+                <img class="imc-dog imc-ralph" src="img/ralph.webp" alt="" width="360" height="481" />
+                <img class="imc-emoji" id="imc-imagem" src="img/emoji-normal.webp" alt="" width="256" height="256" />
+                <img class="imc-dog imc-teddy" src="img/teddy.webp" alt="" width="360" height="443" />
+              </div>
+              <!-- emojis 3D: Fluent Emoji, © Microsoft, licença MIT (img/LICENSE-fluent-emoji.txt) -->
+              <div class="imc-numeros">
+                <p id="imc-numero">Seu IMC: <span></span></p>
+                <p id="imc-info">Situação atual: <span></span></p>
+              </div>
+            </div>
+          </form>
+
+          <div class="imc-tabela">
+            <h3>Confira as classificações</h3>
+            <table>
+              <thead>
+                <tr><th>IMC</th><th>Classificação</th><th>Obesidade</th></tr>
+              </thead>
+              <tbody id="imc-tabela"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ TABUADA ============ -->
+      <section class="tela ferramenta" id="tabuada" data-titulo="Tabuada" style="--cor: #e0a96d" hidden>
+        <header class="ferramenta-topo">
+          <a href="#inicio" class="voltar mono"><i class="bi bi-arrow-left"></i> todas as ferramentas</a>
+          <span class="rotulo mono">// calculadora</span>
+          <h1>Tabuada</h1>
+          <p>Preencha os campos abaixo com números inteiros e confirme para gerar a sua tabuada</p>
+        </header>
+
+        <div class="painel painel-tabuada">
+          <form class="tabuada-form" id="tabuada-form" novalidate>
+            <div class="linha">
+              <label class="campo">
+                <span>Tabuada de</span>
+                <input type="number" id="tabuada-numero" placeholder="Ex: 3" min="1" max="1000" step="1" />
+              </label>
+              <label class="campo">
+                <span>Multiplicar até</span>
+                <input type="number" id="tabuada-ate" placeholder="Ex: 10" min="1" max="30" step="1" />
+              </label>
+            </div>
+            <p class="erro-msg" id="tabuada-erro" role="alert"></p>
+            <button class="btn btn-primario" type="submit"><i class="bi bi-play-fill"></i> Calcular</button>
+          </form>
+
+          <div class="tabuada-palco" id="tabuada-palco">
+            <img src="img/tabuada-dupla.webp" alt="Ralph e Teddy praticando Matemática" width="640" height="493" />
+            <p class="balao balao-ralph" id="balao-ralph" data-nome="Ralph" hidden></p>
+            <p class="balao balao-teddy" id="balao-teddy" data-nome="Teddy" hidden></p>
+            <button class="btn btn-pequeno pular" type="button" id="tabuada-pular" hidden>Pular animação <i class="bi bi-skip-forward-fill"></i></button>
+          </div>
+
+          <div class="tabuada-resultado" id="tabuada-resultado">
+            <h2 id="tabuada-titulo" hidden>Tabuada do número <span></span></h2>
+            <div class="tabuada-grade" id="tabuada-grade">
+              <p class="mono">Informe um número inteiro para calcular sua tabuada</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ============ NARRADOR (Ralph & Teddy) ============ -->
+    <div class="narrador" id="narrador" role="status" aria-live="polite">
+      <img id="narrador-foto" src="img/teddy.webp" alt="" width="360" height="443" />
+      <p id="narrador-texto"></p>
+    </div>
+
+    <!-- ============ ASSINATURA ============ -->
+    <footer class="rodape">
+      <p class="mono">
+        desenvolvido por <a href="../index.html">Anderson Dutra</a> · © <span id="ano">2026</span>
+      </p>
+    </footer>
+  </body>
+</html>
