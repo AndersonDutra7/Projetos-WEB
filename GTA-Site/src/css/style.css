@@ -1,0 +1,712 @@
+/* =========================================================
+   GTA V · LANDING PAGE
+   Clima de Los Santos (escuro, Chalet, pôr do sol) com a
+   assinatura do portfólio de Anderson Dutra.
+   ========================================================= */
+
+:root {
+  --preto: #0b0b0b;
+  --fundo: #121212;
+  --cinza: #282828;
+  --texto: #f2f2f2;
+  --muted: #b5b5b5;
+  --rosa: #ff5e9c;
+  --laranja: #ff9a3c;
+  --amarelo: #ffd23f;
+  --ciano: #4fd8ff;
+  --azul: #2f7bff;
+  --ps: #00439c;
+  --xbox: #387a26;
+  --pc: #fcaf17;
+  --por-do-sol: linear-gradient(100deg, var(--rosa), var(--laranja) 55%, var(--amarelo));
+  --borda: rgba(255, 255, 255, 0.12);
+  --vidro: rgba(11, 11, 11, 0.6);
+  --header-h: 80px;
+  --lado: clamp(22px, 8vw, 170px);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--fundo);
+  color: var(--texto);
+  font-family: "Chalet", sans-serif;
+  overflow-x: hidden;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+.mono {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+::selection {
+  background: var(--laranja);
+  color: var(--preto);
+}
+
+:focus-visible {
+  outline: 2px solid var(--amarelo);
+  outline-offset: 4px;
+}
+
+/* ---------- CABEÇALHO ---------- */
+.cabecalho {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  height: var(--header-h);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding: 0 clamp(20px, 5vw, 80px);
+  background: linear-gradient(180deg, rgba(11, 11, 11, 0.85), transparent);
+  border-bottom: 1px solid transparent;
+  transition: background 0.4s, border-color 0.4s, backdrop-filter 0.4s;
+}
+
+.cabecalho.rolou {
+  background: var(--vidro);
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  border-bottom-color: var(--borda);
+}
+
+.cabecalho .logo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.logo-divisor {
+  width: 1px;
+  height: 30px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.logo-gta {
+  width: 160px;
+}
+
+.cabecalho .menu {
+  display: flex;
+  gap: 8px;
+}
+
+.cabecalho .menu li a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  color: #e8e8e8;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  letter-spacing: 0.3px;
+}
+
+.cabecalho .menu li a::after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 2px;
+  height: 2px;
+  background: var(--por-do-sol);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease);
+}
+
+.cabecalho .menu li a:hover::after,
+.cabecalho .menu li a.ativo::after {
+  transform: scaleX(1);
+}
+
+/* marca do portfólio */
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--texto);
+}
+
+.marca-logo {
+  display: grid;
+  place-items: center;
+  height: 38px;
+  padding: 0 11px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--ciano), var(--azul));
+  color: #fff;
+  font: 700 14px "JetBrains Mono", monospace;
+  box-shadow: 0 8px 24px -10px var(--azul);
+  transition: transform 0.4s var(--ease);
+}
+
+.marca:hover .marca-logo {
+  transform: rotate(-6deg) scale(1.05);
+}
+
+.marca-texto {
+  font: 400 13px "JetBrains Mono", monospace;
+  color: var(--muted);
+  transition: color 0.3s;
+}
+
+.marca:hover .marca-texto {
+  color: var(--texto);
+}
+
+/* ---------- HOME ---------- */
+.home {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.home picture,
+.home .imagem-fundo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.home .imagem-fundo {
+  object-fit: cover;
+  object-position: 70% 30%;
+  animation: aproximar 18s ease-out both;
+}
+
+.home::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.72) 35%, transparent 65%),
+    linear-gradient(0deg, var(--fundo) 0%, transparent 22%);
+}
+
+/* faixa pôr do sol no rodapé da hero */
+.home::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  z-index: 2;
+  background: var(--por-do-sol);
+  opacity: 0.8;
+}
+
+.home .informacoes {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 28px;
+  padding: calc(var(--header-h) + 40px) 24px 100px var(--lado);
+  max-width: calc(var(--lado) + 600px);
+}
+
+.home .informacoes > * {
+  animation: subir 0.9s var(--ease) both;
+}
+
+.home .informacoes > :nth-child(2) { animation-delay: 0.12s; }
+.home .informacoes > :nth-child(3) { animation-delay: 0.24s; }
+.home .informacoes > :nth-child(4) { animation-delay: 0.36s; }
+
+.home .informacoes .lista-de-jogos {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.home .informacoes .lista-de-jogos img {
+  width: auto;
+  height: 90px;
+  max-width: 150px;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.6));
+}
+
+.home .informacoes .titulo {
+  font-family: "ChaletComprime", "Chalet", sans-serif;
+  font-size: clamp(44px, 5.4vw, 72px);
+  line-height: 1;
+  text-transform: uppercase;
+  text-shadow: 0 6px 30px rgba(0, 0, 0, 0.6);
+}
+
+.home .informacoes .texto {
+  font-size: 19px;
+  line-height: 1.6;
+  color: #e6e6e6;
+  max-width: 460px;
+}
+
+/* botões */
+.btn-comprar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 44px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(6px);
+  font-family: "ChaletComprime", "Chalet", sans-serif;
+  font-size: 28px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-decoration: none;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 0.35s, border-color 0.35s, transform 0.35s var(--ease), box-shadow 0.35s;
+}
+
+.btn-comprar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--por-do-sol);
+  transform: translateX(-101%);
+  transition: transform 0.45s var(--ease);
+}
+
+.btn-comprar:hover {
+  color: var(--preto);
+  border-color: transparent;
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px -16px var(--laranja);
+}
+
+.btn-comprar:hover::before {
+  transform: none;
+}
+
+.btn-comprar i {
+  font-size: 20px;
+  transition: transform 0.35s var(--ease);
+}
+
+.btn-comprar:hover i {
+  transform: translateY(3px);
+}
+
+/* indicador de rolagem */
+.rolar {
+  position: absolute;
+  left: 50%;
+  bottom: 34px;
+  z-index: 2;
+  width: 26px;
+  height: 42px;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  border-radius: 14px;
+  transform: translateX(-50%);
+}
+
+.rolar span {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 4px;
+  height: 8px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--amarelo);
+  animation: rolar 1.8s ease-in-out infinite;
+}
+
+/* ---------- COMPRE JÁ ---------- */
+.compre-ja {
+  position: relative;
+  padding: 110px clamp(20px, 5vw, 80px);
+  background:
+    linear-gradient(180deg, var(--fundo) 0%, rgba(18, 18, 18, 0.6) 30%, rgba(18, 18, 18, 0.6) 70%, var(--fundo) 100%),
+    url("../imagens/bg-section.webp") center / cover no-repeat;
+  overflow: hidden;
+}
+
+.compre-ja::before {
+  content: "";
+  position: absolute;
+  width: 700px;
+  height: 700px;
+  left: -200px;
+  top: 50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 94, 156, 0.22), rgba(255, 154, 60, 0.1) 40%, transparent 70%);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.compre-grid {
+  position: relative;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 40px;
+}
+
+.personagens img {
+  width: 100%;
+  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.6));
+}
+
+.cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 44px;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.72);
+  border: 1px solid var(--borda);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.9);
+}
+
+.compre-ja .titulo {
+  font-family: "ChaletComprime", "Chalet", sans-serif;
+  font-size: 54px;
+  line-height: 1;
+  text-transform: uppercase;
+  background: var(--por-do-sol);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.cartao-topo {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+}
+
+.capa-do-jogo {
+  width: 170px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  box-shadow: 0 20px 40px -14px rgba(0, 0, 0, 0.8);
+  transition: transform 0.5s var(--ease);
+}
+
+.cartao:hover .capa-do-jogo {
+  transform: rotate(-3deg) scale(1.04);
+}
+
+.compre-ja .informacoes {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.compre-ja .informacoes h3 {
+  font-family: "ChaletComprime", "Chalet", sans-serif;
+  font-size: 40px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.compre-ja .informacoes p {
+  color: #e0e0e0;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.compre-ja .informacoes .plataformas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+
+.compre-ja .informacoes .plataformas img {
+  height: 18px;
+  width: auto;
+  opacity: 0.85;
+}
+
+/* seleção de plataforma */
+.btn-plataforma {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 18px 24px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.06);
+  font-family: "ChaletComprime", "Chalet", sans-serif;
+  font-size: 26px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.3s, color 0.3s;
+}
+
+.btn-plataforma:hover,
+.btn-plataforma[aria-expanded="true"] {
+  background: #fff;
+  color: var(--preto);
+}
+
+.btn-plataforma i {
+  font-size: 18px;
+  transition: transform 0.35s var(--ease);
+}
+
+.btn-plataforma[aria-expanded="true"] i {
+  transform: rotate(180deg);
+}
+
+.plataformas-opcoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height 0.5s var(--ease), opacity 0.35s, margin 0.35s;
+}
+
+.plataformas-opcoes.ativo {
+  max-height: 400px;
+  opacity: 1;
+  margin-top: 12px;
+}
+
+.plataformas-opcoes button {
+  width: 100%;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 1px solid var(--cor-plataforma);
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.25s, transform 0.25s var(--ease);
+}
+
+.plataformas-opcoes button img {
+  height: 20px;
+  width: auto;
+  max-width: 82%;
+  object-fit: contain;
+}
+
+.plataformas-opcoes button:hover,
+.plataformas-opcoes button.escolhida {
+  background: var(--cor-plataforma);
+  transform: translateY(-2px);
+}
+
+.plataformas-opcoes .ps { --cor-plataforma: var(--ps); }
+.plataformas-opcoes .xbox { --cor-plataforma: var(--xbox); }
+.plataformas-opcoes .pc { --cor-plataforma: var(--pc); }
+
+.aviso-compra:empty {
+  display: none;
+}
+
+.aviso-compra {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  border-left: 3px solid var(--amarelo);
+  background: rgba(255, 210, 63, 0.08);
+  color: #e8e8e8;
+  font-size: 15px;
+  line-height: 1.5;
+  animation: subir 0.4s var(--ease) both;
+}
+
+.aviso-compra a {
+  color: var(--amarelo);
+  font-weight: 700;
+}
+
+/* reveal */
+.revelar {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+}
+
+.revelar.visivel {
+  opacity: 1;
+  transform: none;
+}
+
+.cartao.revelar {
+  transition-delay: 0.12s;
+}
+
+/* ---------- RODAPÉ ---------- */
+.rodape {
+  position: relative;
+  padding: 56px clamp(20px, 5vw, 80px) 36px;
+  background: var(--preto);
+  border-top: 1px solid var(--borda);
+}
+
+.rodape::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--por-do-sol);
+}
+
+.rodape-topo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+  padding-bottom: 32px;
+}
+
+.rodape-dogs {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.rodape-dogs img {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 2px solid var(--cinza);
+  filter: sepia(0.35) contrast(0.95);
+  transition: transform 0.4s var(--ease), filter 0.4s, border-color 0.4s;
+}
+
+.rodape-dogs img:first-child:hover {
+  transform: rotate(10deg) scale(1.1);
+  filter: none;
+  border-color: var(--laranja);
+}
+
+.rodape-dogs img:last-child:hover {
+  transform: rotate(-10deg) scale(1.1);
+  filter: none;
+  border-color: var(--laranja);
+}
+
+.marca-rodape .marca-logo {
+  height: 46px;
+  padding: 0 14px;
+  font-size: 16px;
+}
+
+.btn-social {
+  display: flex;
+  gap: 12px;
+}
+
+.btn-social a {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--borda);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 20px;
+  text-decoration: none;
+  transition: background 0.3s, color 0.3s, transform 0.3s var(--ease), border-color 0.3s;
+}
+
+.btn-social a:hover {
+  background: var(--por-do-sol);
+  border-color: transparent;
+  color: var(--preto);
+  transform: translateY(-4px);
+}
+
+.rodape-base {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-top: 28px;
+  border-top: 1px solid var(--borda);
+  text-align: center;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.rodape-base a {
+  color: var(--laranja);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.rodape-base a:hover {
+  text-decoration: underline;
+}
+
+.assinatura {
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.assinatura a {
+  background: linear-gradient(110deg, var(--ciano), var(--azul) 50%, #e0a96d);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ---------- ANIMAÇÕES ---------- */
+@keyframes subir {
+  from { opacity: 0; transform: translateY(26px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes aproximar {
+  from { transform: scale(1.12); }
+  to   { transform: scale(1); }
+}
+
+@keyframes rolar {
+  0%   { opacity: 0; transform: translateY(0); }
+  30%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(14px); }
+}

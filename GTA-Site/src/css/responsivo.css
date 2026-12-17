@@ -1,0 +1,182 @@
+/* =========================================================
+   GTA V · RESPONSIVO
+   ========================================================= */
+
+@media (max-width: 1024px) {
+  .marca-texto {
+    display: none;
+  }
+
+  .compre-grid {
+    grid-template-columns: 1fr;
+    max-width: 640px;
+  }
+
+  .personagens {
+    max-width: 460px;
+    margin: 0 auto -60px;
+  }
+
+  .cartao {
+    position: relative;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --header-h: 64px;
+  }
+
+  .cabecalho {
+    gap: 10px;
+  }
+
+  .cabecalho .logo {
+    gap: 10px;
+  }
+
+  .cabecalho .logo img:first-child {
+    width: 30px;
+  }
+
+  .logo-gta {
+    width: 110px;
+  }
+
+  .cabecalho .menu {
+    gap: 0;
+  }
+
+  .cabecalho .menu li a {
+    padding: 8px 9px;
+    font-size: 13px;
+  }
+
+  .cabecalho .menu li a::after {
+    left: 9px;
+    right: 9px;
+  }
+
+  .cabecalho .menu li a img {
+    display: none;
+  }
+
+  .marca-logo {
+    height: 32px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  /* hero: imagem em cima, texto embaixo */
+  .home {
+    align-items: flex-end;
+  }
+
+  .home .imagem-fundo {
+    height: 62%;
+    object-position: 72% 20%;
+  }
+
+  .home::before {
+    background:
+      linear-gradient(0deg, var(--fundo) 38%, rgba(18, 18, 18, 0.75) 52%, transparent 66%),
+      linear-gradient(180deg, rgba(0, 0, 0, 0.6) 0%, transparent 16%);
+  }
+
+  .home .informacoes {
+    gap: 18px;
+    padding: 0 22px 90px;
+    max-width: none;
+  }
+
+  .home .informacoes .lista-de-jogos img {
+    height: 64px;
+  }
+
+  .home .informacoes .texto {
+    font-size: 17px;
+  }
+
+  .btn-comprar {
+    width: 100%;
+    justify-content: center;
+    font-size: 24px;
+    padding: 16px 24px;
+  }
+
+  .rolar {
+    bottom: 22px;
+  }
+
+  .compre-ja {
+    padding: 70px 16px;
+  }
+
+  .cartao {
+    padding: 30px 22px;
+    gap: 22px;
+  }
+
+  .compre-ja .titulo {
+    font-size: 44px;
+    text-align: center;
+  }
+
+  .cartao-topo {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .capa-do-jogo {
+    width: 190px;
+  }
+
+  .compre-ja .informacoes .plataformas {
+    justify-content: center;
+  }
+
+  .compre-ja .informacoes h3 {
+    font-size: 34px;
+  }
+
+  .btn-plataforma {
+    font-size: 22px;
+  }
+
+  .plataformas-opcoes {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .plataformas-opcoes li:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 400px) {
+  .logo-divisor,
+  .cabecalho .logo img:first-child {
+    display: none;
+  }
+
+  .home .informacoes .titulo {
+    font-size: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .revelar {
+    opacity: 1;
+    transform: none;
+  }
+}
