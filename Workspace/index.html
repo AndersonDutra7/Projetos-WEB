@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-br" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Workspace Ralph &amp; Teddy · Anderson Dutra</title>
+    <meta
+      name="description"
+      content="Lista de tarefas e bloco de notas reunidos numa mesa de trabalho, com o Ralph e o Teddy. Projeto de Anderson Dutra."
+    />
+    <meta name="author" content="Anderson Dutra" />
+    <meta name="theme-color" content="#b98250" />
+
+    <!-- aplica o tema salvo no portfólio antes de pintar a página -->
+    <script>
+      (function () {
+        var t = localStorage.getItem("tema");
+        if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
+
+    <link rel="icon" href="../imagens/favicon/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../imagens/favicon/favicon-32.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=JetBrains+Mono:wght@600&family=Nunito:wght@400;600;700;800&display=swap"
+    />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="css/style.css" />
+
+    <script src="js/app.js" defer></script>
+    <script src="js/dados.js" defer></script>
+    <script src="js/tarefas.js" defer></script>
+    <script src="js/notas.js" defer></script>
+    <script src="js/painel.js" defer></script>
+  </head>
+
+  <body>
+    <!-- ============ TOPO ============ -->
+    <header class="topo">
+      <a href="../index.html#portfolio" class="marca" aria-label="Voltar ao portfólio de Anderson Dutra">
+        <span class="marca-logo">&lt;AD/&gt;</span>
+        <span class="marca-texto">
+          <strong>Workspace</strong>
+          <small>a mesa do Ralph &amp; Teddy</small>
+        </span>
+      </a>
+
+      <!-- marcadores de página -->
+      <nav class="abas" aria-label="Seções">
+        <a href="#painel" data-rota="painel" style="--flag: #8ec5ff"><i class="bi bi-house-door"></i><span>Painel</span></a>
+        <a href="#tarefas" data-rota="tarefas" style="--flag: #ffe066"
+          ><i class="bi bi-check2-square"></i><span>Tarefas</span><b class="aba-badge" id="badge-tarefas" hidden></b
+        ></a>
+        <a href="#notas" data-rota="notas" style="--flag: #ffadc6"
+          ><i class="bi bi-sticky"></i><span>Notas</span><b class="aba-badge" id="badge-notas" hidden></b
+        ></a>
+      </nav>
+
+      <button class="btn-tema" id="btn-tema" type="button" aria-label="Acender ou apagar a luminária (tema claro e escuro)">
+        <i class="bi bi-lamp icone-claro"></i>
+        <i class="bi bi-lamp-fill icone-escuro"></i>
+      </button>
+    </header>
+
+    <main>
+      <!-- ============ PAINEL ============ -->
+      <section class="tela" id="painel" data-titulo="Painel">
+        <div class="folha folha-hero">
+          <div class="hero-texto">
+            <span class="carimbo" id="saudacao-rotulo">bom dia</span>
+            <h1>Vamos organizar o dia com o <mark>Ralph &amp; Teddy</mark>?</h1>
+            <p id="saudacao-texto">Suas tarefas e anotações num só lugar, salvas no seu navegador.</p>
+            <div class="hero-acoes">
+              <a href="#tarefas" class="btn btn-tinta"><i class="bi bi-plus-lg"></i> Nova tarefa</a>
+              <a href="#notas" class="btn"><i class="bi bi-pencil"></i> Nova nota</a>
+            </div>
+          </div>
+          <div class="hero-dogs" aria-hidden="true">
+            <img class="dog dog-ralph" src="img/ralph.webp" alt="" width="360" height="481" />
+            <img class="dog dog-teddy" src="img/teddy.webp" alt="" width="360" height="443" />
+          </div>
+        </div>
+
+        <div class="fichas">
+          <article class="ficha ficha-progresso" style="--pino: #e5484d">
+            <div class="anel" id="anel" style="--p: 0">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="anel-fundo" cx="60" cy="60" r="50" />
+                <circle class="anel-valor" cx="60" cy="60" r="50" pathLength="100" />
+              </svg>
+              <strong id="stat-pct">0%</strong>
+            </div>
+            <div>
+              <span class="ficha-rotulo">progresso do dia</span>
+              <h2 id="stat-progresso-titulo">Nenhuma tarefa ainda</h2>
+              <p id="stat-progresso-texto">Crie a primeira e acompanhe por aqui.</p>
+            </div>
+          </article>
+          <a class="ficha" href="#tarefas" style="--pino: #f59f00">
+            <span class="ficha-rotulo">a fazer</span>
+            <strong id="stat-afazer">0</strong>
+            <i class="bi bi-hourglass-split ficha-icone"></i>
+          </a>
+          <a class="ficha" href="#tarefas" style="--pino: #2f9e44">
+            <span class="ficha-rotulo">concluídas</span>
+            <strong id="stat-feitas">0</strong>
+            <i class="bi bi-check2-circle ficha-icone"></i>
+          </a>
+          <a class="ficha" href="#notas" style="--pino: #d6336c">
+            <span class="ficha-rotulo">notas</span>
+            <strong id="stat-notas">0</strong>
+            <i class="bi bi-sticky ficha-icone"></i>
+          </a>
+        </div>
+
+        <div class="recentes">
+          <section class="folha folha-mini">
+            <header class="bloco-topo">
+              <h2>Próximas tarefas</h2>
+              <a href="#tarefas">ver todas →</a>
+            </header>
+            <ul class="lista-mini" id="mini-tarefas"></ul>
+          </section>
+          <section class="folha folha-mini">
+            <header class="bloco-topo">
+              <h2>Notas fixadas</h2>
+              <a href="#notas">ver todas →</a>
+            </header>
+            <ul class="lista-mini" id="mini-notas"></ul>
+          </section>
+        </div>
+      </section>
+
+      <!-- ============ TAREFAS (caderno espiral) ============ -->
+      <section class="tela" id="tarefas" data-titulo="Lista de Tarefas" hidden>
+        <div class="caderno">
+          <header class="caderno-topo">
+            <h1>Lista de Tarefas</h1>
+            <p>Adicione sua tarefa, marque como feita e acompanhe o progresso.</p>
+          </header>
+
+          <form class="add" id="tarefa-form" autocomplete="off">
+            <label class="sr" for="tarefa-input">Adicione sua tarefa</label>
+            <input type="text" id="tarefa-input" placeholder="O que você vai fazer?" maxlength="200" />
+            <button class="btn btn-tinta" type="submit" aria-label="Adicionar tarefa">
+              <i class="bi bi-plus-lg"></i><span>Anotar</span>
+            </button>
+          </form>
+
+          <div class="barra">
+            <label class="busca">
+              <i class="bi bi-search"></i>
+              <input type="search" id="tarefa-busca" placeholder="Buscar..." aria-label="Pesquisar tarefas" />
+            </label>
+            <div class="filtros" role="group" aria-label="Filtrar tarefas">
+              <button type="button" class="chip ativo" data-filtro="todos">Todos</button>
+              <button type="button" class="chip" data-filtro="afazer">A fazer</button>
+              <button type="button" class="chip" data-filtro="feitos">Feitos</button>
+            </div>
+          </div>
+
+          <div class="progresso" aria-hidden="true"><span id="tarefa-barra"></span></div>
+
+          <ul class="lista" id="tarefa-lista"></ul>
+
+          <div class="vazio" id="tarefa-vazio" hidden>
+            <img src="img/teddy.webp" alt="" width="360" height="443" />
+            <p id="tarefa-vazio-texto">Nenhuma tarefa por aqui. O Teddy está de folga!</p>
+          </div>
+
+          <footer class="lista-rodape">
+            <span id="tarefa-contador">0 tarefas</span>
+            <button type="button" class="link" id="tarefa-limpar">Limpar concluídas</button>
+          </footer>
+        </div>
+      </section>
+
+      <!-- ============ NOTAS (mural de cortiça) ============ -->
+      <section class="tela" id="notas" data-titulo="DevNotes" hidden>
+        <div class="faixa">
+          <h1>DevNotes</h1>
+          <form class="add" id="nota-form" autocomplete="off">
+            <label class="sr" for="nota-input">O que deseja anotar?</label>
+            <input type="text" id="nota-input" placeholder="O que deseja anotar?" maxlength="500" />
+            <button class="btn btn-tinta" type="submit" aria-label="Adicionar nota">
+              <i class="bi bi-plus-lg"></i><span>Colar no mural</span>
+            </button>
+          </form>
+          <div class="faixa-acoes">
+            <label class="busca">
+              <i class="bi bi-search"></i>
+              <input type="search" id="nota-busca" placeholder="Busque uma nota" aria-label="Buscar notas" />
+            </label>
+            <button type="button" class="btn" id="nota-exportar"><i class="bi bi-download"></i> Exportar CSV</button>
+          </div>
+        </div>
+
+        <div class="mural">
+          <div class="notas" id="nota-grade"></div>
+          <div class="vazio vazio-mural" id="nota-vazio" hidden>
+            <img src="img/ralph.webp" alt="" width="360" height="481" />
+            <p id="nota-vazio-texto">Nenhuma nota ainda. O Ralph está esperando sua primeira ideia!</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ============ NARRADOR: um post-it do Ralph ou do Teddy ============ -->
+    <div class="narrador" id="narrador" role="status" aria-live="polite">
+      <img id="narrador-foto" src="img/teddy.webp" alt="" width="360" height="443" />
+      <p id="narrador-texto"></p>
+    </div>
+
+    <!-- ============ ASSINATURA ============ -->
+    <footer class="rodape">
+      <p>feito à mão por <a href="../index.html">Anderson Dutra</a> · © <span id="ano">2026</span></p>
+    </footer>
+  </body>
+</html>
