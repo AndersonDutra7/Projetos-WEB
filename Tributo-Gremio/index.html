@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Imortal Tricolor — Tributo ao Grêmio</title>
+    <meta
+      name="description"
+      content="Tributo ao Grêmio: o telão com os jogos históricos, a linha do tempo das glórias, o álbum de figurinhas dos ídolos e o hino."
+    />
+    <meta name="theme-color" content="#06111c" />
+    <meta property="og:title" content="Imortal Tricolor — Tributo ao Grêmio" />
+    <meta property="og:description" content="Telão com jogos históricos, glórias, ídolos e o hino tricolor." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="img/escudo.svg" type="image/svg+xml" />
+
+    <!-- aplica o tema salvo no portfólio antes de pintar a página -->
+    <script>
+      (function () {
+        document.documentElement.classList.add("js");
+        try {
+          var t = localStorage.getItem("tema");
+          if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://i.ytimg.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Big+Shoulders+Display:wght@600;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+    <!-- ─── NAV ─── -->
+    <header class="nav" id="nav">
+      <a href="#topo" class="marca" aria-label="Imortal Tricolor, voltar ao topo">
+        <img class="marca-escudo" src="img/escudo.svg" alt="" width="34" height="40" />
+        <span class="marca-nome">Grêmio<small>Imortal Tricolor</small></span>
+      </a>
+
+      <nav aria-label="Seções">
+        <ul class="menu" id="menu">
+          <li><a href="#telao">Telão</a></li>
+          <li><a href="#glorias">Glórias</a></li>
+          <li><a href="#album">Seleção</a></li>
+          <li><a href="#desafio">Desafio</a></li>
+          <li><a href="#hino">Hino</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-acoes">
+        <button type="button" class="btn-icone" id="tema" aria-label="Jogo de dia: ativar tema claro">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-lua"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-sol">
+            <circle cx="12" cy="12" r="4.2" />
+            <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
+          </svg>
+        </button>
+        <a href="../index.html#portfolio" class="assinatura" aria-label="Voltar ao portfólio de Anderson Dutra">&lt;AD/&gt;</a>
+        <button type="button" class="hamburger" id="hamburger" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <main id="conteudo">
+      <!-- ─── HERO: o estádio ─── -->
+      <section class="hero" id="topo" aria-labelledby="hero-titulo">
+        <div class="refletores" aria-hidden="true"><span></span><span></span></div>
+        <div class="gramado" aria-hidden="true"></div>
+
+        <div class="hero-texto">
+          <p class="hero-sobre">Grêmio Foot-Ball Porto Alegrense · desde 1903</p>
+          <h1 class="hero-titulo" id="hero-titulo">
+            <span>Imortal</span>
+            <span class="listrado">Tricolor</span>
+          </h1>
+          <p class="hero-sub">Porto Alegre, Libertadores, Tóquio, Aflitos. Uma história que se recusa a terminar.</p>
+          <div class="hero-botoes">
+            <a href="#telao" class="btn btn-celeste"><span aria-hidden="true">▶</span> Ligar o telão</a>
+            <button type="button" class="btn btn-contorno" data-hino><span aria-hidden="true">♪</span> Ouvir o hino</button>
+          </div>
+        </div>
+
+        <div class="hero-escudo" aria-hidden="true">
+          <span class="raios"></span>
+          <img src="img/escudo.svg" alt="" width="500" height="596" />
+        </div>
+
+        <!-- o placar de títulos, com as taças -->
+        <div class="placar" aria-labelledby="placar-titulo">
+          <p class="placar-topo" id="placar-titulo"><span class="led-ponto" aria-hidden="true"></span> Sala de troféus</p>
+          <ul class="placar-grade">
+            <li>
+              <span class="vitrine"><img src="img/taca-libertadores.webp" alt="Taça da Libertadores" width="200" height="467" /></span>
+              <strong data-contar="3">3</strong><span class="placar-nome">Libertadores<small>1983 · 1995 · 2017</small></span>
+            </li>
+            <li>
+              <span class="vitrine"><img src="img/taca-mundial.webp" alt="Taça do Mundial Interclubes" width="260" height="282" /></span>
+              <strong data-contar="1">1</strong><span class="placar-nome">Mundial<small>1983</small></span>
+            </li>
+            <li>
+              <span class="vitrine"><img src="img/taca-copadobrasil.webp" alt="Taça da Copa do Brasil" width="259" height="563" /></span>
+              <strong data-contar="5">5</strong><span class="placar-nome">Copas do Brasil<small>1989 · 1994 · 1997 · 2001 · 2016</small></span>
+            </li>
+            <li>
+              <span class="vitrine"><img src="img/taca-brasileiro.webp" alt="Taça de Ouro do Campeonato Brasileiro" width="260" height="488" /></span>
+              <strong data-contar="2">2</strong><span class="placar-nome">Brasileirões<small>1981 · 1996</small></span>
+            </li>
+            <li>
+              <span class="vitrine"><img src="img/taca-recopa.webp" alt="Taça da Recopa Sul-Americana" width="220" height="358" /></span>
+              <strong data-contar="2">2</strong><span class="placar-nome">Recopas<small>1996 · 2018</small></span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ─── TELÃO ─── -->
+      <section class="secao secao-telao" id="telao" aria-labelledby="telao-titulo">
+        <div class="container">
+          <header class="cabeca revelar">
+            <p class="sobretitulo">No telão</p>
+            <h2 class="titulo" id="telao-titulo">Jogos que viraram lenda</h2>
+            <p class="lead">Escolha um jogo na lista e dê o play: os vídeos vêm direto do YouTube e só carregam quando você pede.</p>
+          </header>
+
+          <div class="telao revelar">
+            <div class="telao-moldura">
+              <div class="telao-tela" id="tela">
+                <button type="button" class="telao-poster" id="poster">
+                  <img id="poster-img" src="" alt="" width="480" height="360" />
+                  <span class="telao-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg></span>
+                </button>
+              </div>
+              <div class="telao-legenda">
+                <div>
+                  <p class="telao-ano" id="tela-ano"></p>
+                  <h3 class="telao-nome" id="tela-nome"></h3>
+                  <p class="telao-texto" id="tela-texto"></p>
+                </div>
+                <a class="telao-yt" id="tela-yt" href="https://www.youtube.com/" target="_blank" rel="noopener"
+                  >Abrir no YouTube <span aria-hidden="true">↗</span></a
+                >
+              </div>
+            </div>
+
+            <div class="telao-lista">
+              <p class="telao-lista-topo">Programação</p>
+              <ol class="playlist" id="playlist" aria-label="Jogos disponíveis"></ol>
+            </div>
+          </div>
+          <p class="fonte">Vídeos de canais do YouTube — os créditos aparecem no próprio player.</p>
+        </div>
+      </section>
+
+      <!-- ─── GLÓRIAS (LINHA DO TEMPO) ─── -->
+      <section class="secao" id="glorias" aria-labelledby="glorias-titulo">
+        <div class="container">
+          <header class="cabeca revelar">
+            <p class="sobretitulo">Linha do tempo</p>
+            <h2 class="titulo" id="glorias-titulo">Mais de um século de glórias</h2>
+            <p class="lead">Dos campos de várzea de 1903 à Arena: abra cada momento para ver a história, a ficha e o vídeo.</p>
+          </header>
+
+          <ol class="linha" id="linha" aria-label="Momentos da história do Grêmio"></ol>
+        </div>
+      </section>
+
+      <!-- ─── ÁLBUM DE FIGURINHAS ─── -->
+      <section class="secao secao-album" id="album" aria-labelledby="album-titulo">
+        <div class="container">
+          <header class="cabeca revelar">
+            <p class="sobretitulo">Seleção de todos os tempos</p>
+            <h2 class="titulo" id="album-titulo">O álbum do Imortal</h2>
+            <p class="lead">
+              A minha seleção tricolor de todos os tempos, num 4-3-3 com Felipão no banco. Abra pacotinhos, cole as
+              figurinhas no campo e troque as repetidas — o álbum fica salvo neste navegador.
+            </p>
+          </header>
+
+          <div class="album-painel revelar">
+            <div class="album-status">
+              <div class="progresso" aria-hidden="true"><span id="album-barra"></span></div>
+              <p id="album-contagem" aria-live="polite">0 de 12 coladas</p>
+            </div>
+            <div class="album-acoes">
+              <button type="button" class="btn btn-celeste" id="pacote"><span aria-hidden="true">🎴</span> Abrir pacotinho</button>
+              <button type="button" class="btn btn-contorno" id="trocar" disabled>Trocar 3 repetidas</button>
+              <button type="button" class="btn btn-fantasma" id="recomecar">Recomeçar</button>
+            </div>
+          </div>
+
+          <div class="pacotinho" id="pacotinho" aria-live="polite" hidden></div>
+
+          <div class="campo" id="campo">
+            <div class="campo-linhas" aria-hidden="true"></div>
+            <ol class="album-grade" id="album-grade" aria-label="Figurinhas da seleção, do ataque ao gol"></ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── DESAFIO DO TORCEDOR ─── -->
+      <section class="secao" id="desafio" aria-labelledby="desafio-titulo">
+        <div class="container desafio-grade">
+          <div>
+            <header class="cabeca revelar">
+              <p class="sobretitulo">Desafio do torcedor</p>
+              <h2 class="titulo" id="desafio-titulo">Quem sabe, sabe</h2>
+              <p class="lead">
+                Ralph e Teddy estão esperando no portão da Arena. Acerte pelo menos 4 das 5 perguntas para eles
+                entrarem com a bandeira.
+              </p>
+            </header>
+            <form class="quiz revelar" id="quiz" novalidate>
+              <div id="quiz-perguntas"></div>
+              <div class="quiz-rodape">
+                <button type="submit" class="btn btn-celeste">Conferir respostas</button>
+                <p class="quiz-resultado" id="quiz-resultado" role="status" aria-live="polite"></p>
+              </div>
+            </form>
+          </div>
+
+          <figure class="arquibancada revelar" id="arquibancada" data-estado="fechado">
+            <div class="cena">
+              <div class="cena-portao" aria-hidden="true"><span>Portão</span><strong>Tricolor</strong></div>
+              <img class="cena-cao cena-ralph" src="img/ralph.webp" alt="Ralph, um Shih Tzu caramelo" width="360" height="481" />
+              <div class="bandeira" aria-hidden="true">
+                <span class="mastro mastro-e"></span><span class="mastro mastro-d"></span>
+                <div class="pano"><img src="img/escudo.svg" alt="" width="500" height="596" /></div>
+              </div>
+              <img class="cena-cao cena-teddy" src="img/teddy.webp" alt="Teddy, um Pug bege" width="360" height="443" />
+              <div class="confete" aria-hidden="true"></div>
+            </div>
+            <figcaption id="cena-legenda">O portão está fechado. Mostre que é gremista de verdade.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ─── HINO ─── -->
+      <section class="hino" id="hino" aria-labelledby="hino-titulo">
+        <div class="hino-listras" aria-hidden="true"></div>
+        <div class="container hino-conteudo">
+          <p class="sobretitulo">O hino</p>
+          <h2 class="hino-verso" id="hino-titulo">“Até a pé nós iremos, para o que der e vier”</h2>
+          <p class="hino-autor">Música e letra de Lupicínio Rodrigues</p>
+          <button type="button" class="btn btn-claro" data-hino><span aria-hidden="true">♪</span> Tocar o hino</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ─── RODAPÉ ─── -->
+    <footer class="rodape">
+      <div class="container rodape-grade">
+        <div>
+          <p class="rodape-marca">Imortal Tricolor</p>
+          <p class="rodape-texto">Um tributo de torcedor ao Grêmio Foot-Ball Porto Alegrense. Nada aqui é oficial — só a paixão.</p>
+        </div>
+        <nav aria-label="Navegação do rodapé">
+          <p class="rodape-titulo">Navegação</p>
+          <ul>
+            <li><a href="#telao">Telão</a></li>
+            <li><a href="#glorias">Glórias</a></li>
+            <li><a href="#album">Seleção</a></li>
+            <li><a href="#desafio">Desafio</a></li>
+            <li><a href="#hino">Hino</a></li>
+          </ul>
+        </nav>
+        <div>
+          <p class="rodape-titulo">Oficial</p>
+          <ul>
+            <li><a href="https://gremio.net" target="_blank" rel="noopener">Site do clube <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://www.youtube.com/@gremio" target="_blank" rel="noopener">GrêmioTV <span aria-hidden="true">↗</span></a></li>
+          </ul>
+        </div>
+      </div>
+      <details class="container creditos">
+        <summary>Créditos das imagens (Wikimedia Commons)</summary>
+        <ul id="creditos-lista"></ul>
+      </details>
+      <div class="container rodape-base">
+        <p>Tributo de torcedor, sem vínculo com o clube · escudo em domínio público · vídeos pertencem aos seus canais.</p>
+        <p>Desenvolvido por <a href="../index.html">Anderson Dutra</a> · © <span id="ano">2026</span></p>
+      </div>
+    </footer>
+
+    <!-- player do hino -->
+    <aside class="radinho" id="radinho" aria-label="Hino do Grêmio" hidden>
+      <div class="radinho-topo">
+        <p><span class="led-ponto" aria-hidden="true"></span> Tocando o hino</p>
+        <button type="button" id="radinho-fechar" aria-label="Fechar o player do hino">✕</button>
+      </div>
+      <div class="radinho-tela" id="radinho-tela"></div>
+    </aside>
+
+    <div class="recado" id="recado" role="status" aria-live="polite"></div>
+  </body>
+</html>
