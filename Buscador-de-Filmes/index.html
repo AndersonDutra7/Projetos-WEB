@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-br" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cine Ralph &amp; Teddy · Buscador de Filmes · Anderson Dutra</title>
+    <meta
+      name="description"
+      content="Buscador de filmes e séries com a API OMDb: filtros, detalhes com notas do IMDb, Rotten Tomatoes e Metacritic, e uma lista para salvar favoritos. Projeto de Anderson Dutra."
+    />
+    <meta name="author" content="Anderson Dutra" />
+    <meta name="theme-color" content="#7a1420" />
+
+    <!-- aplica o tema salvo no portfólio antes de pintar a página -->
+    <script>
+      (function () {
+        var t = localStorage.getItem("tema");
+        if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
+
+    <link rel="icon" href="../imagens/favicon/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../imagens/favicon/favicon-32.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"
+    />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="preconnect" href="https://www.omdbapi.com" crossorigin />
+    <link rel="stylesheet" href="css/style.css" />
+
+    <script src="js/app.js" defer></script>
+  </head>
+
+  <body>
+    <a class="pular" href="#resultados">Pular para os resultados</a>
+
+    <!-- ============ TOPO ============ -->
+    <header class="topo">
+      <a href="../index.html#portfolio" class="marca" aria-label="Voltar ao portfólio de Anderson Dutra">
+        <span class="marca-logo">&lt;AD/&gt;</span>
+        <span class="marca-texto">
+          <strong>Cine Ralph &amp; Teddy</strong>
+          <small>buscador de filmes</small>
+        </span>
+      </a>
+
+      <nav class="salas" aria-label="Seções">
+        <a href="./" data-ver="cartaz"><i class="bi bi-film"></i><span>Em cartaz</span></a>
+        <a href="?ver=lista" data-ver="lista"
+          ><i class="bi bi-bookmark-heart"></i><span>Minha lista</span><b class="contador" id="contador-lista" hidden>0</b></a
+        >
+      </nav>
+
+      <button class="luzes" id="luzes" type="button" aria-pressed="false">
+        <i class="bi bi-lightbulb" aria-hidden="true"></i>
+        <span id="luzes-texto">Apagar as luzes</span>
+      </button>
+    </header>
+
+    <main>
+      <!-- ============ PALCO ============ -->
+      <section class="palco" aria-labelledby="titulo">
+        <div class="sanefa" aria-hidden="true"></div>
+        <div class="cortina cortina-esq" aria-hidden="true"></div>
+        <div class="cortina cortina-dir" aria-hidden="true"></div>
+
+        <div class="palco-conteudo">
+          <div class="letreiro">
+            <p class="letreiro-pre">Ralph &amp; Teddy apresentam</p>
+            <h1 id="titulo">Buscador de Filmes</h1>
+            <p class="letreiro-pos">filmes · séries · episódios</p>
+          </div>
+
+          <form class="bilheteria" id="busca" role="search" autocomplete="off">
+            <div class="campo campo-titulo">
+              <label for="q">Título</label>
+              <div class="campo-caixa">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" id="q" name="q" placeholder="Ex.: Toy Story, Hachi, Friends…" maxlength="80" required />
+              </div>
+            </div>
+            <div class="campo">
+              <label for="tipo">Tipo</label>
+              <select id="tipo" name="tipo">
+                <option value="">Todos</option>
+                <option value="movie">Filmes</option>
+                <option value="series">Séries</option>
+                <option value="episode">Episódios</option>
+              </select>
+            </div>
+            <div class="campo campo-ano">
+              <label for="ano">Ano</label>
+              <input type="number" id="ano" name="ano" inputmode="numeric" min="1888" max="2100" placeholder="Qualquer" />
+            </div>
+            <button class="btn-ingresso" type="submit">
+              <i class="bi bi-ticket-perforated" aria-hidden="true"></i><span>Buscar</span>
+            </button>
+          </form>
+
+          <div class="sessao-canina">
+            <p>Sessão canina:</p>
+            <ul id="sugestoes">
+              <li><button type="button" data-q="Hachi">Hachi</button></li>
+              <li><button type="button" data-q="Marley & Me">Marley &amp; Eu</button></li>
+              <li><button type="button" data-q="Beethoven">Beethoven</button></li>
+              <li><button type="button" data-q="Bolt">Bolt</button></li>
+              <li><button type="button" data-q="Lassie">Lassie</button></li>
+              <li><button type="button" data-q="Isle of Dogs">Ilha dos Cachorros</button></li>
+              <li><button type="button" data-q="Togo">Togo</button></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- a plateia: Ralph e Teddy na primeira fila -->
+        <div class="plateia" aria-hidden="true">
+          <img class="mascote mascote-ralph" src="img/ralph.webp" width="360" height="481" alt="" />
+          <img class="mascote mascote-teddy" src="img/teddy.webp" width="360" height="443" alt="" />
+          <div class="poltronas"></div>
+        </div>
+        <p class="fala" id="fala" role="status" aria-live="polite" hidden></p>
+      </section>
+
+      <!-- ============ RESULTADOS / MINHA LISTA ============ -->
+      <section class="sala" id="resultados" tabindex="-1" aria-labelledby="sala-titulo">
+        <header class="sala-topo">
+          <div>
+            <p class="sala-rotulo" id="sala-rotulo">Programação</p>
+            <h2 id="sala-titulo">A sala está pronta</h2>
+          </div>
+          <p class="sala-info" id="sala-info" aria-live="polite"></p>
+        </header>
+
+        <div class="grade" id="grade"></div>
+
+        <div class="aviso" id="aviso" hidden>
+          <i class="bi" id="aviso-icone" aria-hidden="true"></i>
+          <h3 id="aviso-titulo"></h3>
+          <p id="aviso-texto"></p>
+          <button type="button" class="btn-sec" id="aviso-acao" hidden></button>
+        </div>
+
+        <nav class="paginacao" id="paginacao" aria-label="Páginas de resultados" hidden>
+          <button type="button" class="btn-sec" id="anterior"><i class="bi bi-chevron-left" aria-hidden="true"></i><span>Anterior</span></button>
+          <span class="pagina-atual" id="pagina-atual"></span>
+          <button type="button" class="btn-sec" id="proxima"><span>Próxima</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </nav>
+      </section>
+    </main>
+
+    <!-- ============ DETALHES ============ -->
+    <dialog class="detalhes" id="detalhes" aria-labelledby="det-titulo">
+      <button type="button" class="fechar" id="fechar" aria-label="Fechar detalhes"><i class="bi bi-x-lg"></i></button>
+      <div class="det-corpo" id="det-corpo"></div>
+    </dialog>
+
+    <footer class="rodape">
+      <p>
+        Dados de <a href="https://www.omdbapi.com/" target="_blank" rel="noopener">OMDb API</a> · em cartaz por
+        <a href="../index.html">Anderson Dutra</a> · © <span id="ano-rodape">2026</span>
+      </p>
+    </footer>
+  </body>
+</html>
