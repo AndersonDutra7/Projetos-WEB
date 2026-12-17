@@ -1,477 +1,1348 @@
-<!DOCTYPE html>
-<html lang="pt-br">
+<!doctype html>
+<html lang="pt-br" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      Anderson Dutra · Desenvolvedor Full Stack & Professor de Tecnologia
+    </title>
     <meta
       name="description"
-      content="Portfólio de Anderson Dutra - Desenvolvedor Flutter, Web e Mobile. Projetos, tecnologias e contato."
+      content="Anderson Dutra — Desenvolvedor Web Full Stack e Professor de Tecnologia no SENAI/SC. Sites, sistemas web, APIs e aulas de programação. Conheça meus projetos e fale comigo."
     />
+    <meta name="theme-color" content="#070B1A" />
+    <link
+      rel="canonical"
+      href="https://andersondutra7.github.io/Projetos-WEB/"
+    />
+    <link rel="icon" href="imagens/favicon/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="imagens/favicon/favicon-32.png" />
+    <link rel="apple-touch-icon" href="imagens/favicon/apple-touch-icon.png" />
 
+    <!-- Open Graph / compartilhamento -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
     <meta
-      name="description"
-      content="Portfólio de Anderson Dutra - Desenvolvedor Web Full Stack e Professor de Tecnologia. Projetos, tecnologias e contato."
+      property="og:title"
+      content="Anderson Dutra · Dev Full Stack & Professor"
     />
-
-    <title>Anderson Dutra - Web Developer & Professor</title>
-    <link rel="icon" type="image/png" href="imagens/favicon.png" />
-
-    <link
-      rel="preload"
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/fonts/bootstrap-icons.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin="anonymous"
+    <meta
+      property="og:description"
+      content="Sites, sistemas web, APIs e aulas de programação. Com a ajuda dos mascotes Ralph & Teddy 🐾"
     />
+    <meta
+      property="og:url"
+      content="https://andersondutra7.github.io/Projetos-WEB/"
+    />
+    <meta
+      property="og:image"
+      content="https://andersondutra7.github.io/Projetos-WEB/imagens/og-anderson.jpg"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
 
+    <!-- Aplica o tema salvo antes da pintura (evita "piscar") -->
+    <script>
+      (function () {
+        var t = localStorage.getItem('tema');
+        if (!t)
+          t = matchMedia('(prefers-color-scheme: light)').matches
+            ? 'light'
+            : 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+        if (sessionStorage.getItem('ja-carregou'))
+          document.documentElement.classList.add('sem-loader');
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Sora:wght@300;400;600;700;800&display=swap"
     />
-
     <link
       rel="stylesheet"
-      href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
     />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/devicon.min.css"
+    />
+    <link rel="preload" as="image" href="imagens/anderson-hero.webp" />
     <link rel="stylesheet" href="style.css" />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css"
-    />
-    <link rel="stylesheet" href="style.css" />
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
     <script src="script.js" defer></script>
+    <script type="module" src="js/cena3d.js"></script>
   </head>
+
   <body>
-    <header id="header">
-      <div class="interface">
-        <div class="logo">
-          <a href="#">
-            <img
-              src="imagens/img-btn-inicio.PNG"
-              alt="Foto de Anderson Dutra - Desenvolvedor Web"
-            />
-          </a>
+    <!-- ============ LOADER ============ -->
+    <div id="loader" aria-hidden="true">
+      <div class="loader-terminal">
+        <div class="terminal-topo">
+          <span></span><span></span><span></span><small>~/anderson.dev</small>
         </div>
-        <nav class="menu-desktop">
+        <pre
+          class="loader-linhas"
+        ><span class="c-ciano">$</span> npm run anderson.dev
+<span class="c-muted">› carregando café ☕ .......... ok</span>
+<span class="c-muted">› acordando Ralph &amp; Teddy 🐾 .. ok</span>
+<span class="c-muted">› renderizando universo 3D ... ok</span></pre>
+        <div class="loader-pista">
+          <div class="loader-barra"></div>
+          <img
+            src="imagens/ralph-rosto.webp"
+            alt=""
+            class="loader-dog loader-ralph"
+          />
+          <img
+            src="imagens/teddy-rosto.webp"
+            alt=""
+            class="loader-dog loader-teddy"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Cena 3D (Three.js) -->
+    <canvas id="cena3d" aria-hidden="true"></canvas>
+    <div class="ruido" aria-hidden="true"></div>
+
+    <!-- ============ HEADER ============ -->
+    <header id="header">
+      <div class="interface header-flex">
+        <a href="#inicio" class="logo" id="logo" aria-label="Início">
+          <span class="logo-tag">&lt;</span>AD<span class="logo-tag"
+            >/&gt;</span
+          >
+          <i class="bi bi-dot logo-pulso"></i>
+        </a>
+
+        <nav class="menu-desktop" aria-label="Menu principal">
           <ul>
-            <li><a href="#">Início</a></li>
+            <li><a href="#inicio" class="ativo">Início</a></li>
             <li><a href="#sobre">Sobre</a></li>
-            <li><a href="#especialidades">Especialidades</a></li>
-            <li><a href="#tecnologias">Tecnologias</a></li>
+            <li><a href="#servicos">Serviços</a></li>
+            <li><a href="#tecnologias">Stack</a></li>
             <li><a href="#portfolio">Projetos</a></li>
           </ul>
         </nav>
-        <div class="btn-contato">
-          <a href="#formulario">
-            <button>Contato</button>
-          </a>
+
+        <div class="header-acoes">
+          <button
+            class="btn-tema"
+            id="btn-tema"
+            aria-label="Alternar tema claro/escuro"
+            title="Alternar tema"
+          >
+            <i class="bi bi-moon-stars-fill icone-escuro"></i>
+            <i class="bi bi-sun-fill icone-claro"></i>
+          </button>
+          <a href="#contato" class="btn btn-primario btn-sm esconder-mobile"
+            >Contato</a
+          >
+          <button class="btn-abrir-menu" id="btn-menu" aria-label="Abrir menu">
+            <i class="bi bi-list"></i>
+          </button>
         </div>
-        <div class="btn-abrir-menu" id="btn-menu">
-          <i class="bi bi-list"></i>
-        </div>
-        <div class="menu-mobile" id="menu-mobile">
-          <div class="btn-fechar">
-            <i class="bi bi-x-lg"></i>
-          </div>
-          <nav>
-            <ul>
-              <li><a href="#">Início</a></li>
-              <li><a href="#sobre">Sobre</a></li>
-              <li><a href="#especialidades">Especialidades</a></li>
-              <li><a href="#tecnologias">Tecnologias</a></li>
-              <li><a href="#portfolio">Projetos</a></li>
-              <li><a href="#formulario">Contato</a></li>
-            </ul>
-          </nav>
-        </div>
-        <div class="overlay-menu" id="overlay-menu"></div>
       </div>
+
+      <div class="menu-mobile" id="menu-mobile">
+        <button class="btn-fechar" aria-label="Fechar menu">
+          <i class="bi bi-x-lg"></i>
+        </button>
+        <nav aria-label="Menu mobile">
+          <ul>
+            <li><a href="#inicio">Início</a></li>
+            <li><a href="#sobre">Sobre</a></li>
+            <li><a href="#servicos">Serviços</a></li>
+            <li><a href="#tecnologias">Stack</a></li>
+            <li><a href="#portfolio">Projetos</a></li>
+            <li><a href="#contato">Contato</a></li>
+          </ul>
+        </nav>
+        <img src="imagens/ralph-mascote.webp" alt="" class="menu-mascote" />
+      </div>
+      <div class="overlay-menu" id="overlay-menu"></div>
     </header>
 
     <main>
-      <section class="topo-do-site">
-        <div class="interface">
-          <div class="flex">
-            <div class="txt-topo-site">
-              <h1>Olá! Sou Anderson Dutra</h1>
+      <!-- ============ HERO ============ -->
+      <section id="inicio" class="hero">
+        <div class="interface hero-grid">
+          <div class="hero-texto">
+            <span class="selo reveal"
+              ><span class="ponto-vivo"></span> Disponível para projetos &amp;
+              aulas</span
+            >
 
-              <h2>
-                Desenvolvedor Web | Professor de Tecnologia<br />
-                JavaScript · React · Node.js · HTML · CSS · APIs REST
-              </h2>
-              <p>
-                Unindo <strong>tecnologia e educação</strong>, desenvolvo
-                aplicações web modernas e ensino programação com foco em
-                aprendizado prático e mercado. Cada linha de código é uma
-                oportunidade de transformar ideias em soluções reais.
-              </p>
-              <div class="btn-contato">
-                <a href="mailto:andersonrdutra7@gmail.com"
-                  ><button>Entre em contato</button></a
+            <h1 class="reveal">
+              Olá, eu sou<br />
+              <span class="texto-grad">Anderson Dutra</span>
+            </h1>
+
+            <p class="hero-cargo reveal">
+              <span class="mono c-ciano">&gt;</span>
+              <span id="digitando" class="mono">Desenvolvedor Full Stack</span
+              ><span class="cursor">_</span>
+            </p>
+
+            <p class="hero-lead reveal">
+              Transformo ideias em
+              <strong>aplicações web modernas, rápidas e bonitas</strong> — e
+              ensino você a construir cada linha delas. Tecnologia com
+              propósito, do front ao back.
+            </p>
+
+            <div class="hero-ctas reveal">
+              <a href="#contato" class="btn btn-primario btn-brilho">
+                Vamos conversar <i class="bi bi-arrow-right"></i>
+              </a>
+              <a href="#portfolio" class="btn btn-vidro"
+                ><i class="bi bi-grid-1x2"></i> Ver projetos</a
+              >
+            </div>
+
+            <ul class="hero-provas reveal">
+              <li>
+                <strong data-contar="13">0</strong
+                ><span>projetos publicados</span>
+              </li>
+              <li>
+                <strong data-contar="15">0</strong
+                ><span>tecnologias na stack</span>
+              </li>
+              <li>
+                <strong>SENAI<em>/SC</em></strong
+                ><span>professor de tecnologia</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="hero-visual">
+            <div class="orbita" aria-hidden="true">
+              <span class="chip-orbita" style="--i: 0"
+                ><i class="devicon-nodejs-plain colored"></i
+              ></span>
+              <span class="chip-orbita" style="--i: 1"
+                ><i class="devicon-react-original colored"></i
+              ></span>
+              <span class="chip-orbita" style="--i: 2"
+                ><i class="devicon-postgresql-plain colored"></i
+              ></span>
+              <span class="chip-orbita" style="--i: 3"
+                ><i class="devicon-javascript-plain colored"></i
+              ></span>
+              <span class="chip-orbita" style="--i: 4"
+                ><i class="devicon-mongodb-plain colored"></i
+              ></span>
+              <span class="chip-orbita" style="--i: 5"
+                ><i class="devicon-html5-plain colored"></i
+              ></span>
+              <span class="chip-orbita" style="--i: 6"
+                ><i class="devicon-git-plain colored"></i
+              ></span>
+            </div>
+
+            <div class="holo-card" data-tilt>
+              <div class="holo-borda"></div>
+              <img
+                src="imagens/anderson-hero.webp"
+                width="900"
+                height="900"
+                alt="Anderson Dutra, desenvolvedor e professor, em seu setup com monitor de código e luz azul"
+              />
+              <div class="holo-brilho"></div>
+              <div class="holo-info">
+                <span class="mono">anderson.dutra</span>
+                <span class="holo-status"
+                  ><span class="ponto-vivo"></span> online</span
                 >
               </div>
             </div>
-            <div class="img-topo-site">
+
+            <!-- Mascotes -->
+            <button
+              class="mascote mascote-ralph"
+              data-mascote="ralph"
+              aria-label="Ralph, mascote de front-end"
+            >
+              <span class="balao">Oi! Eu sou o Ralph, Head of Frontend 💅</span>
               <img
-                src="imagens/family.png"
-                alt="Foto de Anderson Dutra Desenvolvedor Web"
+                src="imagens/ralph-mascote.webp"
+                alt="Ralph"
+                width="480"
+                height="641"
               />
-            </div>
+              <span class="pedestal"></span>
+            </button>
+            <button
+              class="mascote mascote-teddy"
+              data-mascote="teddy"
+              aria-label="Teddy, mascote de back-end"
+            >
+              <span class="balao">Teddy aqui! Eu caço bugs no backend 🐛</span>
+              <img
+                src="imagens/teddy-mascote.webp"
+                alt="Teddy"
+                width="480"
+                height="591"
+              />
+              <span class="pedestal"></span>
+            </button>
           </div>
         </div>
-      </section>
-      <section id="sobre" class="sobre reveal">
-        <div class="interface">
-          <div class="flex">
-            <div class="img-sobre">
-              <img src="imagens/sobre.png" alt="" />
-            </div>
-            <!--img-sobre-->
-            <div class="txt-sobre">
-              <h2>MUITO PRAZER,<span>SOU ANDERSON DUTRA!</span></h2>
-              <p>
-                Sou desenvolvedor web full stack e professor de tecnologia,
-                apaixonado por criar soluções digitais e ensinar o que aprendo
-                no caminho. Trabalho com o ecossistema JavaScript, utilizando
-                React no front-end e Node.js/Express no back-end.
-              </p>
-              <p>
-                Tenho experiência em desenvolvimento de interfaces modernas,
-                integração com APIs REST e bancos de dados (MongoDB, MySQL,
-                Firebase). Como educador no SENAI/SC, ensino desenvolvimento web
-                com foco em lógica de programação, boas práticas e pensamento
-                computacional.
-              </p>
-              <p>
-                Minha maior inspiração vem da família — minha filha e nossos
-                doguinhos Ralph e Teddy — que me lembram diariamente o propósito
-                por trás de cada projeto: criar com significado.
-              </p>
 
-              <div class="btn-social">
+        <a
+          href="#sobre"
+          class="scroll-indicador"
+          aria-label="Rolar para a próxima seção"
+        >
+          <span class="mouse"><span></span></span>
+        </a>
+      </section>
+
+      <!-- Faixa animada -->
+      <div class="faixa" aria-hidden="true">
+        <div class="faixa-trilho">
+          <span>JavaScript</span><i>🐾</i><span>React</span><i>✦</i
+          ><span>Node.js</span><i>🐾</i><span>Express</span><i>✦</i>
+          <span>PostgreSQL</span><i>🐾</i><span>MongoDB</span><i>✦</i
+          ><span>APIs REST</span><i>🐾</i><span>Ensino</span><i>✦</i>
+          <span>JavaScript</span><i>🐾</i><span>React</span><i>✦</i
+          ><span>Node.js</span><i>🐾</i><span>Express</span><i>✦</i>
+          <span>PostgreSQL</span><i>🐾</i><span>MongoDB</span><i>✦</i
+          ><span>APIs REST</span><i>🐾</i><span>Ensino</span><i>✦</i>
+        </div>
+      </div>
+
+      <!-- ============ SOBRE (BENTO) ============ -->
+      <section
+        id="sobre"
+        class="secao"
+        data-narrador="ralph"
+        data-fala="Essa parte é sobre o chefe. Ele é gente boa, eu garanto! 🐶"
+      >
+        <div class="interface">
+          <header class="secao-topo reveal">
+            <span class="secao-rotulo mono">// 01 · sobre</span>
+            <h2 class="titulo">
+              Muito prazer, <span class="texto-grad">sou Anderson.</span>
+            </h2>
+          </header>
+
+          <div class="bento">
+            <article class="bento-card bento-intro reveal">
+              <p>
+                Sou <strong>desenvolvedor web full stack</strong> e
+                <strong>professor de tecnologia</strong>, apaixonado por criar
+                soluções digitais e ensinar o que aprendo no caminho.
+              </p>
+              <p>
+                Trabalho com o ecossistema JavaScript: <strong>React</strong> no
+                front-end e <strong>Node.js/Express</strong> no back-end,
+                integrando APIs REST e bancos de dados como PostgreSQL, MongoDB,
+                MySQL e Firebase.
+              </p>
+              <p>
+                Como educador no <strong>SENAI/SC</strong>, ensino
+                desenvolvimento web com foco em lógica de programação, boas
+                práticas e pensamento computacional.
+              </p>
+              <div class="sociais">
                 <a
                   href="https://www.instagram.com/andersonr.dutra/"
                   target="_blank"
-                  ><button><i class="bi bi-instagram"></i></button
+                  rel="noopener"
+                  aria-label="Instagram"
+                  ><i class="bi bi-instagram"></i
                 ></a>
                 <a
                   href="https://www.linkedin.com/in/anderson-dutra-88b294211/"
                   target="_blank"
-                  ><button><i class="bi bi-linkedin"></i></button
-                ></a>
-                <a href="https://github.com/AndersonDutra7" target="_blank"
-                  ><button><i class="bi bi-github"></i></button
-                ></a>
-              </div>
-            </div>
-            <!--txt-sobre-->
-          </div>
-          <!--flex-->
-        </div>
-        <!--interface-->
-      </section>
-      <!--sobre-->
-
-      <section id="especialidades" class="especialidades reveal">
-        <div class="interface">
-          <h2 class="titulo">MINHAS <span>ESPECIALIDADES.</span></h2>
-          <div class="flex">
-            <div class="especialidades-box">
-              <i class="bi bi-window-stack"></i>
-              <h3>Desenvolvimento Web</h3>
-              <p>
-                Criação de aplicações completas com React, Node.js e Express.
-                Interfaces modernas e responsivas com HTML5, CSS3 e JavaScript
-                moderno (ES6+).
-              </p>
-            </div>
-            <!--especialidades-box-->
-            <div class="especialidades-box">
-              <i class="bi bi-database"></i>
-              <h3>APIs e Banco de Dados</h3>
-              <p>
-                Desenvolvimento e consumo de APIs RESTful, integração com bancos
-                de dados como MongoDB, MySQL e Firebase, e deploy em plataformas
-                cloud.
-              </p>
-            </div>
-            <!--especialidades-box-->
-            <div class="especialidades-box">
-              <i class="bi bi-easel2"></i>
-              <h3>Docência em Tecnologia</h3>
-              <p>
-                Professor de Desenvolvimento Web no SENAI/SC. Ensino lógica,
-                algoritmos e programação web com foco em prática, criatividade e
-                empregabilidade.
-              </p>
-            </div>
-            <!--especialidades-box-->
-          </div>
-          <!--flex-->
-        </div>
-        <!--interface-->
-      </section>
-      <!--especialidades-->
-      <section id="portfolio" class="portfolio reveal">
-        <div class="interface">
-          <h2 class="titulo">MEU <span>PORTFÓLIO.</span></h2>
-          <div class="flex">
-            <a href="Clone_Home_Instagran/index.html" target="_blank">
-              <div
-                class="img-port"
-                style="background-image: url(imagens/homeInsta.png)"
-              >
-                <div class="overlay">Clone Home Instagram</div>
-              </div>
-            </a>
-            <a href="Projeto_Tabuada/index.html" target="_blank">
-              <div
-                class="img-port"
-                style="background-image: url(imagens/tabuada.png)"
-              >
-                <div class="overlay">Gerador de Tabuada</div>
-              </div>
-            </a>
-            <a href="ProjetoFilmeAPI/" target="_blank">
-              <div
-                class="img-port"
-                style="background-image: url(imagens/buscadorFilmes.PNG)"
-              >
-                <div class="overlay">Buscador de Filmes</div>
-              </div>
-            </a>
-            <a href="Projeto_JSONPlaceholder/" target="_blank">
-              <div
-                class="img-port"
-                style="background-image: url(imagens/blog.png)"
-              >
-                <div class="overlay">Blog Ralph & Teddy</div>
-              </div>
-            </a>
-            <a href="Gerador_QRCode/index.html" target="_blank">
-              <div
-                class="img-port"
-                style="background-image: url(imagens/qrcode.png)"
-              >
-                <div class="overlay">Gerador de QR Code</div>
-              </div>
-            </a>
-            <a href="Projeto_IMC/index.html" target="_blank">
-              <div
-                class="img-port"
-                style="background-image: url(imagens/calcImc.png)"
-              >
-                <div class="overlay">Calculadora de IMC</div>
-              </div>
-            </a>
-            <a href="Projeto_ToDo/index.html" target="_blank">
-              <div
-                class="img-port"
-                style="background-image: url(imagens/to-do-list.png)"
-              >
-                <div class="overlay">To Do List</div>
-              </div>
-            </a>
-            <a href="Projeto_Gerador_Senhas/index.html" target="_blank">
-              <div
-                class="img-port"
-                style="background-image: url(imagens/gerador.jpg)"
-              >
-                <div class="overlay">Gerador de Senhas</div>
-              </div>
-            </a>
-            <a href="Projeto_DevNotes/index.html" target="_blank">
-              <div
-                class="img-port"
-                style="background-image: url(imagens/devNotes.jpg)"
-              >
-                <div class="overlay">DevNotes</div>
-              </div>
-            </a>
-            <a href="GeradorBoxShadow/index.html" target="_blank">
-              <div
-                class="img-port"
-                style="background-image: url(imagens/geradorBoxShadow.jpg)"
-              >
-                <div class="overlay">Box Shadow Generator</div>
-              </div>
-            </a>
-            <a href="Eco-Mercado/index.html" target="_blank">
-              <div
-                class="img-port"
-                style="background-image: url(imagens/ecoMercado.png)"
-              >
-                <div class="overlay">Eco-Mercado</div>
-              </div>
-            </a>
-            <a href="GTA-Site-DevEmDobro/index.html" target="_blank">
-              <div
-                class="img-port"
-                style="background-image: url(imagens/gta5.png)"
-              >
-                <div class="overlay">Page GTA 5</div>
-              </div>
-            </a>
-            <a href="OnePieceDevEmDobro/src/index.html" target="_blank">
-              <div
-                class="img-port"
-                style="background-image: url(imagens/onePiece.PNG)"
-              >
-                <div class="overlay">Page One Piece</div>
-              </div>
-            </a>
-          </div>
-          <!--flex-->
-        </div>
-        <!--interface-->
-      </section>
-      <!--portfolio-->
-      <section class="formulario reveal">
-        <div class="interface">
-          <h2 class="titulo">FALA <span>COMIGO.</span></h2>
-          <form
-            action="https://formsubmit.co/andersonrdutra7@gmail.com"
-            method="POST"
-            id="formulario"
-          >
-            <input
-              type="hidden"
-              name="_next"
-              value="https://andersondutra7.github.io/Projetos-WEB/sucess"
-            />
-            <input
-              type="hidden"
-              name="_autoresponse"
-              value="Mensagem recebida! Logo logo, entrarei em contato... Obrigado!!!"
-            />
-            <input
-              type="text"
-              id="input-nome"
-              name="nome-contato"
-              placeholder="Seu nome:"
-              required
-            />
-            <input
-              type="email"
-              id="input-mail"
-              name="email-contato"
-              placeholder="Seu e-mail:"
-              required
-            />
-            <input
-              type="tel"
-              id="input-fone"
-              name="fone-contato"
-              placeholder="Seu fone:"
-              maxlength="15"
-              pattern="\(\d{2}\)\s*\d{5}-\d{4}"
-            />
-            <textarea
-              name=""
-              id="input-msg"
-              name="msg-contato"
-              placeholder="Sua mensagem"
-              required
-            ></textarea>
-            <div class="btn-enviar">
-              <input type="submit" value="ENVIAR" />
-            </div>
-          </form>
-        </div>
-        <!--interface-->
-      </section>
-      <!--formulario-->
-
-      <footer>
-        <div class="interface reveal">
-          <!--interface-->
-          <section id="tecnologias" class="tecnologias">
-            <h2 class="titulo">Minhas Stacks</h2>
-            <div class="flex">
-              <div class="icons-tech">
-                <i
-                  class="devicon-javascript-plain colored"
-                  title="JavaScript"
-                ></i>
-                <i
-                  class="devicon-react-original-wordmark colored"
-                  title="React"
-                ></i>
-                <i
-                  class="devicon-nodejs-plain-wordmark colored"
-                  title="Node.js"
-                ></i>
-                <i
-                  class="devicon-express-original-wordmark colored"
-                  title="Express"
-                ></i>
-                <i
-                  class="devicon-mongodb-plain-wordmark colored"
-                  title="MongoDB"
-                ></i>
-                <i
-                  class="devicon-html5-plain-wordmark colored"
-                  title="HTML5"
-                ></i>
-                <i class="devicon-css3-plain-wordmark colored" title="CSS3"></i>
-                <i
-                  class="devicon-firebase-plain-wordmark colored"
-                  title="Firebase"
-                ></i>
-                <i class="devicon-git-plain-wordmark colored" title="Git"></i>
-              </div>
-            </div>
-          </section>
-          <div class="line-footer">
-            <div class="flex">
-              <div class="footer-ralph">
-                <img src="imagens/ralph-rosto.png" alt="Ralph" />
-              </div>
-              <div class="btn-social">
-                <a
-                  href="https://www.instagram.com/andersonr.dutra/"
-                  target="_blank"
-                  ><button><i class="bi bi-instagram"></i></button
+                  rel="noopener"
+                  aria-label="LinkedIn"
+                  ><i class="bi bi-linkedin"></i
                 ></a>
                 <a
-                  href="https://www.linkedin.com/in/anderson-dutra-88b294211/"
+                  href="https://github.com/AndersonDutra7"
                   target="_blank"
-                  ><button><i class="bi bi-linkedin"></i></button
-                ></a>
-                <a href="https://github.com/AndersonDutra7" target="_blank"
-                  ><button><i class="bi bi-github"></i></button
+                  rel="noopener"
+                  aria-label="GitHub"
+                  ><i class="bi bi-github"></i
                 ></a>
               </div>
-              <!--btn-social-->
-              <div class="footer-teddy">
-                <img src="imagens/teddy-rosto.png" alt="Teddy" />
+            </article>
+
+            <article class="bento-card bento-foto reveal" data-tilt>
+              <img
+                src="imagens/sobre.webp"
+                alt="Anderson Dutra de blazer azul-marinho e camisa azul-clara, braços cruzados"
+                loading="lazy"
+                width="864"
+                height="1152"
+              />
+              <span class="bento-legenda mono">dev · professor · pai</span>
+            </article>
+
+            <article class="bento-card bento-agora reveal">
+              <i class="bi bi-mortarboard-fill bento-icone"></i>
+              <span class="mono c-muted">atualmente</span>
+              <h3>Professor de Desenvolvimento Web no SENAI/SC</h3>
+              <p>
+                Lógica, back-end com Node.js, bancos de dados e front-end
+                moderno.
+              </p>
+            </article>
+
+            <article class="bento-card bento-stat reveal">
+              <strong class="texto-grad" data-contar="13">0</strong>
+              <span>projetos no portfólio</span>
+            </article>
+
+            <article class="bento-card bento-codigo reveal">
+              <div class="terminal-topo editor-topo">
+                <span></span><span></span><span></span>
+                <span class="editor-aba mono"
+                  ><i class="devicon-javascript-plain colored"></i>
+                  anderson.js</span
+                >
+                <small class="mono">JavaScript · UTF-8</small>
               </div>
-            </div>
-            <!--flex-->
+              <pre class="editor-codigo mono"><code id="codigo-anderson"><span class="ln"><span class="c-muted"><em>// quem é o chefe? 🐾</em></span></span><span class="ln"><span class="c-roxo">const</span> <span class="c-ciano">anderson</span> = {</span><span class="ln">  <span class="c-muted">cargo</span>: <span class="c-caramelo">"Full Stack Dev"</span>,</span><span class="ln">  <span class="c-muted">ensina</span>: <span class="c-caramelo">"SENAI/SC"</span>,</span><span class="ln">  <span class="c-muted">stack</span>: [<span class="c-caramelo">"React"</span>, <span class="c-caramelo">"Node"</span>, <span class="c-caramelo">"SQL"</span>],</span><span class="ln">  <span class="c-muted">mascotes</span>: [<span class="c-caramelo">"Ralph"</span>, <span class="c-caramelo">"Teddy"</span>],</span><span class="ln">  <span class="c-muted">cafe</span>: <span class="c-roxo">Infinity</span>,</span><span class="ln">};</span></code></pre>
+              <div class="editor-console mono" id="editor-console">
+                <span class="c-ciano">›</span> anderson.disponivel()
+                <span class="editor-retorno">← <strong>true</strong> ✓</span>
+              </div>
+            </article>
+
+            <article class="bento-card bento-familia reveal">
+              <img
+                src="imagens/family.webp"
+                alt="Ilustração 3D de Anderson sentado na grama à noite com a filha no colo, o pug Teddy e o shih tzu Ralph"
+                loading="lazy"
+                width="864"
+                height="1152"
+              />
+              <div class="bento-familia-txt">
+                <span class="familia-tag mono"
+                  ><i class="bi bi-heart-fill"></i> minha inspiração</span
+                >
+                <p>
+                  Minha filha e nossos doguinhos <strong>Ralph</strong> &amp;
+                  <strong>Teddy</strong> me lembram todo dia o propósito:
+                </p>
+                <p class="familia-frase texto-grad">criar com significado.</p>
+                <div class="familia-dupla">
+                  <img src="imagens/ralph-rosto.webp" alt="" />
+                  <img src="imagens/teddy-rosto.webp" alt="" />
+                  <span class="mono">família &amp; mascotes</span>
+                </div>
+              </div>
+            </article>
           </div>
-          <!--line-footer-->
-          <div class="line-footer borda">
-            <p>
-              <i class="bi bi-envelope-fill">
-                <a href="mailto:andersonrdutra7@gmail.com">
-                  andersonrdutra7@gmail.com</a
-                ></i
-              >
+        </div>
+      </section>
+
+      <!-- ============ SERVIÇOS ============ -->
+      <section
+        id="servicos"
+        class="secao"
+        data-narrador="teddy"
+        data-fala="Precisa de um sistema? Eu e o chefe resolvemos. Eu cuido dos bugs! 🐛"
+      >
+        <div class="interface">
+          <header class="secao-topo reveal">
+            <span class="secao-rotulo mono">// 02 · serviços</span>
+            <h2 class="titulo">
+              O que eu faço <span class="texto-grad">por você.</span>
+            </h2>
+            <p class="secao-sub">
+              Do primeiro rascunho ao deploy — e, se quiser, eu te ensino a
+              fazer junto.
             </p>
-            <p>Created by Anderson Dutra</p>
-            <img
-              src="imagens/slide.png"
-              alt="Logo Final"
-              class="img-final-circular"
-            />
+          </header>
+
+          <div class="servicos-grid">
+            <article class="servico-card reveal" data-tilt>
+              <div class="servico-icone">
+                <i class="bi bi-window-stack"></i>
+              </div>
+              <h3>Sites &amp; Landing Pages</h3>
+              <p>
+                Interfaces modernas, responsivas e animadas, feitas para
+                converter visitantes em clientes.
+              </p>
+              <ul>
+                <li>HTML5, CSS3 e JavaScript moderno</li>
+                <li>React e componentes reutilizáveis</li>
+                <li>Responsivo, acessível e rápido</li>
+              </ul>
+              <div class="servico-apresentador">
+                <img src="imagens/ralph-rosto.webp" alt="" />
+                <span>apresentado por <strong>Ralph</strong></span>
+              </div>
+            </article>
+
+            <article class="servico-card servico-destaque reveal" data-tilt>
+              <div class="servico-icone">
+                <i class="bi bi-database-gear"></i>
+              </div>
+              <h3>Sistemas Web &amp; APIs</h3>
+              <p>
+                Back-ends robustos e APIs RESTful integradas a bancos de dados e
+                serviços em nuvem.
+              </p>
+              <ul>
+                <li>Node.js + Express</li>
+                <li>PostgreSQL, MySQL, MongoDB e Firebase</li>
+                <li>Autenticação, integrações e deploy</li>
+              </ul>
+              <div class="servico-apresentador">
+                <img src="imagens/teddy-rosto.webp" alt="" />
+                <span>apresentado por <strong>Teddy</strong></span>
+              </div>
+            </article>
+
+            <article class="servico-card reveal" data-tilt>
+              <div class="servico-icone"><i class="bi bi-easel2"></i></div>
+              <h3>Aulas &amp; Mentorias</h3>
+              <p>
+                Ensino programação com foco em prática, criatividade e
+                empregabilidade — do zero ao primeiro projeto.
+              </p>
+              <ul>
+                <li>Lógica de programação e algoritmos</li>
+                <li>Desenvolvimento front-end e back-end</li>
+                <li>Boas práticas e pensamento computacional</li>
+              </ul>
+              <div class="servico-apresentador">
+                <span class="dupla"
+                  ><img src="imagens/ralph-rosto.webp" alt="" /><img
+                    src="imagens/teddy-rosto.webp"
+                    alt=""
+                /></span>
+                <span>apresentado pela <strong>dupla</strong></span>
+              </div>
+            </article>
           </div>
-          <!--line-footer-->
         </div>
-        <!--interface-->
-      </footer>
-      <a href="https://wa.me/48996046421" target="_blank" class="btn-whatsapp"
-        ><i class="bi bi-whatsapp" aria-hidden="true"></i
-      ></a>
+      </section>
+
+      <!-- ============ STACK 3D ============ -->
+      <section
+        id="tecnologias"
+        class="secao"
+        data-narrador="ralph"
+        data-fala="Arrasta essa esfera aí! Eu já tentei morder, não recomendo. 😅"
+      >
+        <div class="interface stack-grid">
+          <div class="stack-texto reveal">
+            <span class="secao-rotulo mono">// 03 · stack</span>
+            <h2 class="titulo">
+              Minhas <span class="texto-grad">ferramentas.</span>
+            </h2>
+            <p class="secao-sub">
+              O ecossistema JavaScript de ponta a ponta, com bancos relacionais
+              e NoSQL. Passe o mouse (ou arraste) na esfera para explorar.
+            </p>
+            <ul class="stack-legenda">
+              <li>
+                <span class="c-ciano">◆</span> Front-end: HTML, CSS, JavaScript,
+                React, Bootstrap
+              </li>
+              <li>
+                <span class="c-azul">◆</span> Back-end: Node.js, Express, npm
+              </li>
+              <li>
+                <span class="c-caramelo">◆</span> Dados: PostgreSQL, MySQL,
+                MongoDB, Firebase
+              </li>
+              <li>
+                <span class="c-muted">◆</span> Ferramentas: Git, GitHub, VS Code
+              </li>
+            </ul>
+          </div>
+
+          <div class="esfera-wrap reveal">
+            <div
+              class="esfera"
+              id="esfera"
+              aria-label="Esfera interativa de tecnologias"
+            >
+              <span title="JavaScript"
+                ><i class="devicon-javascript-plain colored"></i
+              ></span>
+              <span title="React"
+                ><i class="devicon-react-original colored"></i
+              ></span>
+              <span title="Node.js"
+                ><i class="devicon-nodejs-plain colored"></i
+              ></span>
+              <span title="Express"
+                ><i class="devicon-express-original"></i
+              ></span>
+              <span title="PostgreSQL"
+                ><i class="devicon-postgresql-plain colored"></i
+              ></span>
+              <span title="MySQL"
+                ><i class="devicon-mysql-original colored"></i
+              ></span>
+              <span title="MongoDB"
+                ><i class="devicon-mongodb-plain colored"></i
+              ></span>
+              <span title="Firebase"
+                ><i class="devicon-firebase-plain colored"></i
+              ></span>
+              <span title="HTML5"
+                ><i class="devicon-html5-plain colored"></i
+              ></span>
+              <span title="CSS3"
+                ><i class="devicon-css3-plain colored"></i
+              ></span>
+              <span title="Bootstrap"
+                ><i class="devicon-bootstrap-plain colored"></i
+              ></span>
+              <span title="Git"><i class="devicon-git-plain colored"></i></span>
+              <span title="GitHub"
+                ><i class="devicon-github-original"></i
+              ></span>
+              <span title="VS Code"
+                ><i class="devicon-vscode-plain colored"></i
+              ></span>
+              <span title="npm"
+                ><i class="devicon-npm-original-wordmark colored"></i
+              ></span>
+            </div>
+            <div class="esfera-nucleo" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PORTFÓLIO ============ -->
+      <section
+        id="portfolio"
+        class="secao"
+        data-narrador="teddy"
+        data-fala="Psiu! Esses são os projetos favoritos do chefe. Tem até um blog meu! 🐾"
+      >
+        <div class="interface">
+          <header class="secao-topo reveal">
+            <span class="secao-rotulo mono">// 04 · projetos</span>
+            <h2 class="titulo">
+              Meu <span class="texto-grad">portfólio.</span>
+            </h2>
+          </header>
+
+          <div
+            class="filtros reveal"
+            role="tablist"
+            aria-label="Filtrar projetos"
+          >
+            <button class="filtro ativo" data-filtro="todos">Todos</button>
+            <button class="filtro" data-filtro="js">JavaScript</button>
+            <button class="filtro" data-filtro="api">APIs</button>
+            <button class="filtro" data-filtro="layout">
+              Layout &amp; Landing
+            </button>
+          </div>
+
+          <div class="projetos-grid" id="projetos">
+            <article class="projeto" data-cat="js api" data-tilt>
+              <div class="projeto-img">
+                <img
+                  src="imagens/buscadorFilmes.PNG"
+                  alt="Tela do Buscador de Filmes"
+                  loading="lazy"
+                />
+              </div>
+              <div class="projeto-corpo">
+                <h3>Buscador de Filmes</h3>
+                <p>
+                  Pesquisa de filmes em tempo real consumindo a API OMDb com
+                  fetch.
+                </p>
+                <div class="tags">
+                  <span>JavaScript</span><span>API OMDb</span><span>Fetch</span>
+                </div>
+                <div class="projeto-links">
+                  <a href="ProjetoFilmeAPI/" target="_blank" rel="noopener"
+                    ><i class="bi bi-box-arrow-up-right"></i> Demo</a
+                  >
+                  <a
+                    href="https://github.com/AndersonDutra7/Projetos-WEB/tree/main/ProjetoFilmeAPI"
+                    target="_blank"
+                    rel="noopener"
+                    ><i class="bi bi-github"></i> Código</a
+                  >
+                </div>
+              </div>
+            </article>
+
+            <article class="projeto" data-cat="js api" data-tilt>
+              <div class="projeto-img">
+                <img
+                  src="imagens/blog.png"
+                  alt="Tela do Blog Ralph & Teddy"
+                  loading="lazy"
+                />
+              </div>
+              <div class="projeto-corpo">
+                <h3>Blog Ralph &amp; Teddy</h3>
+                <p>
+                  O blog oficial dos mascotes, com posts carregados da API
+                  JSONPlaceholder.
+                </p>
+                <div class="tags">
+                  <span>JavaScript</span><span>API REST</span><span>Fetch</span>
+                </div>
+                <div class="projeto-links">
+                  <a
+                    href="Projeto_JSONPlaceholder/"
+                    target="_blank"
+                    rel="noopener"
+                    ><i class="bi bi-box-arrow-up-right"></i> Demo</a
+                  >
+                  <a
+                    href="https://github.com/AndersonDutra7/Projetos-WEB/tree/main/Projeto_JSONPlaceholder"
+                    target="_blank"
+                    rel="noopener"
+                    ><i class="bi bi-github"></i> Código</a
+                  >
+                </div>
+              </div>
+            </article>
+
+            <article class="projeto" data-cat="layout" data-tilt>
+              <div class="projeto-img">
+                <img
+                  src="imagens/ecoMercado.png"
+                  alt="Tela do Eco-Mercado"
+                  loading="lazy"
+                />
+              </div>
+              <div class="projeto-corpo">
+                <h3>Eco-Mercado</h3>
+                <p>
+                  Loja virtual de produtos sustentáveis com várias páginas de
+                  catálogo.
+                </p>
+                <div class="tags">
+                  <span>HTML</span><span>CSS</span><span>Bootstrap</span>
+                </div>
+                <div class="projeto-links">
+                  <a
+                    href="Eco-Mercado/index.html"
+                    target="_blank"
+                    rel="noopener"
+                    ><i class="bi bi-box-arrow-up-right"></i> Demo</a
+                  >
+                  <a
+                    href="https://github.com/AndersonDutra7/Projetos-WEB/tree/main/Eco-Mercado"
+                    target="_blank"
+                    rel="noopener"
+                    ><i class="bi bi-github"></i> Código</a
+                  >
+                </div>
+              </div>
+            </article>
+
+            <article class="projeto" data-cat="js api" data-tilt>
+              <div class="projeto-img">
+                <img
+                  src="imagens/qrcode.png"
+                  alt="Tela do Gerador de QR Code"
+                  loading="lazy"
+                />
+              </div>
+              <div class="projeto-corpo">
+                <h3>Gerador de QR Code</h3>
+                <p>
+                  Transforma qualquer link ou texto em QR Code usando a API QR
+                  Server.
+                </p>
+                <div class="tags"><span>JavaScript</span><span>API</span></div>
+                <div class="projeto-links">
+                  <a
+                    href="Gerador_QRCode/index.html"
+                    target="_blank"
+                    rel="noopener"
+                    ><i class="bi bi-box-arrow-up-right"></i> Demo</a
+                  >
+                  <a
+                    href="https://github.com/AndersonDutra7/Projetos-WEB/tree/main/Gerador_QRCode"
+                    target="_blank"
+                    rel="noopener"
+                    ><i class="bi bi-github"></i> Código</a
+                  >
+                </div>
+              </div>
+            </article>
+
+            <article class="projeto" data-cat="js" data-tilt>
+              <div class="projeto-img">
+                <img
+                  src="imagens/devNotes.jpg"
+                  alt="Tela do DevNotes"
+                  loading="lazy"
+                />
+              </div>
+              <div class="projeto-corpo">
+                <h3>DevNotes</h3>
+                <p>
+                  App de anotações com criação, busca e salvamento no navegador.
+                </p>
+                <div class="tags">
+                  <span>JavaScript</span><span>localStorage</span
+                  ><span>Bootstrap</span>
+                </div>
+                <div class="projeto-links">
+                  <a
+                    href="Projeto_DevNotes/index.html"
+                    target="_blank"
+                    rel="noopener"
+                    ><i class="bi bi-box-arrow-up-right"></i> Demo</a
+                  >
+                  <a
+                    href="https://github.com/AndersonDutra7/Projetos-WEB/tree/main/Projeto_DevNotes"
+                    target="_blank"
+                    rel="noopener"
+                    ><i class="bi bi-github"></i> Código</a
+                  >
+                </div>
+              </div>
+            </article>
+
+            <article class="projeto" data-cat="js" data-tilt>
+              <div class="projeto-img">
+                <img
+                  src="imagens/to-do-list.png"
+                  alt="Tela do To Do List"
+                  loading="lazy"
+                />
+              </div>
+              <div class="projeto-corpo">
+                <h3>To Do List</h3>
+                <p>Lista de tarefas com persistência no localStorage.</p>
+                <div class="tags">
+                  <span>JavaScript</span><span>localStorage</span
+                  ><span>Bootstrap</span>
+                </div>
+                <div class="projeto-links">
+                  <a
+                    href="Projeto_ToDo/index.html"
+                    target="_blank"
+                    rel="noopener"
+                    ><i class="bi bi-box-arrow-up-right"></i> Demo</a
+                  >
+                  <a
+                    href="https://github.com/AndersonDutra7/Projetos-WEB/tree/main/Projeto_ToDo"
+                    target="_blank"
+                    rel="noopener"
+                    ><i class="bi bi-github"></i> Código</a
+                  >
+                </div>
+              </div>
+            </article>
+
+            <article class="projeto" data-cat="js" data-tilt>
+              <div class="projeto-img">
+                <img
+                  src="imagens/geradorBoxShadow.jpg"
+                  alt="Tela do Box Shadow Generator"
+                  loading="lazy"
+                />
+              </div>
+              <div class="projeto-corpo">
+                <h3>Box Shadow Generator</h3>
+                <p>
+                  Ferramenta visual que gera o CSS de box-shadow em tempo real.
+                </p>
+                <div class="tags"><span>JavaScript</span><span>CSS</span></div>
+                <div class="projeto-links">
+                  <a
+                    href="GeradorBoxShadow/index.html"
+                    target="_blank"
+                    rel="noopener"
+                    ><i class="bi bi-box-arrow-up-right"></i> Demo</a
+                  >
+                  <a
+                    href="https://github.com/AndersonDutra7/Projetos-WEB/tree/main/GeradorBoxShadow"
+                    target="_blank"
+                    rel="noopener"
+                    ><i class="bi bi-github"></i> Código</a
+                  >
+                </div>
+              </div>
+            </article>
+
+            <article class="projeto" data-cat="js" data-tilt>
+              <div class="projeto-img">
+                <img
+                  src="imagens/gerador.jpg"
+                  alt="Tela do Gerador de Senhas"
+                  loading="lazy"
+                />
+              </div>
+              <div class="projeto-corpo">
+                <h3>Gerador de Senhas</h3>
+                <p>Cria senhas seguras e aleatórias com um clique.</p>
+                <div class="tags"><span>JavaScript</span><span>DOM</span></div>
+                <div class="projeto-links">
+                  <a
+                    href="Projeto_Gerador_Senhas/index.html"
+                    target="_blank"
+                    rel="noopener"
+                    ><i class="bi bi-box-arrow-up-right"></i> Demo</a
+                  >
+                  <a
+                    href="https://github.com/AndersonDutra7/Projetos-WEB/tree/main/Projeto_Gerador_Senhas"
+                    target="_blank"
+                    rel="noopener"
+                    ><i class="bi bi-github"></i> Código</a
+                  >
+                </div>
+              </div>
+            </article>
+
+            <article class="projeto" data-cat="js" data-tilt>
+              <div class="projeto-img">
+                <img
+                  src="imagens/calcImc.png"
+                  alt="Tela da Calculadora de IMC"
+                  loading="lazy"
+                />
+              </div>
+              <div class="projeto-corpo">
+                <h3>Calculadora de IMC</h3>
+                <p>
+                  Calcula o Índice de Massa Corporal e mostra a classificação.
+                </p>
+                <div class="tags"><span>JavaScript</span><span>DOM</span></div>
+                <div class="projeto-links">
+                  <a
+                    href="Projeto_IMC/index.html"
+                    target="_blank"
+                    rel="noopener"
+                    ><i class="bi bi-box-arrow-up-right"></i> Demo</a
+                  >
+                  <a
+                    href="https://github.com/AndersonDutra7/Projetos-WEB/tree/main/Projeto_IMC"
+                    target="_blank"
+                    rel="noopener"
+                    ><i class="bi bi-github"></i> Código</a
+                  >
+                </div>
+              </div>
+            </article>
+
+            <article class="projeto" data-cat="js" data-tilt>
+              <div class="projeto-img">
+                <img
+                  src="imagens/tabuada.png"
+                  alt="Tela do Gerador de Tabuada"
+                  loading="lazy"
+                />
+              </div>
+              <div class="projeto-corpo">
+                <h3>Gerador de Tabuada</h3>
+                <p>Gera a tabuada de qualquer número dinamicamente no DOM.</p>
+                <div class="tags"><span>JavaScript</span><span>DOM</span></div>
+                <div class="projeto-links">
+                  <a
+                    href="Projeto_Tabuada/index.html"
+                    target="_blank"
+                    rel="noopener"
+                    ><i class="bi bi-box-arrow-up-right"></i> Demo</a
+                  >
+                  <a
+                    href="https://github.com/AndersonDutra7/Projetos-WEB/tree/main/Projeto_Tabuada"
+                    target="_blank"
+                    rel="noopener"
+                    ><i class="bi bi-github"></i> Código</a
+                  >
+                </div>
+              </div>
+            </article>
+
+            <article class="projeto" data-cat="layout" data-tilt>
+              <div class="projeto-img">
+                <img
+                  src="imagens/homeInsta.png"
+                  alt="Tela do Clone da Home do Instagram"
+                  loading="lazy"
+                />
+              </div>
+              <div class="projeto-corpo">
+                <h3>Clone Home Instagram</h3>
+                <p>
+                  Réplica fiel da home do Instagram feita só com HTML e CSS.
+                </p>
+                <div class="tags"><span>HTML</span><span>CSS</span></div>
+                <div class="projeto-links">
+                  <a
+                    href="Clone_Home_Instagran/index.html"
+                    target="_blank"
+                    rel="noopener"
+                    ><i class="bi bi-box-arrow-up-right"></i> Demo</a
+                  >
+                  <a
+                    href="https://github.com/AndersonDutra7/Projetos-WEB/tree/main/Clone_Home_Instagran"
+                    target="_blank"
+                    rel="noopener"
+                    ><i class="bi bi-github"></i> Código</a
+                  >
+                </div>
+              </div>
+            </article>
+
+            <article class="projeto" data-cat="layout" data-tilt>
+              <div class="projeto-img">
+                <img
+                  src="imagens/gta5.png"
+                  alt="Tela da página temática de GTA 5"
+                  loading="lazy"
+                />
+              </div>
+              <div class="projeto-corpo">
+                <h3>Page GTA 5</h3>
+                <p>Landing page temática com layout imersivo e animações.</p>
+                <div class="tags">
+                  <span>HTML</span><span>CSS</span><span>JavaScript</span>
+                </div>
+                <div class="projeto-links">
+                  <a
+                    href="GTA-Site-DevEmDobro/index.html"
+                    target="_blank"
+                    rel="noopener"
+                    ><i class="bi bi-box-arrow-up-right"></i> Demo</a
+                  >
+                  <a
+                    href="https://github.com/AndersonDutra7/Projetos-WEB/tree/main/GTA-Site-DevEmDobro"
+                    target="_blank"
+                    rel="noopener"
+                    ><i class="bi bi-github"></i> Código</a
+                  >
+                </div>
+              </div>
+            </article>
+
+            <article class="projeto" data-cat="layout" data-tilt>
+              <div class="projeto-img">
+                <img
+                  src="imagens/onePiece.PNG"
+                  alt="Tela da página temática de One Piece"
+                  loading="lazy"
+                />
+              </div>
+              <div class="projeto-corpo">
+                <h3>Page One Piece</h3>
+                <p>
+                  Landing page temática inspirada no anime, com foco em layout.
+                </p>
+                <div class="tags">
+                  <span>HTML</span><span>CSS</span><span>JavaScript</span>
+                </div>
+                <div class="projeto-links">
+                  <a
+                    href="OnePieceDevEmDobro/src/index.html"
+                    target="_blank"
+                    rel="noopener"
+                    ><i class="bi bi-box-arrow-up-right"></i> Demo</a
+                  >
+                  <a
+                    href="https://github.com/AndersonDutra7/Projetos-WEB/tree/main/OnePieceDevEmDobro"
+                    target="_blank"
+                    rel="noopener"
+                    ><i class="bi bi-github"></i> Código</a
+                  >
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CONTATO ============ -->
+      <section id="contato" class="secao">
+        <div class="interface contato-grid">
+          <div class="contato-texto reveal">
+            <span class="secao-rotulo mono">// 05 · contato</span>
+            <h2 class="titulo">
+              Bora tirar sua ideia <span class="texto-grad">do papel?</span>
+            </h2>
+            <p class="secao-sub">
+              Conte o que você precisa — site, sistema, API ou aulas. Respondo
+              rapidinho.
+            </p>
+
+            <div class="contato-canais">
+              <div class="canal-email">
+                <a
+                  href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=andersonrdutra7@gmail.com&amp;su=Contato%20pelo%20portf%C3%B3lio"
+                  target="_blank"
+                  rel="noopener"
+                  class="canal"
+                  title="Escrever pelo Gmail"
+                  ><i class="bi bi-envelope-fill"></i
+                  ><span>andersonrdutra7@gmail.com</span></a
+                >
+                <button
+                  type="button"
+                  class="btn-copiar"
+                  id="btn-copiar-email"
+                  data-email="andersonrdutra7@gmail.com"
+                  title="Copiar e-mail"
+                  aria-label="Copiar e-mail"
+                >
+                  <i class="bi bi-copy"></i>
+                  <span class="copiar-txt mono">copiar</span>
+                </button>
+              </div>
+              <a
+                href="https://wa.me/5548996046421"
+                target="_blank"
+                rel="noopener"
+                class="canal"
+                ><i class="bi bi-whatsapp"></i><span>WhatsApp</span></a
+              >
+              <a
+                href="https://www.linkedin.com/in/anderson-dutra-88b294211/"
+                target="_blank"
+                rel="noopener"
+                class="canal"
+                ><i class="bi bi-linkedin"></i><span>LinkedIn</span></a
+              >
+            </div>
+
+            <div class="assistente" id="assistente">
+              <img
+                src="imagens/teddy-mascote.webp"
+                alt="Teddy, o assistente do formulário"
+                class="assistente-img"
+              />
+              <p
+                class="assistente-fala"
+                id="assistente-fala"
+                aria-live="polite"
+              >
+                Oi! Eu sou o Teddy. Vou farejar sua mensagem e entregar pro
+                chefe. 🐾
+              </p>
+            </div>
+          </div>
+
+          <div class="terminal reveal">
+            <div class="terminal-topo">
+              <span></span><span></span><span></span
+              ><small class="mono terminal-titulo"><span id="terminal-usuario">visitante</span>@anderson.dev:~/contato</small>
+            </div>
+            <form
+              action="https://api.web3forms.com/submit"
+              method="POST"
+              id="formulario"
+              class="form-terminal"
+            >
+              <!-- Web3Forms: cole aqui a Access Key gerada em https://web3forms.com -->
+              <input type="hidden" name="access_key" value="4f86fa6e-2a94-4fba-9020-b8e56c2b3206" />
+              <input type="hidden" name="subject" value="Nova mensagem pelo portfólio!" />
+              <input type="hidden" name="from_name" value="Portfólio Anderson Dutra" />
+              <!-- usado só quando o JavaScript está desligado (envio tradicional) -->
+              <input
+                type="hidden"
+                name="redirect"
+                value="https://andersondutra7.github.io/Projetos-WEB/sucess.html"
+              />
+              <!-- armadilha anti-spam: humanos não veem, robôs marcam -->
+              <input
+                type="checkbox"
+                name="botcheck"
+                class="honey"
+                tabindex="-1"
+                autocomplete="off"
+              />
+
+              <label class="campo">
+                <span class="mono"
+                  ><span class="c-ciano">&gt;</span> nome:</span
+                >
+                <input
+                  type="text"
+                  id="input-nome"
+                  name="nome"
+                  placeholder="Seu nome"
+                  autocomplete="name"
+                  required
+                />
+              </label>
+              <label class="campo">
+                <span class="mono"
+                  ><span class="c-ciano">&gt;</span> email:</span
+                >
+                <input
+                  type="email"
+                  id="input-mail"
+                  name="email"
+                  placeholder="voce@email.com"
+                  autocomplete="email"
+                  required
+                />
+              </label>
+              <label class="campo">
+                <span class="mono"
+                  ><span class="c-ciano">&gt;</span> fone:</span
+                >
+                <input
+                  type="tel"
+                  id="input-fone"
+                  name="telefone"
+                  placeholder="(48) 99999-9999"
+                  maxlength="15"
+                  autocomplete="tel"
+                  pattern="\(\d{2}\)\s\d{4,5}-\d{4}"
+                />
+              </label>
+              <label class="campo">
+                <span class="mono"
+                  ><span class="c-ciano">&gt;</span> mensagem:</span
+                >
+                <textarea
+                  id="input-msg"
+                  name="mensagem"
+                  rows="5"
+                  placeholder="Me conta sua ideia..."
+                  required
+                ></textarea>
+              </label>
+              <button
+                type="submit"
+                class="btn btn-primario btn-brilho btn-enviar"
+              >
+                <span class="mono">enviar --agora</span>
+                <i class="bi bi-send-fill"></i>
+              </button>
+            </form>
+
+            <!-- plano B: aparece se o serviço de e-mail falhar -->
+            <div class="form-plano-b" id="form-plano-b" hidden>
+              <p class="mono plano-b-log">
+                <span class="plano-b-x">✗</span> o servidor de e-mail não respondeu
+              </p>
+              <p class="plano-b-txt">
+                Desculpe! Nosso servidor de e-mail não respondeu, mas sua mensagem
+                <strong>não se perdeu</strong>. Por favor, envie por um destes canais:
+                já deixei tudo preenchido para você. 🐾
+              </p>
+              <div class="plano-b-botoes">
+                <a id="plano-b-whats" class="btn btn-whats" href="https://wa.me/5548996046421" target="_blank" rel="noopener">
+                  <i class="bi bi-whatsapp"></i> Enviar pelo WhatsApp
+                </a>
+                <a id="plano-b-gmail" class="btn btn-vidro" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=andersonrdutra7@gmail.com" target="_blank" rel="noopener">
+                  <i class="bi bi-envelope-fill"></i> Enviar pelo Gmail
+                </a>
+              </div>
+              <button type="button" class="plano-b-tentar mono" id="plano-b-tentar">
+                <i class="bi bi-arrow-repeat"></i> ou tente enviar novamente por aqui
+              </button>
+            </div>
+
+            <!-- confirmação exibida após o envio (sem sair da página) -->
+            <div class="form-sucesso" id="form-sucesso" hidden>
+              <pre class="mono form-sucesso-log"><span class="c-ciano">$</span> enviar --agora
+<span class="c-muted">› farejando mensagem ........ ok</span>
+<span class="c-muted">› correndo até o chefe ...... ok</span>
+<span class="sucesso-ok">✓ mensagem entregue (200 OK)</span></pre>
+              <img src="imagens/teddy-mascote.webp" alt="Teddy comemorando" class="form-sucesso-img" />
+              <h3>Mensagem <span class="texto-grad">entregue!</span> 🐾</h3>
+              <p>
+                Valeu, <strong id="sucesso-nome">visitante</strong>! Logo logo eu te respondo
+                no e-mail que você informou.
+              </p>
+              <button type="button" class="btn btn-vidro" id="btn-nova-msg">
+                <i class="bi bi-arrow-counterclockwise"></i> Enviar outra mensagem
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
+
+    <!-- ============ FOOTER ============ -->
+    <footer class="rodape">
+      <div class="interface">
+        <div class="rodape-topo">
+          <img src="imagens/ralph-rosto.webp" alt="Ralph" class="rodape-dog" />
+          <div class="rodape-centro">
+            <a href="#inicio" class="logo"
+              ><span class="logo-tag">&lt;</span>AD<span class="logo-tag"
+                >/&gt;</span
+              ></a
+            >
+            <div class="sociais">
+              <a
+                href="https://www.instagram.com/andersonr.dutra/"
+                target="_blank"
+                rel="noopener"
+                aria-label="Instagram"
+                ><i class="bi bi-instagram"></i
+              ></a>
+              <a
+                href="https://www.linkedin.com/in/anderson-dutra-88b294211/"
+                target="_blank"
+                rel="noopener"
+                aria-label="LinkedIn"
+                ><i class="bi bi-linkedin"></i
+              ></a>
+              <a
+                href="https://github.com/AndersonDutra7"
+                target="_blank"
+                rel="noopener"
+                aria-label="GitHub"
+                ><i class="bi bi-github"></i
+              ></a>
+            </div>
+          </div>
+          <img src="imagens/teddy-rosto.webp" alt="Teddy" class="rodape-dog" />
+        </div>
+        <div class="rodape-base">
+          <p>© <span id="ano">2027</span> Anderson Dutra · Feito com ☕ e 🐾</p>
+          <p class="mono c-muted dica">psst… tente ↑ ↑ ↓ ↓ ← → ← → B A</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- WhatsApp flutuante -->
+    <a
+      href="https://wa.me/5548996046421"
+      target="_blank"
+      rel="noopener"
+      class="btn-whatsapp"
+      aria-label="Conversar no WhatsApp"
+    >
+      <i class="bi bi-whatsapp" aria-hidden="true"></i>
+    </a>
+
+    <!-- Narrador (toast dos mascotes) -->
+    <div class="narrador" id="narrador" role="status" aria-live="polite">
+      <img src="imagens/ralph-rosto.webp" alt="" id="narrador-img" />
+      <p id="narrador-txt"></p>
+      <button id="narrador-fechar" aria-label="Fechar">
+        <i class="bi bi-x"></i>
+      </button>
+    </div>
+
+    <!-- Easter egg: corrida dos mascotes -->
+    <div class="corrida" id="corrida" aria-hidden="true">
+      <img src="imagens/ralph-mascote.webp" alt="" />
+      <img src="imagens/teddy-mascote.webp" alt="" />
+    </div>
   </body>
 </html>
