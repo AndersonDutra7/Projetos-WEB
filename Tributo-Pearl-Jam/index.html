@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pearl Jam — Ten Club Tribute</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <!-- ─── NAV ─── -->
+    <nav id="navbar">
+      <a href="#hero" class="nav-logo">Pearl<span>Jam</span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#shows">Shows</a></li>
+        <li><a href="#members">Integrantes</a></li>
+        <li><a href="#discography">Discografia</a></li>
+        <li>
+          <a
+            href="https://pearljam.com"
+            target="_blank"
+            rel="noopener"
+            class="nav-cta"
+            >Site Oficial ↗</a
+          >
+        </li>
+      </ul>
+      <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+      </div>
+    </nav>
+
+    <!-- ─── HERO ─── -->
+    <section id="hero">
+      <div class="hero-rings">
+        <div class="ring"></div>
+        <div class="ring"></div>
+        <div class="ring"></div>
+        <div class="ring"></div>
+      </div>
+
+      <!-- Stickman SVG logo tribute -->
+      <svg
+        class="stickman"
+        viewBox="0 0 100 120"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <circle cx="50" cy="18" r="12" stroke="#c8722a" stroke-width="3" />
+        <line
+          x1="50"
+          y1="30"
+          x2="50"
+          y2="75"
+          stroke="#c8722a"
+          stroke-width="3"
+        />
+        <line
+          x1="50"
+          y1="45"
+          x2="20"
+          y2="60"
+          stroke="#c8722a"
+          stroke-width="3"
+        />
+        <line
+          x1="50"
+          y1="45"
+          x2="80"
+          y2="60"
+          stroke="#c8722a"
+          stroke-width="3"
+        />
+        <line
+          x1="50"
+          y1="75"
+          x2="30"
+          y2="110"
+          stroke="#c8722a"
+          stroke-width="3"
+        />
+        <line
+          x1="50"
+          y1="75"
+          x2="70"
+          y2="110"
+          stroke="#c8722a"
+          stroke-width="3"
+        />
+      </svg>
+
+      <p class="hero-eyebrow">Seattle, Washington · Since 1990</p>
+
+      <h1 class="hero-title">
+        Pearl
+        <span class="highlight">Jam</span>
+      </h1>
+
+      <p class="hero-subtitle">
+        More than a band — a movement, a voice, a legacy.
+      </p>
+
+      <div class="hero-buttons">
+        <a href="#discography" class="btn btn-primary"
+          >▶ Explorar Discografia</a
+        >
+        <a
+          href="https://pearljam.com"
+          target="_blank"
+          rel="noopener"
+          class="btn btn-secondary"
+          >Site Oficial ↗</a
+        >
+      </div>
+
+      <div class="hero-scroll">
+        <span>Scroll</span>
+        <div class="scroll-line"></div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ─── STATS ─── -->
+    <section id="stats">
+      <div class="container">
+        <div class="stats-grid">
+          <div class="stat-item reveal">
+            <span class="stat-number">35+</span>
+            <span class="stat-label">Anos de Estrada</span>
+          </div>
+          <div class="stat-item reveal reveal-delay-1">
+            <span class="stat-number">11</span>
+            <span class="stat-label">Álbuns de Estúdio</span>
+          </div>
+          <div class="stat-item reveal reveal-delay-2">
+            <span class="stat-number">85M+</span>
+            <span class="stat-label">Discos Vendidos</span>
+          </div>
+          <div class="stat-item reveal reveal-delay-3">
+            <span class="stat-number">2017</span>
+            <span class="stat-label">Rock Hall of Fame</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ─── CAROUSEL ─── -->
+    <section id="shows">
+      <div class="container">
+        <p class="section-label reveal">Ao Vivo</p>
+        <h2 class="section-title reveal">Shows Inesquecíveis</h2>
+        <p class="section-desc reveal reveal-delay-1">
+          Uma banda que transforma cada show numa experiência catártica e única.
+        </p>
+
+        <div class="carousel-wrap reveal reveal-delay-2">
+          <div class="carousel-track" id="carouselTrack">
+            <!-- Slide Pinkpop 1992 -->
+            <div class="carousel-slide">
+              <div
+                class="slide-bg"
+                style="
+                  background-image: linear-gradient(
+                      to right,
+                      rgba(13, 7, 3, 0.94) 0%,
+                      rgba(13, 7, 3, 0.58) 45%,
+                      rgba(13, 7, 3, 0.18) 100%
+                    ),
+                    url('./img/1992.webp');
+
+                  background-size: cover;
+                  background-position: center;
+                  background-repeat: no-repeat;
+                "
+              >
+                <!-- Texto gigante ao fundo -->
+                <div
+                  style="
+                    position: absolute;
+                    inset: 0;
+                    display: flex;
+                    align-items: center;
+                    justify-content: flex-end;
+                    padding-right: 4rem;
+                    font-size: 12rem;
+                    opacity: 0.06;
+                    font-family: 'Bebas Neue', sans-serif;
+                    color: #e8963a;
+                    letter-spacing: 0.08em;
+                    pointer-events: none;
+                  "
+                >
+                  PINKPOP
+                </div>
+              </div>
+
+              <!-- Conteúdo do Slide -->
+              <div class="slide-content">
+                <p class="slide-year">
+                  📍 Pinkpop Festival · Netherlands · 1992
+                </p>
+
+                <h3 class="slide-title">Pinkpop 1992</h3>
+
+                <p class="slide-desc">
+                  Um dos momentos mais icônicos da história do grunge. Durante
+                  “Porch”, Eddie Vedder escalou um enorme guindaste acima da
+                  multidão e se lançou no público em uma cena caótica, visceral
+                  e inesquecível.
+                </p>
+              </div>
+            </div>
+
+            <!-- Slide MSG 2003 -->
+            <div class="carousel-slide">
+              <div
+                class="slide-bg"
+                style="
+                  background-image: linear-gradient(
+                      to right,
+                      rgba(13, 7, 3, 0.92) 0%,
+                      rgba(13, 7, 3, 0.55) 45%,
+                      rgba(13, 7, 3, 0.15) 100%
+                    ),
+                    url('./img/2003.webp');
+
+                  background-size: cover;
+                  background-position: center;
+                  background-repeat: no-repeat;
+                "
+              >
+                <div
+                  style="
+                    position: absolute;
+                    inset: 0;
+                    display: flex;
+                    align-items: center;
+                    justify-content: flex-end;
+                    padding-right: 4rem;
+                    font-size: 14rem;
+                    opacity: 0.07;
+                    font-family: 'Bebas Neue', sans-serif;
+                    color: #e8963a;
+                  "
+                >
+                  TEN
+                </div>
+              </div>
+
+              <div class="slide-content">
+                <p class="slide-year">📍 Madison Square Garden · 2003</p>
+
+                <h3 class="slide-title">MSG 2003</h3>
+
+                <p class="slide-desc">
+                  Uma noite histórica em Nova York. Mais de 3 horas de show, 36
+                  músicas, e Eddie Vedder em estado de graça.
+                </p>
+              </div>
+            </div>
+
+            <!-- Slide Brasil 2013 -->
+            <div class="carousel-slide">
+              <div
+                class="slide-bg"
+                style="
+                  background-image: linear-gradient(
+                      to right,
+                      rgba(13, 7, 3, 0.92) 0%,
+                      rgba(13, 7, 3, 0.55) 45%,
+                      rgba(13, 7, 3, 0.15) 100%
+                    ),
+                    url('./img/2013.webp');
+
+                  background-size: cover;
+                  background-position: center;
+                  background-repeat: no-repeat;
+                "
+              >
+                <div
+                  style="
+                    position: absolute;
+                    inset: 0;
+                    display: flex;
+                    align-items: center;
+                    justify-content: flex-end;
+                    padding-right: 4rem;
+                    font-size: 14rem;
+                    opacity: 0.07;
+                    font-family: 'Bebas Neue', sans-serif;
+                    color: #e8963a;
+                  "
+                >
+                  ROCK
+                </div>
+              </div>
+              <div class="slide-content">
+                <p class="slide-year">📍 Lollapalooza Brasil · 2013</p>
+                <h3 class="slide-title">Brasil 2013</h3>
+                <p class="slide-desc">
+                  O Brasil vibrou com o retorno do Pearl Jam. Eddie Vedder
+                  conectou-se profundamente com o público brasileiro, num show
+                  que ficou na memória de toda uma geração.
+                </p>
+              </div>
+            </div>
+
+            <!-- Slide Los Angeles 2022 -->
+            <div class="carousel-slide active">
+              <div
+                class="slide-bg"
+                style="
+                  background-image: linear-gradient(
+                      to right,
+                      rgba(13, 7, 3, 0.92) 0%,
+                      rgba(13, 7, 3, 0.55) 45%,
+                      rgba(13, 7, 3, 0.18) 100%
+                    ),
+                    url('./img/2022.webp');
+
+                  background-size: cover;
+                  background-position: center;
+                  background-repeat: no-repeat;
+                "
+              >
+                <div
+                  style="
+                    position: absolute;
+                    inset: 0;
+                    display: flex;
+                    align-items: center;
+                    justify-content: flex-end;
+                    padding-right: 4rem;
+                    font-size: 14rem;
+                    opacity: 0.06;
+                    font-family: 'Bebas Neue', sans-serif;
+                    color: #e8963a;
+                    letter-spacing: 0.05em;
+                    pointer-events: none;
+                  "
+                >
+                  LA
+                </div>
+              </div>
+
+              <!-- Conteúdo -->
+              <div class="slide-content">
+                <p class="slide-year">
+                  📍 Los Angeles · Kia Forum · May 6–7, 2022
+                </p>
+
+                <h3 class="slide-title">Los Angeles 2022</h3>
+
+                <p class="slide-desc">
+                  Duas noites intensas no Kia Forum marcaram o retorno triunfal
+                  da banda à Califórnia. Performances emocionantes, setlists
+                  históricos e uma energia visceral transformaram Los Angeles em
+                  um verdadeiro templo do Pearl Jam.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="carousel-controls">
+          <div class="carousel-dots" id="carouselDots">
+            <div class="dot active" onclick="goToSlide(0)"></div>
+            <div class="dot" onclick="goToSlide(1)"></div>
+            <div class="dot" onclick="goToSlide(2)"></div>
+            <div class="dot" onclick="goToSlide(3)"></div>
+          </div>
+          <div class="carousel-btns">
+            <button class="c-btn" onclick="prevSlide()">←</button>
+            <button class="c-btn" onclick="nextSlide()">→</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ─── QUOTE ─── -->
+    <section id="quote">
+      <p class="quote-text">
+        "I'm still alive, but I don't want to die. It's getting harder to
+        explain all of these reasons and the truth."
+      </p>
+      <p class="quote-author">— Eddie Vedder, Still Alive</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ─── MEMBERS (ACCORDION) ─── -->
+    <section id="members">
+      <div class="container">
+        <p class="section-label reveal">A Banda</p>
+        <h2 class="section-title reveal">Os Integrantes</h2>
+        <p class="section-desc reveal reveal-delay-1">
+          Cinco músicos que juntos forjaram um dos sons mais poderosos do rock
+          alternativo.
+        </p>
+
+        <div class="accordion reveal reveal-delay-2">
+          <!-- Eddie Vedder -->
+          <div class="accordion-item open">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+              <div class="acc-left">
+                <span class="acc-number">01</span>
+                <div class="acc-avatar">🎤</div>
+
+                <div class="acc-info">
+                  <span class="acc-name">Eddie Vedder</span>
+                  <span class="acc-role">Vocal · Guitarra</span>
+                </div>
+              </div>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="accordion-body">
+              <div class="acc-content">
+                <!-- TEXTO -->
+                <div class="acc-text">
+                  <p class="acc-bio">
+                    Edward Louis Severson III nasceu em 23 de dezembro de 1964
+                    em Evanston, Illinois. Com uma voz barítono única e
+                    performances viscerais, tornou-se um dos vocalistas mais
+                    expressivos do rock. Ativista político e ambiental
+                    fervoroso.
+                  </p>
+
+                  <div class="acc-stats">
+                    <div class="acc-stat">
+                      <span class="acc-stat-label">Nascido em</span>
+                      <span class="acc-stat-value">Evanston, IL · 1964</span>
+                    </div>
+
+                    <div class="acc-stat">
+                      <span class="acc-stat-label">Instrumento</span>
+                      <span class="acc-stat-value">
+                        Voz · Guitarra · Ukulele
+                      </span>
+                    </div>
+                    <div class="acc-stat">
+                      <span class="acc-stat-label">Solo</span>
+                      <span class="acc-stat-value"> Ukulele Songs (2011) </span>
+                    </div>
+                  </div>
+                </div>
+                <div class="acc-image">
+                  <img src="./img/eddie.webp" alt="Eddie Vedder" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mike McCready -->
+          <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+              <div class="acc-left">
+                <span class="acc-number">02</span>
+                <div class="acc-avatar">🎸</div>
+                <div class="acc-info">
+                  <span class="acc-name">Mike McCready</span>
+                  <span class="acc-role">Guitarra Lead</span>
+                </div>
+              </div>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="accordion-body">
+              <div class="acc-content">
+                <div class="acc-text">
+                  <p class="acc-bio">
+                    Michael David McCready nasceu em 5 de abril de 1966 em
+                    Pensacola, Florida. Influenciado por Jimi Hendrix e Led
+                    Zeppelin, é um dos grandes guitarristas do rock moderno.
+                    Abertamente falou sobre suas lutas com a síndrome de Crohn e
+                    dependência química.
+                  </p>
+                  <div class="acc-stats">
+                    <div class="acc-stat">
+                      <span class="acc-stat-label">Nascido em</span>
+                      <span class="acc-stat-value"> Pensacola, FL · 1966 </span>
+                    </div>
+                    <div class="acc-stat">
+                      <span class="acc-stat-label">Influências</span>
+                      <span class="acc-stat-value">
+                        Jimi Hendrix · Stevie Ray Vaughan
+                      </span>
+                    </div>
+                    <div class="acc-stat">
+                      <span class="acc-stat-label">Guitarra Icônica</span>
+                      <span class="acc-stat-value"> Fender Stratocaster </span>
+                    </div>
+                  </div>
+                </div>
+                <div class="acc-image">
+                  <img src="./img/mike.webp" alt="Mike McCready" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stone Gossard -->
+          <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+              <div class="acc-left">
+                <span class="acc-number">03</span>
+                <div class="acc-avatar">🎵</div>
+                <div class="acc-info">
+                  <span class="acc-name">Stone Gossard</span>
+                  <span class="acc-role">Guitarra Base</span>
+                </div>
+              </div>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="accordion-body">
+              <div class="acc-content">
+                <div class="acc-text">
+                  <p class="acc-bio">
+                    Stone Carpenter Gossard nasceu em 20 de julho de 1966 em
+                    Seattle. Um dos fundadores da banda, foi parceiro de Jeff
+                    Ament no Green River e Mother Love Bone. Seu estilo rítmico
+                    e riffs precisos são a espinha dorsal sonora do Pearl Jam.
+                  </p>
+                  <div class="acc-stats">
+                    <div class="acc-stat">
+                      <span class="acc-stat-label">Nascido em</span>
+                      <span class="acc-stat-value"> Seattle, WA · 1966 </span>
+                    </div>
+                    <div class="acc-stat">
+                      <span class="acc-stat-label">Bandas Anteriores</span>
+                      <span class="acc-stat-value">
+                        Green River · Mother Love Bone
+                      </span>
+                    </div>
+                    <div class="acc-stat">
+                      <span class="acc-stat-label">Guitarra Icônica</span>
+                      <span class="acc-stat-value"> Gibson Les Paul </span>
+                    </div>
+                  </div>
+                </div>
+                <div class="acc-image">
+                  <img src="./img/stone.webp" alt="Stone Gossard" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Jeff Ament -->
+          <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+              <div class="acc-left">
+                <span class="acc-number">04</span>
+                <div class="acc-avatar">🎸</div>
+                <div class="acc-info">
+                  <span class="acc-name">Jeff Ament</span>
+                  <span class="acc-role">Baixo · Vocal de Apoio</span>
+                </div>
+              </div>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="accordion-body">
+              <div class="acc-content">
+                <div class="acc-text">
+                  <p class="acc-bio">
+                    Jeffrey Allen Ament nasceu em 10 de março de 1963 em Big
+                    Sandy, Montana. Seu baixo groovy e melódico é inconfundível.
+                    Além de músico, é artista visual e skatista. Responsável por
+                    grande parte da identidade visual da banda.
+                  </p>
+                  <div class="acc-stats">
+                    <div class="acc-stat">
+                      <span class="acc-stat-label">Nascido em</span>
+                      <span class="acc-stat-value"> Big Sandy, MT · 1963 </span>
+                    </div>
+                    <div class="acc-stat">
+                      <span class="acc-stat-label">Outros Talentos</span>
+                      <span class="acc-stat-value">
+                        Designer Visual · Skatista
+                      </span>
+                    </div>
+                    <div class="acc-stat">
+                      <span class="acc-stat-label">Baixo Icônico</span>
+                      <span class="acc-stat-value"> Hamer 12-cordas </span>
+                    </div>
+                  </div>
+                </div>
+                <div class="acc-image">
+                  <img src="./img/jeff.webp" alt="Jeff Ament" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Matt Cameron -->
+          <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+              <div class="acc-left">
+                <span class="acc-number">05</span>
+                <div class="acc-avatar">🥁</div>
+                <div class="acc-info">
+                  <span class="acc-name">Matt Cameron</span>
+                  <span class="acc-role">Bateria · Percussão</span>
+                </div>
+              </div>
+
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="accordion-body">
+              <div class="acc-content">
+                <div class="acc-text">
+                  <p class="acc-bio">
+                    Matthew David Cameron nasceu em 28 de novembro de 1962 em
+                    San Diego, California. Considerado um dos maiores bateristas
+                    do rock, veio do Soundgarden e juntou-se ao Pearl Jam em
+                    1998. Sua bateria poderosa e precisa define o som maduro da
+                    banda.
+                  </p>
+                  <div class="acc-stats">
+                    <div class="acc-stat">
+                      <span class="acc-stat-label">Nascido em</span>
+                      <span class="acc-stat-value"> San Diego, CA · 1962 </span>
+                    </div>
+                    <div class="acc-stat">
+                      <span class="acc-stat-label">Banda Anterior</span>
+                      <span class="acc-stat-value">
+                        Soundgarden (1983–1997)
+                      </span>
+                    </div>
+                    <div class="acc-stat">
+                      <span class="acc-stat-label">No Pearl Jam desde</span>
+                      <span class="acc-stat-value"> 1998 </span>
+                    </div>
+                  </div>
+                </div>
+                <div class="acc-image">
+                  <img src="./img/matt.webp" alt="Matt Cameron" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ─── DISCOGRAPHY (CARDS) ─── -->
+    <section id="discography">
+      <div class="container">
+        <p class="section-label reveal">Discografia</p>
+        <h2 class="section-title reveal">Os Álbuns</h2>
+        <p class="section-desc reveal reveal-delay-1">
+          De Seattle para o mundo, o Pearl Jam construiu uma das discografias
+          mais influentes da história do rock: doze álbuns que atravessaram
+          gerações, redefiniram o grunge e transformaram intensidade,
+          autenticidade e evolução sonora em legado.
+        </p>
+
+        <div class="cards-grid">
+          <div class="album-card reveal">
+            <div class="album-cover">
+              <img
+                src="./img/ten.webp"
+                alt="Pearl Jam Ten Album Cover"
+                class="album-image"
+              />
+              <div class="album-overlay">
+                <div class="play-icon">▶</div>
+              </div>
+            </div>
+            <div class="album-info">
+              <p class="album-year">1991</p>
+              <h3 class="album-title">Ten</h3>
+              <p class="album-tracks">
+                Alive · Even Flow · Jeremy · Black · Garden
+              </p>
+              <span class="album-badge"> Diamante · 13× Platina </span>
+            </div>
+          </div>
+
+          <div class="album-card reveal">
+            <div class="album-cover">
+              <img
+                src="./img/vs.webp"
+                alt="Pearl Jam Vs Album Cover"
+                class="album-image"
+              />
+              <div class="album-overlay">
+                <div class="play-icon">▶</div>
+              </div>
+            </div>
+            <div class="album-info">
+              <p class="album-year">1993</p>
+              <h3 class="album-title">Vs.</h3>
+              <p class="album-tracks">
+                Daughter · Go · Rearviewmirror · Animal · Elderly Woman
+              </p>
+              <span class="album-badge">7× Platina</span>
+            </div>
+          </div>
+
+          <div class="album-card reveal">
+            <div class="album-cover">
+              <img
+                src="./img/vitalogy.webp"
+                alt="Pearl Jam Vitalogy Album Cover"
+                class="album-image"
+              />
+              <div class="album-overlay">
+                <div class="play-icon">▶</div>
+              </div>
+            </div>
+            <div class="album-info">
+              <p class="album-year">1994</p>
+              <h3 class="album-title">Vitalogy</h3>
+              <p class="album-tracks">
+                Better Man · Corduroy · Spin The Black Circle
+              </p>
+              <span class="album-badge">5× Platina</span>
+            </div>
+          </div>
+
+          <div class="album-card reveal">
+            <div class="album-cover">
+              <img
+                src="./img/nocode.webp"
+                alt="Pearl Jam No Code Album Cover"
+                class="album-image"
+              />
+              <div class="album-overlay">
+                <div class="play-icon">▶</div>
+              </div>
+            </div>
+            <div class="album-info">
+              <p class="album-year">1996</p>
+              <h3 class="album-title">No Code</h3>
+              <p class="album-tracks">
+                Hail, Hail · Off He Goes · Present Tense · Who You Are
+              </p>
+              <span class="album-badge">Platina</span>
+            </div>
+          </div>
+
+          <div class="album-card reveal">
+            <div class="album-cover">
+              <img
+                src="./img/yield.webp"
+                alt="Pearl Jam Yield Album Cover"
+                class="album-image"
+              />
+              <div class="album-overlay">
+                <div class="play-icon">▶</div>
+              </div>
+            </div>
+            <div class="album-info">
+              <p class="album-year">1998</p>
+              <h3 class="album-title">Yield</h3>
+              <p class="album-tracks">
+                Given To Fly · Wishlist · Faithfull · Do The Evolution
+              </p>
+              <span class="album-badge">Platina</span>
+            </div>
+          </div>
+
+          <div class="album-card reveal">
+            <div class="album-cover">
+              <img
+                src="./img/binaural.webp"
+                alt="Pearl Jam Binaural Album Cover"
+                class="album-image"
+              />
+              <div class="album-overlay">
+                <div class="play-icon">▶</div>
+              </div>
+            </div>
+            <div class="album-info">
+              <p class="album-year">2000</p>
+              <h3 class="album-title">Binaural</h3>
+              <p class="album-tracks">
+                Light Years · Nothing As It Seems · Insignificance
+              </p>
+              <span class="album-badge">Ouro</span>
+            </div>
+          </div>
+
+          <div class="album-card reveal">
+            <div class="album-cover">
+              <img
+                src="./img/riot.webp"
+                alt="Pearl Jam Riot Act Album Cover"
+                class="album-image"
+              />
+              <div class="album-overlay">
+                <div class="play-icon">▶</div>
+              </div>
+            </div>
+            <div class="album-info">
+              <p class="album-year">2002</p>
+              <h3 class="album-title">Riot Act</h3>
+              <p class="album-tracks">
+                I Am Mine · Love Boat Captain · Save You
+              </p>
+              <span class="album-badge">Experimental</span>
+            </div>
+          </div>
+
+          <div class="album-card reveal">
+            <div class="album-cover">
+              <img
+                src="./img/avocado.webp"
+                alt="Pearl Jam Album Cover"
+                class="album-image"
+              />
+              <div class="album-overlay">
+                <div class="play-icon">▶</div>
+              </div>
+            </div>
+            <div class="album-info">
+              <p class="album-year">2006</p>
+              <h3 class="album-title">Pearl Jam</h3>
+              <p class="album-tracks">
+                World Wide Suicide · Life Wasted · Come Back
+              </p>
+              <span class="album-badge">Avocado Album</span>
+            </div>
+          </div>
+
+          <div class="album-card reveal">
+            <div class="album-cover">
+              <img
+                src="./img/backspacer.webp"
+                alt="Pearl Jam Backspacer Album Cover"
+                class="album-image"
+              />
+              <div class="album-overlay">
+                <div class="play-icon">▶</div>
+              </div>
+            </div>
+            <div class="album-info">
+              <p class="album-year">2009</p>
+              <h3 class="album-title">Backspacer</h3>
+              <p class="album-tracks">
+                Just Breathe · The Fixer · Amongst The Waves
+              </p>
+              <span class="album-badge">Grammy Winner</span>
+            </div>
+          </div>
+
+          <div class="album-card reveal">
+            <div class="album-cover">
+              <img
+                src="./img/lightningbolt.webp"
+                alt="Pearl Jam Lightning Bolt Album Cover"
+                class="album-image"
+              />
+              <div class="album-overlay">
+                <div class="play-icon">▶</div>
+              </div>
+            </div>
+            <div class="album-info">
+              <p class="album-year">2013</p>
+              <h3 class="album-title">Lightning Bolt</h3>
+              <p class="album-tracks">
+                Sirens · Mind Your Manners · Lightning Bolt
+              </p>
+              <span class="album-badge">Billboard #1</span>
+            </div>
+          </div>
+
+          <div class="album-card reveal">
+            <div class="album-cover">
+              <img
+                src="./img/gigaton.webp"
+                alt="Pearl Jam Gigaton Album Cover"
+                class="album-image"
+              />
+              <div class="album-overlay">
+                <div class="play-icon">▶</div>
+              </div>
+            </div>
+            <div class="album-info">
+              <p class="album-year">2020</p>
+              <h3 class="album-title">Gigaton</h3>
+              <p class="album-tracks">
+                Dance Of The Clairvoyants · Superblood Wolfmoon
+              </p>
+              <span class="album-badge">Retorno Experimental</span>
+            </div>
+          </div>
+
+          <div class="album-card reveal">
+            <div class="album-cover">
+              <img
+                src="./img/darkmatter.webp"
+                alt="Pearl Jam Dark Matter Album Cover"
+                class="album-image"
+              />
+              <div class="album-overlay">
+                <div class="play-icon">▶</div>
+              </div>
+            </div>
+            <div class="album-info">
+              <p class="album-year">2024</p>
+              <h3 class="album-title">Dark Matter</h3>
+              <p class="album-tracks">
+                Dark Matter · Running · Wreckage · React, Respond
+              </p>
+              <span class="album-badge">Novo Álbum</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── FOOTER ─── -->
+    <footer>
+      <div class="footer-inner">
+        <div class="footer-top">
+          <div>
+            <div class="footer-brand-name">Pearl Jam</div>
+            <p class="footer-tagline">
+              Um tributo à banda que definiu uma geração e continua viva no
+              coração de milhões.
+            </p>
+          </div>
+          <div>
+            <p class="footer-col-title">Navegação</p>
+            <ul class="footer-links">
+              <li><a href="#shows">Shows</a></li>
+              <li><a href="#members">Integrantes</a></li>
+              <li><a href="#discography">Discografia</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="footer-col-title">Links</p>
+            <ul class="footer-links">
+              <li>
+                <a href="https://pearljam.com" target="_blank" rel="noopener"
+                  >Site Oficial ↗</a
+                >
+              </li>
+              <li>
+                <a
+                  href="https://pearljam.com/tenclub"
+                  target="_blank"
+                  rel="noopener"
+                  >Ten Club ↗</a
+                >
+              </li>
+              <li>
+                <a
+                  href="https://open.spotify.com/artist/1w5Kfo2jwwIPruYS2UWh56"
+                  target="_blank"
+                  rel="noopener"
+                  >Spotify ↗</a
+                >
+              </li>
+            </ul>
+          </div>
+          <div>
+            <p class="footer-col-title">Estúdio</p>
+            <ul class="footer-links">
+              <li><a href="#">Ten · 1991</a></li>
+              <li><a href="#">Vs. · 1993</a></li>
+              <li><a href="#">Vitalogy · 1994</a></li>
+              <li><a href="#">Gigaton · 2020</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>
+            © 2025 Tributo Pearl Jam — Página criada para fins educacionais.
+          </p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
