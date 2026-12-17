@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-br" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>O Latido · o blog do Ralph &amp; Teddy · Anderson Dutra</title>
+    <meta
+      name="description"
+      content="O Latido, o blog do Ralph & Teddy: CRUD completo com a API JSONPlaceholder, comentários, busca e um painel com as requisições. Projeto de Anderson Dutra."
+    />
+    <meta name="author" content="Anderson Dutra" />
+    <meta name="theme-color" content="#f3eee3" />
+
+    <!-- aplica o tema salvo no portfólio antes de pintar a página -->
+    <script>
+      (function () {
+        var t = localStorage.getItem("tema");
+        if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
+
+    <link rel="icon" href="../imagens/favicon/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../imagens/favicon/favicon-32.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap"
+    />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="preconnect" href="https://jsonplaceholder.typicode.com" crossorigin />
+    <link rel="stylesheet" href="css/style.css" />
+
+    <script src="js/app.js" defer></script>
+  </head>
+
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+    <!-- ============ BARRA ============ -->
+    <header class="barra">
+      <a href="../index.html#portfolio" class="marca" aria-label="Voltar ao portfólio de Anderson Dutra">
+        <span class="marca-logo">&lt;AD/&gt;</span>
+      </a>
+
+      <nav class="menu" aria-label="Seções">
+        <a href="#/" data-rota="capa"><i class="bi bi-newspaper" aria-hidden="true"></i><span>Capa</span></a>
+        <a href="#/escrever" data-rota="escrever"><i class="bi bi-pen" aria-hidden="true"></i><span>Escrever</span></a>
+      </nav>
+
+      <div class="barra-acoes">
+        <button type="button" class="btn-barra" id="abrir-bastidores" aria-controls="bastidores" aria-expanded="false">
+          <i class="bi bi-hdd-network" aria-hidden="true"></i><span>Bastidores</span><b class="contador" id="contador-req" hidden>0</b>
+        </button>
+        <button type="button" class="btn-barra" id="tema" aria-pressed="false">
+          <i class="bi bi-moon-stars" aria-hidden="true"></i><span id="tema-texto">Edição noturna</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ============ CABEÇALHO DO JORNAL ============ -->
+    <div class="jornal">
+      <p class="linha-edicao">
+        <span id="data-edicao">—</span>
+        <span class="sep" aria-hidden="true">✦</span>
+        <span id="numero-edicao">Edição nº 1</span>
+        <span class="sep" aria-hidden="true">✦</span>
+        <span>Editores: Ralph &amp; Teddy</span>
+      </p>
+      <a href="#/" class="titulo-jornal" aria-label="O Latido, voltar à capa">
+        <span>O</span>
+        <svg class="pata" viewBox="0 0 64 64" aria-hidden="true">
+          <ellipse cx="32" cy="42" rx="14" ry="12" />
+          <ellipse cx="15" cy="27" rx="6" ry="8" transform="rotate(-20 15 27)" />
+          <ellipse cx="26" cy="17" rx="6" ry="8.5" transform="rotate(-6 26 17)" />
+          <ellipse cx="38" cy="17" rx="6" ry="8.5" transform="rotate(6 38 17)" />
+          <ellipse cx="49" cy="27" rx="6" ry="8" transform="rotate(20 49 27)" />
+        </svg>
+        <span>Latido</span>
+      </a>
+      <p class="slogan">O blog do Ralph &amp; Teddy — notícias, ideias e código fresquinho</p>
+
+      <form class="filtros" id="filtros" role="search" autocomplete="off">
+        <div class="campo-busca">
+          <label class="sr" for="busca">Buscar notícias</label>
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input type="search" id="busca" placeholder="Buscar na edição…" maxlength="60" />
+        </div>
+        <label class="sr" for="colunista">Filtrar por colunista</label>
+        <select id="colunista">
+          <option value="">Todos os colunistas</option>
+          <option value="ralph">Ralph (editor-chefe)</option>
+          <option value="teddy">Teddy (repórter)</option>
+        </select>
+        <button type="submit" class="btn-tinta">Buscar</button>
+      </form>
+    </div>
+
+    <main id="conteudo" tabindex="-1">
+      <!-- ============ CAPA ============ -->
+      <section class="tela" id="tela-capa" aria-labelledby="capa-titulo">
+        <div class="capa">
+          <div class="capa-principal">
+            <header class="secao-topo">
+              <h2 id="capa-titulo">Últimas notícias</h2>
+              <p id="capa-info" aria-live="polite"></p>
+            </header>
+            <div class="noticias" id="noticias" aria-busy="false"></div>
+            <div class="aviso" id="capa-aviso" hidden></div>
+            <div class="mais">
+              <button type="button" class="btn-papel" id="carregar-mais" hidden>
+                <i class="bi bi-arrow-down-circle" aria-hidden="true"></i> Carregar mais notícias
+              </button>
+            </div>
+          </div>
+
+          <aside class="lateral" aria-label="Expediente e colunistas">
+            <section class="box expediente">
+              <h3>Expediente</h3>
+              <figure class="polaroide">
+                <img src="img/ralph.webp" width="360" height="481" alt="Ralph, um Shih Tzu caramelo" loading="lazy" />
+                <figcaption><strong>Ralph</strong> editor-chefe</figcaption>
+              </figure>
+              <figure class="polaroide polaroide-dir">
+                <img src="img/teddy.webp" width="360" height="443" alt="Teddy, um Pug bege" loading="lazy" />
+                <figcaption><strong>Teddy</strong> repórter investigativo</figcaption>
+              </figure>
+            </section>
+
+            <section class="box">
+              <h3>Colunistas</h3>
+              <ul class="colunistas" id="colunistas"></ul>
+            </section>
+
+            <section class="box nota-api">
+              <h3>Como esta redação funciona</h3>
+              <p>
+                As matérias em latim vêm da <strong>JSONPlaceholder</strong>, uma API de testes. Ela responde a
+                <code>POST</code>, <code>PATCH</code> e <code>DELETE</code> como se salvasse, mas não guarda nada.
+              </p>
+              <p>Por isso, tudo o que você escreve, edita ou exclui fica guardado neste navegador.</p>
+              <button type="button" class="link" id="ver-bastidores">Ver as requisições nos Bastidores →</button>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============ MATÉRIA ============ -->
+      <section class="tela" id="tela-post" hidden>
+        <article class="materia" id="materia"></article>
+        <section class="cartas" id="cartas" aria-labelledby="cartas-titulo" hidden>
+          <h2 id="cartas-titulo">Cartas do leitor</h2>
+          <ol class="lista-cartas" id="lista-cartas"></ol>
+          <form class="form-carta" id="form-carta" autocomplete="off" novalidate>
+            <h3>Escreva uma carta</h3>
+            <div class="campo">
+              <label for="carta-nome">Seu nome</label>
+              <input id="carta-nome" maxlength="40" required />
+            </div>
+            <div class="campo">
+              <label for="carta-texto">Comentário</label>
+              <textarea id="carta-texto" rows="3" maxlength="500" required></textarea>
+            </div>
+            <p class="erro-form" id="carta-erro" role="alert"></p>
+            <button type="submit" class="btn-tinta"><i class="bi bi-envelope-paper" aria-hidden="true"></i> Enviar carta</button>
+          </form>
+        </section>
+        <nav class="vizinhos" id="vizinhos" aria-label="Outras matérias"></nav>
+      </section>
+
+      <!-- ============ REDAÇÃO ============ -->
+      <section class="tela" id="tela-redacao" hidden aria-labelledby="redacao-titulo">
+        <div class="redacao">
+          <form class="form-redacao" id="form-redacao" autocomplete="off" novalidate>
+            <p class="chapeu" id="redacao-chapeu">Redação</p>
+            <h2 id="redacao-titulo">Escrever notícia</h2>
+
+            <div class="campo" id="campo-autor">
+              <span class="rotulo" id="rotulo-autor">Quem assina</span>
+              <div class="autores" role="radiogroup" aria-labelledby="rotulo-autor">
+                <label class="autor-op">
+                  <input type="radio" name="autor" value="ralph" checked />
+                  <img src="img/ralph.webp" alt="" width="360" height="481" />
+                  <span><strong>Ralph</strong>editor-chefe</span>
+                </label>
+                <label class="autor-op">
+                  <input type="radio" name="autor" value="teddy" />
+                  <img src="img/teddy.webp" alt="" width="360" height="443" />
+                  <span><strong>Teddy</strong>repórter</span>
+                </label>
+              </div>
+            </div>
+            <p class="assinatura-fixa" id="assinatura-fixa" hidden></p>
+
+            <div class="campo">
+              <label for="r-titulo">Manchete</label>
+              <input id="r-titulo" maxlength="120" required aria-describedby="r-titulo-cont" />
+              <small class="contagem" id="r-titulo-cont">0/120</small>
+            </div>
+            <div class="campo">
+              <label for="r-texto">Texto</label>
+              <textarea id="r-texto" rows="9" maxlength="3000" required aria-describedby="r-texto-cont"></textarea>
+              <small class="contagem" id="r-texto-cont">0 palavras</small>
+            </div>
+            <p class="erro-form" id="redacao-erro" role="alert"></p>
+            <div class="redacao-acoes">
+              <button type="submit" class="btn-tinta" id="redacao-enviar"><i class="bi bi-send" aria-hidden="true"></i> <span>Publicar</span></button>
+              <a href="#/" class="btn-papel" id="redacao-cancelar">Cancelar</a>
+            </div>
+          </form>
+
+          <aside class="prova" aria-label="Prova de impressão">
+            <p class="prova-rotulo"><i class="bi bi-printer" aria-hidden="true"></i> Prova de impressão</p>
+            <article class="prova-papel">
+              <p class="chapeu" id="prova-autor">Por Ralph</p>
+              <h3 id="prova-titulo">Sua manchete aparece aqui</h3>
+              <p class="capitular" id="prova-texto">Comece a escrever e veja como a notícia vai sair na capa d'O Latido.</p>
+            </article>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <!-- ============ BASTIDORES (requisições) ============ -->
+    <aside class="bastidores" id="bastidores" aria-labelledby="bastidores-titulo" hidden>
+      <header>
+        <div>
+          <p class="chapeu">Bastidores</p>
+          <h2 id="bastidores-titulo">Requisições à API</h2>
+        </div>
+        <button type="button" class="fechar" id="fechar-bastidores" aria-label="Fechar bastidores"><i class="bi bi-x-lg"></i></button>
+      </header>
+      <p class="bastidores-nota">
+        Cada conversa com a <code>jsonplaceholder.typicode.com</code> aparece aqui. Toque numa linha para ver a
+        resposta.
+      </p>
+      <ol class="requisicoes" id="requisicoes"></ol>
+      <footer>
+        <button type="button" class="btn-papel" id="limpar-req"><i class="bi bi-eraser" aria-hidden="true"></i> Limpar lista</button>
+        <button type="button" class="btn-papel" id="restaurar"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Restaurar edição original</button>
+      </footer>
+    </aside>
+
+    <!-- ============ CONFIRMAÇÃO ============ -->
+    <dialog class="confirmar" id="confirmar" aria-labelledby="confirmar-titulo">
+      <form method="dialog">
+        <i class="bi bi-scissors" aria-hidden="true"></i>
+        <h2 id="confirmar-titulo">Tirar de circulação?</h2>
+        <p id="confirmar-texto"></p>
+        <div class="confirmar-acoes">
+          <button value="nao" class="btn-papel">Manter</button>
+          <button value="sim" class="btn-tinta btn-perigo">Excluir</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="recados" id="recados" aria-live="polite"></div>
+
+    <footer class="rodape">
+      <p class="rodape-titulo">O Latido</p>
+      <p>
+        Impresso com tinta e biscoito por <a href="../index.html">Anderson Dutra</a> · dados de
+        <a href="https://jsonplaceholder.typicode.com/" target="_blank" rel="noopener">JSONPlaceholder</a> · ©
+        <span id="ano">2026</span>
+      </p>
+    </footer>
+  </body>
+</html>
