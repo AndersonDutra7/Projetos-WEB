@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 600" width="260" height="600">
+  <!-- Taça do Campeonato Brasileiro (anos 1990), ilustração plana para o tributo -->
+  <defs>
+    <linearGradient id="ouro" x1="0" x2="1">
+      <stop offset="0" stop-color="#9c7414"/>
+      <stop offset="0.3" stop-color="#e9c35a"/>
+      <stop offset="0.45" stop-color="#fff0b8"/>
+      <stop offset="0.6" stop-color="#e2b440"/>
+      <stop offset="1" stop-color="#8a640c"/>
+    </linearGradient>
+    <radialGradient id="bola" cx="0.38" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#fff3c4"/>
+      <stop offset="0.35" stop-color="#e6bb47"/>
+      <stop offset="0.8" stop-color="#a8780f"/>
+      <stop offset="1" stop-color="#6e4e06"/>
+    </radialGradient>
+    <linearGradient id="prata" x1="0" x2="1">
+      <stop offset="0" stop-color="#7d8790"/>
+      <stop offset="0.35" stop-color="#e9eef2"/>
+      <stop offset="0.5" stop-color="#ffffff"/>
+      <stop offset="0.65" stop-color="#c3ccd3"/>
+      <stop offset="1" stop-color="#6c767f"/>
+    </linearGradient>
+    <linearGradient id="preto" x1="0" x2="1">
+      <stop offset="0" stop-color="#050607"/>
+      <stop offset="0.45" stop-color="#2c3136"/>
+      <stop offset="1" stop-color="#050607"/>
+    </linearGradient>
+  </defs>
+
+  <!-- asas prateadas que sustentam a bola -->
+  <path d="M130 360 L52 150 Q48 138 60 142 L112 196 Z" fill="url(#prata)"/>
+  <path d="M130 360 L208 150 Q212 138 200 142 L148 196 Z" fill="url(#prata)"/>
+  <path d="M130 360 L84 170 Q84 160 94 166 L122 200 Z" fill="#d7dde2"/>
+  <path d="M130 360 L176 170 Q176 160 166 166 L138 200 Z" fill="#9aa4ad"/>
+  <!-- haste central -->
+  <path d="M118 200 L142 200 L138 372 L122 372 Z" fill="url(#prata)"/>
+
+  <!-- a bola dourada -->
+  <circle cx="130" cy="112" r="92" fill="url(#bola)"/>
+  <g fill="none" stroke="#7a5507" stroke-width="3" stroke-linejoin="round" opacity="0.75">
+    <path d="M130 82 L158 102 L148 136 L112 136 L102 102 Z"/>
+    <path d="M130 82 L130 32 M158 102 L204 86 M148 136 L176 176 M112 136 L84 176 M102 102 L56 86"/>
+    <path d="M130 32 Q98 38 76 58 L56 86 M130 32 Q162 38 184 58 L204 86 M204 86 Q220 122 206 158 L176 176 M56 86 Q40 122 54 158 L84 176 M84 176 Q130 202 176 176"/>
+  </g>
+  <ellipse cx="102" cy="72" rx="26" ry="16" fill="#fff8d8" opacity="0.55" transform="rotate(-28 102 72)"/>
+
+  <!-- colarinho dourado -->
+  <rect x="96" y="368" width="68" height="14" rx="3" fill="url(#ouro)"/>
+
+  <!-- base preta escalonada -->
+  <path d="M84 382 L176 382 L190 452 L70 452 Z" fill="url(#preto)"/>
+  <rect x="62" y="452" width="136" height="14" fill="url(#ouro)"/>
+  <path d="M56 466 L204 466 L214 590 L46 590 Z" fill="url(#preto)"/>
+  <!-- jogadores dourados em relevo -->
+  <g fill="url(#ouro)">
+    <circle cx="96" cy="402" r="6"/><path d="M90 410 h12 l3 22 h-6 l-3 -10 l-3 10 h-6 z"/>
+    <circle cx="130" cy="400" r="6"/><path d="M124 408 h12 l3 24 h-6 l-3 -10 l-3 10 h-6 z"/>
+    <circle cx="164" cy="402" r="6"/><path d="M158 410 h12 l3 22 h-6 l-3 -10 l-3 10 h-6 z"/>
+  </g>
+  <!-- placa e escudo da CBF -->
+  <circle cx="130" cy="514" r="24" fill="#f4f6f8" stroke="url(#ouro)" stroke-width="4"/>
+  <path d="M130 500 l11 5 v10 q0 10 -11 15 q-11 -5 -11 -15 v-10 z" fill="#1d4f9c"/>
+  <path d="M124 514 l4 4 l8 -9" fill="none" stroke="#f3c623" stroke-width="3"/>
+  <rect x="94" y="552" width="72" height="18" rx="2" fill="url(#ouro)"/>
+</svg>

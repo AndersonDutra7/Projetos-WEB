@@ -56,13 +56,13 @@
       ficha: [["Inauguração", "1954"], ["Despedida", "Grenal de 02/12/2012"]],
     },
     {
-      ano: "1970", titulo: "A estrela dourada", img: "img/t1970.webp", alt: "Everaldo com a camisa da Seleção em 1970",
+      ano: "1970", titulo: "A estrela dourada", img: "img/t1970.webp", alt: "Everaldo com a camisa da Seleção e com a do Grêmio, ao lado da Taça Jules Rimet",
       resumo: "Everaldo é tricampeão mundial com a Seleção.",
       texto: "Titular da lateral esquerda no México, Everaldo leva o nome do Grêmio ao tri mundial. O clube o homenageia com a estrela dourada da bandeira.",
       ficha: [["Copa", "México, 1970"], ["Posição", "Lateral-esquerdo"]],
     },
     {
-      ano: "1981", titulo: "Campeão brasileiro", img: "img/t1981.webp", alt: "A Taça de Ouro do Campeonato Brasileiro", taca: true,
+      ano: "1981", titulo: "Campeão brasileiro", img: "img/t1981.webp", alt: "Time do Grêmio campeão brasileiro de 1981 posado no gramado", taca: true,
       resumo: "O primeiro Brasileirão, contra o São Paulo.",
       texto: "Depois de vencer por 2 a 1 no Olímpico, o Grêmio segura o São Paulo no Morumbi e Baltazar faz o gol do título: 1 a 0. É a primeira Taça de Ouro do Rio Grande do Sul.",
       ficha: [["Final", "2 × 1 e 1 × 0"], ["Técnico", "Ênio Andrade"]],
@@ -143,20 +143,22 @@
   /* ---------- créditos das fotos (Wikimedia Commons) ---------- */
   const CREDITOS = [
     ["Escudo do Grêmio", "Gremio logo.svg", "domínio público"],
-    ["Mazaropi, Dinho, Jardel e Paulo Nunes", "série “GRENAL Monumental”, Editorial J", "CC BY-SA 2.0"],
+    ["Paulo Nunes", "série “GRENAL Monumental”, Editorial J", "CC BY-SA 2.0"],
+    ["Mazaropi, Mário Jardel, Dinho, Francisco Arce, Pedro Geromel e Luan", "fotos de arquivo", ""],
     ["Hugo De León (1984)", "Ayton Moza", "domínio público"],
-    ["Pedro Geromel e Renato Portaluppi", "TVE RS / TV Grenal", "CC BY-SA 4.0"],
-    ["Luan e Arthur", "Agencia de Noticias ANDES", "CC BY-SA 2.0"],
-    ["Everaldo", "fotos de 1970", "domínio público"],
-    ["Francisco Arce", "Julian Morinigo", "CC BY-SA 3.0"],
+    ["Renato Portaluppi", "reprodução da transmissão de 1983", ""],
+    ["Arthur", "Agencia de Noticias ANDES", "CC BY-SA 2.0"],
+    ["Everaldo (figurinha)", "fotos de 1970", "domínio público"],
+    ["Glórias de 1970 e 1981", "fotos de arquivo", ""],
     ["Felipão", "Danilo Borges", "CC BY 3.0"],
     ["Grêmio em 1903", "autor desconhecido", "domínio público"],
     ["Libertadores de 1983", "El Gráfico", "domínio público"],
     ["Estádio Olímpico", "heber coimbra (CC BY 2.0) e Dziczka (CC BY-SA 3.0)", ""],
     ["Arena do Grêmio", "Vf moritz", "CC BY-SA 3.0"],
-    ["Taças da Libertadores e da Recopa", "LCont5 e colaboradores", "CC0"],
-    ["Taça do Mundial", "Tekteu", "CC BY-SA 4.0"],
-    ["Taças da Copa do Brasil e do Brasileirão", "Alexandre Magno Barreto Berwanger", "CC BY 2.5 / CC BY-SA 4.0"],
+    ["Taças do Mundial, da Libertadores e da Recopa", "LCont5 e colaboradores", "CC0"],
+    ["Taça do Campeonato Gaúcho", "Gmttos", "CC BY-SA 4.0"],
+    ["Taça da Copa do Brasil", "Guigoma", "CC BY-SA 4.0"],
+    ["Taça do Brasileirão", "ilustração feita para este tributo", ""],
   ];
 
   /* ---------- desafio do torcedor ---------- */
@@ -261,7 +263,7 @@
       n++;
       el.textContent = n;
       if (n >= alvo) clearInterval(t);
-    }, 260);
+    }, Math.max(30, 1300 / alvo)); // todos terminam em ~1,3 s, do 1 ao 44
   }
   $$("[data-contar]").forEach((el, i) => setTimeout(() => contar(el), 500 + i * 120));
 
