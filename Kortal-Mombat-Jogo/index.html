@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Kortal Mombat · O Torneio</title>
+    <meta
+      name="description"
+      content="Jogo de luta por turnos com os lutadores cães do Kortal Mombat. Escolha o lutador e a arena, use os golpes especiais e registre o combate na API."
+    />
+    <meta name="theme-color" content="#0b0505" />
+    <meta property="og:title" content="Kortal Mombat · O Torneio" />
+    <meta property="og:description" content="Luta por turnos com os lutadores cães, arenas animadas e narração ao vivo." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="img/emblema.webp" />
+    <link rel="icon" href="img/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="img/emblema-192.png" />
+
+    <!-- aplica o tema salvo no portfólio antes de pintar a página -->
+    <script>
+      (function () {
+        document.documentElement.classList.add("js");
+        try {
+          var t = localStorage.getItem("tema");
+          if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Cinzel:wght@700;900&family=Teko:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="silhuetas.js" defer></script>
+    <script src="arenas.js" defer></script>
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <div class="jogo" id="jogo" data-tela="titulo">
+      <!-- cenário atrás dos menus -->
+      <div class="fundo-menu" id="fundo-menu" aria-hidden="true"></div>
+
+      <header class="barra">
+        <a class="marca-ad" href="../" title="Voltar ao portfólio">&lt;AD/&gt;</a>
+        <button class="status" id="status" type="button" data-estado="acordando" title="Estado da API">
+          <span class="status-ponto" aria-hidden="true"></span>
+          <span class="status-texto">Acordando a API…</span>
+        </button>
+        <div class="barra-acoes">
+          <button class="icone-btn" id="btn-som" type="button" aria-pressed="true" aria-label="Som ligado: desligar">
+            <svg class="som-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4ZM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6Z"/></svg>
+            <svg class="som-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4-2.7-2.7Z"/></svg>
+          </button>
+          <button class="icone-btn" id="tema" type="button" aria-label="Alternar tema">
+            <svg class="tema-sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg class="tema-lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.8A8.5 8.5 0 0 1 9.2 3.5a8.5 8.5 0 1 0 11.3 11.3Z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- ===================== TÍTULO ===================== -->
+      <section class="tela tela-titulo" data-nome="titulo" aria-labelledby="titulo-jogo">
+        <div class="titulo-centro">
+          <img class="titulo-emblema" src="img/emblema.webp" alt="" width="220" height="220" />
+          <h1 id="titulo-jogo" class="logo">
+            <span>Kortal</span>
+            <span>Mombat</span>
+          </h1>
+          <p class="titulo-sub">O torneio dos lutadores cães</p>
+
+          <fieldset class="dificuldade">
+            <legend>Dificuldade</legend>
+            <label><input type="radio" name="dificuldade" value="facil" /> <span>Filhote</span></label>
+            <label><input type="radio" name="dificuldade" value="normal" checked /> <span>Guerreiro</span></label>
+            <label><input type="radio" name="dificuldade" value="dificil" /> <span>Imperador</span></label>
+          </fieldset>
+
+          <button class="btn btn-principal btn-grande" id="btn-comecar" type="button">
+            Começar <kbd>Enter</kbd>
+          </button>
+          <button class="btn-link" id="btn-como-jogar" type="button">Como jogar</button>
+        </div>
+
+        <aside class="ranking" aria-labelledby="ranking-titulo">
+          <h2 id="ranking-titulo">Ranking do torneio</h2>
+          <ol id="ranking-lista">
+            <li class="ranking-vazio">Carregando…</li>
+          </ol>
+          <p class="ranking-nota" id="ranking-nota">O poder de quem vence sobe a cada luta registrada.</p>
+        </aside>
+
+        <footer class="titulo-rodape">
+          <p class="mascotes">
+            <img src="../imagens/ralph-rosto.webp" alt="" width="28" height="28" />
+            <img src="../imagens/teddy-rosto.webp" alt="" width="28" height="28" />
+            <span>Feito por <a href="../">Anderson Dutra</a> · com Ralph &amp; Teddy</span>
+          </p>
+          <p>
+            Homenagem de fã a Mortal Kombat, sem vínculo com a franquia ·
+            <a href="../Kortal-Mombat/">Conheça a API do torneio</a>
+          </p>
+        </footer>
+      </section>
+
+      <!-- ===================== SELEÇÃO ===================== -->
+      <section class="tela tela-selecao" data-nome="selecao" aria-labelledby="selecao-titulo">
+        <div class="tela-topo">
+          <button class="btn-voltar" type="button" data-voltar aria-label="Voltar">‹ Voltar</button>
+          <h2 id="selecao-titulo" class="tela-titulo-texto">Escolha seu lutador</h2>
+          <span class="tela-passo" id="selecao-passo">1 / 3</span>
+        </div>
+
+        <div class="selecao">
+          <div class="previa previa-p1" id="previa-p1"></div>
+
+          <div class="selecao-centro">
+            <ul class="grade-lutadores" id="grade-lutadores" role="listbox" aria-label="Lutadores"></ul>
+            <div class="selecao-acoes">
+              <button class="btn" id="btn-aleatorio" type="button">🎲 Aleatório</button>
+              <button class="btn btn-principal" id="btn-confirmar" type="button" disabled>Confirmar <kbd>Enter</kbd></button>
+            </div>
+          </div>
+
+          <div class="previa previa-p2" id="previa-p2"></div>
+        </div>
+      </section>
+
+      <!-- ===================== ARENA ===================== -->
+      <section class="tela tela-arena" data-nome="arena" aria-labelledby="arena-titulo">
+        <div class="tela-topo">
+          <button class="btn-voltar" type="button" data-voltar aria-label="Voltar">‹ Voltar</button>
+          <h2 id="arena-titulo" class="tela-titulo-texto">Escolha a arena</h2>
+          <span class="tela-passo">3 / 3</span>
+        </div>
+        <ul class="grade-arenas" id="grade-arenas" role="listbox" aria-label="Arenas"></ul>
+        <div class="selecao-acoes">
+          <button class="btn" id="btn-arena-aleatoria" type="button">🎲 Arena aleatória</button>
+        </div>
+      </section>
+
+      <!-- ===================== VERSUS ===================== -->
+      <section class="tela tela-versus" data-nome="versus" aria-live="polite">
+        <div class="versus" id="versus"></div>
+      </section>
+
+      <!-- ===================== LUTA ===================== -->
+      <section class="tela tela-luta" data-nome="luta" aria-label="Luta">
+        <div class="palco" id="palco">
+          <div class="cenario-luta" id="cenario-luta" aria-hidden="true"></div>
+
+          <div class="hud">
+            <div class="hud-lado hud-p1" id="hud-p1"></div>
+            <div class="hud-centro">
+              <span class="hud-rodada" id="hud-rodada">Rodada 1</span>
+              <span class="hud-arena" id="hud-arena"></span>
+            </div>
+            <div class="hud-lado hud-p2" id="hud-p2"></div>
+          </div>
+
+          <div class="lutador p1" id="lutador-p1"></div>
+          <div class="lutador p2" id="lutador-p2"></div>
+
+          <div class="locutor" id="locutor" aria-live="assertive"></div>
+          <button class="btn-pausa icone-btn" id="btn-pausa" type="button" aria-label="Sair da luta">✕</button>
+        </div>
+
+        <div class="painel">
+          <ol class="registro" id="registro" aria-live="polite"></ol>
+          <div class="acoes" id="acoes" role="group" aria-label="Ações do seu lutador"></div>
+        </div>
+      </section>
+
+      <!-- ===================== RESULTADO ===================== -->
+      <section class="tela tela-resultado" data-nome="resultado" aria-labelledby="resultado-titulo">
+        <div class="resultado">
+          <div class="resultado-figura" id="resultado-figura"></div>
+          <div class="resultado-info">
+            <p class="resultado-selo" id="resultado-selo">Vitória</p>
+            <h2 id="resultado-titulo" class="resultado-titulo"></h2>
+            <dl class="resultado-numeros" id="resultado-numeros"></dl>
+            <p class="resultado-api" id="resultado-api"></p>
+
+            <div class="narracao">
+              <p class="narracao-rotulo">
+                <span class="narracao-microfone" aria-hidden="true">🎙</span> Narração do combate
+                <span class="narracao-fonte" id="narracao-fonte"></span>
+              </p>
+              <div class="narracao-texto" id="narracao-texto" aria-live="polite"></div>
+            </div>
+
+            <div class="resultado-acoes">
+              <button class="btn btn-principal" id="btn-revanche" type="button">Revanche <kbd>Enter</kbd></button>
+              <button class="btn" id="btn-trocar" type="button">Trocar lutadores</button>
+              <button class="btn" id="btn-menu" type="button">Menu</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== COMO JOGAR ===================== -->
+      <dialog class="modal" id="modal-ajuda" aria-labelledby="ajuda-titulo">
+        <h2 id="ajuda-titulo">Como jogar</h2>
+        <ul class="ajuda-lista">
+          <li><strong>Turnos:</strong> você escolhe uma ação e o oponente responde. Vence a rodada quem zerar a vida do outro, e a luta é de melhor de três.</li>
+          <li><strong>Soco</strong> <kbd>1</kbd>: quase sempre acerta, dano baixo.</li>
+          <li><strong>Chute</strong> <kbd>2</kbd>: dano maior, mas erra mais.</li>
+          <li><strong>Defesa</strong> <kbd>3</kbd>: reduz muito o próximo golpe recebido e recarrega energia.</li>
+          <li><strong>Especiais</strong> <kbd>4</kbd> <kbd>5</kbd>: os golpes do lutador, vindos da API. Gastam energia ⚡.</li>
+          <li><strong>Arenas perigosas</strong> podem ferir qualquer um dos dois. No quintal, Ralph &amp; Teddy às vezes trazem um petisco.</li>
+          <li>No fim, a luta é registrada na API e o vencedor ganha poder no ranking.</li>
+        </ul>
+        <form method="dialog"><button class="btn btn-principal">Entendi</button></form>
+      </dialog>
+
+      <div class="recado" id="recado" role="status" aria-live="polite"></div>
+    </div>
+  </body>
+</html>

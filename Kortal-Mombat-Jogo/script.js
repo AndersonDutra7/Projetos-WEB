@@ -1,0 +1,1086 @@
+/* =========================================================
+   Kortal Mombat · O Torneio (jogo de luta por turnos)
+   Consome a Kortal Mombat API: lutadores, golpes, arenas,
+   ranking, registro do combate e narração ao vivo (SSE).
+   Se a API estiver dormindo, joga com dados/torneio.json.
+   Para testar com a API local: ?api=http://localhost:3000
+   ========================================================= */
+(() => {
+  "use strict";
+
+  const API = (new URLSearchParams(location.search).get("api") || "https://kortal-mombat.onrender.com").replace(/\/$/, "");
+  const VISITANTE = { email: "visitante@kortal.example", senha: "torneio-aberto" };
+  const CHAVE_TOKEN = "kortal:token";
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+  const sortear = (lista) => lista[Math.floor(Math.random() * lista.length)];
+  const limitar = (v, min, max) => Math.min(max, Math.max(min, v));
+  const escapar = (t) =>
+    String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const reduzirMovimento = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const html = document.documentElement;
+  const jogo = $("#jogo");
+  const Silhuetas = window.KortalSilhuetas;
+  const Arenas = window.KortalArenas;
+
+  /* ---------- regras ---------- */
+  const REGRAS = {
+    vida: 100,
+    energiaMax: 5,
+    energiaInicial: 2,
+    rodadasParaVencer: 2,
+    soco: { nome: "Soco", dano: 7, variacao: 2, acerto: 0.92 },
+    chute: { nome: "Chute", dano: 11, variacao: 3, acerto: 0.75 },
+    defesa: { reducao: 0.35, reducaoEspecial: 0.6, energia: 2 },
+    especial: { acerto: 0.85, variacao: 2 },
+    critico: 0.1,
+  };
+  const DIFICULDADES = {
+    facil: { danoCpu: 0.8, esperteza: 0.3 },
+    normal: { danoCpu: 1, esperteza: 0.6 },
+    dificil: { danoCpu: 1.15, esperteza: 0.85 },
+  };
+
+  const estado = {
+    online: false,
+    lutadores: [],
+    arenas: [],
+    imagens: new Set(),
+    dificuldade: "normal",
+    passo: "p1",
+    p1: null,
+    p2: null,
+    arena: null,
+    cursor: 0,
+    luta: null,
+  };
+
+  /* ---------- utilidades de interface ---------- */
+  let tempoRecado;
+  function recado(texto) {
+    const el = $("#recado");
+    el.textContent = texto;
+    el.classList.add("visivel");
+    clearTimeout(tempoRecado);
+    tempoRecado = setTimeout(() => el.classList.remove("visivel"), 3200);
+  }
+
+  const slug = (t) =>
+    String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const arquivoImagem = (l) => `${String(l.id).padStart(2, "0")}-${slug(l.nome)}.webp`;
+  const corReino = (l) => `--cor: var(--${l.reino}, var(--ouro))`;
+
+  // ilustração do lutador, se já existir; senão, a silhueta provisória
+  function figura(l) {
+    const arquivo = arquivoImagem(l);
+    if (estado.imagens.has(arquivo)) {
+      return `<img class="retrato" src="img/lutadores/${arquivo}" alt="${escapar(l.nome)}" draggable="false" />`;
+    }
+    return Silhuetas.svg(l);
+  }
+
+  /* ---------- som (sintetizado, sem arquivos) ---------- */
+  const Som = (() => {
+    let ctx = null;
+    let ligado = localStorage.getItem("kortal:som") !== "off";
+
+    function contexto() {
+      if (!ligado) return null;
+      ctx ??= new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === "suspended") ctx.resume();
+      return ctx;
+    }
+
+    function tom({ freq = 440, fim = freq, dur = 0.15, tipo = "square", vol = 0.06, atraso = 0 }) {
+      const c = contexto();
+      if (!c) return;
+      const t = c.currentTime + atraso;
+      const osc = c.createOscillator();
+      const ganho = c.createGain();
+      osc.type = tipo;
+      osc.frequency.setValueAtTime(freq, t);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(30, fim), t + dur);
+      ganho.gain.setValueAtTime(vol, t);
+      ganho.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(ganho).connect(c.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    }
+
+    function ruido({ dur = 0.12, vol = 0.18, corte = 1800, atraso = 0 }) {
+      const c = contexto();
+      if (!c) return;
+      const t = c.currentTime + atraso;
+      const buffer = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate);
+      const dados = buffer.getChannelData(0);
+      for (let i = 0; i < dados.length; i++) dados[i] = (Math.random() * 2 - 1) * (1 - i / dados.length);
+      const fonte = c.createBufferSource();
+      const filtro = c.createBiquadFilter();
+      const ganho = c.createGain();
+      fonte.buffer = buffer;
+      filtro.type = "lowpass";
+      filtro.frequency.value = corte;
+      ganho.gain.setValueAtTime(vol, t);
+      ganho.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      fonte.connect(filtro).connect(ganho).connect(c.destination);
+      fonte.start(t);
+    }
+
+    return {
+      get ligado() {
+        return ligado;
+      },
+      alternar() {
+        ligado = !ligado;
+        localStorage.setItem("kortal:som", ligado ? "on" : "off");
+        return ligado;
+      },
+      navegar: () => tom({ freq: 660, dur: 0.05, vol: 0.03 }),
+      confirmar: () => (tom({ freq: 520, fim: 1040, dur: 0.12, vol: 0.05 }), tom({ freq: 780, dur: 0.1, vol: 0.04, atraso: 0.08 })),
+      golpe: () => (ruido({ dur: 0.1, corte: 1400 }), tom({ freq: 160, fim: 60, dur: 0.12, tipo: "sine", vol: 0.2 })),
+      golpeForte: () => (ruido({ dur: 0.18, corte: 900, vol: 0.25 }), tom({ freq: 120, fim: 40, dur: 0.22, tipo: "sine", vol: 0.28 })),
+      vento: () => ruido({ dur: 0.18, corte: 3500, vol: 0.06 }),
+      especial: () => (tom({ freq: 220, fim: 880, dur: 0.3, tipo: "sawtooth", vol: 0.04 }), ruido({ dur: 0.25, corte: 2400, vol: 0.08, atraso: 0.1 })),
+      defesa: () => tom({ freq: 300, fim: 420, dur: 0.18, tipo: "triangle", vol: 0.08 }),
+      perigo: () => tom({ freq: 140, fim: 90, dur: 0.35, tipo: "sawtooth", vol: 0.05 }),
+      cura: () => [523, 659, 784].forEach((f, i) => tom({ freq: f, dur: 0.12, tipo: "triangle", vol: 0.06, atraso: i * 0.08 })),
+      nocaute: () => (tom({ freq: 400, fim: 50, dur: 0.8, tipo: "sawtooth", vol: 0.08 }), ruido({ dur: 0.5, corte: 600, vol: 0.2 })),
+      gongo: () => (tom({ freq: 110, fim: 104, dur: 1.4, tipo: "sine", vol: 0.25 }), tom({ freq: 220, fim: 208, dur: 1, tipo: "sine", vol: 0.08 })),
+      vitoria: () => [523, 659, 784, 1047].forEach((f, i) => tom({ freq: f, dur: 0.22, tipo: "square", vol: 0.05, atraso: i * 0.13 })),
+      derrota: () => [392, 330, 262].forEach((f, i) => tom({ freq: f, dur: 0.3, tipo: "triangle", vol: 0.07, atraso: i * 0.22 })),
+    };
+  })();
+
+  const btnSom = $("#btn-som");
+  function rotularSom() {
+    btnSom.setAttribute("aria-pressed", String(Som.ligado));
+    btnSom.setAttribute("aria-label", Som.ligado ? "Som ligado: desligar" : "Som desligado: ligar");
+  }
+  btnSom.addEventListener("click", () => {
+    Som.alternar();
+    rotularSom();
+    Som.confirmar();
+  });
+  rotularSom();
+
+  /* ---------- tema (compartilhado com o portfólio) ---------- */
+  const btnTema = $("#tema");
+  function rotularTema() {
+    const claro = html.getAttribute("data-theme") === "light";
+    btnTema.setAttribute("aria-label", claro ? "Ativar tema escuro" : "Ativar tema claro");
+  }
+  btnTema.addEventListener("click", () => {
+    const claro = html.getAttribute("data-theme") !== "light";
+    html.setAttribute("data-theme", claro ? "light" : "dark");
+    try {
+      localStorage.setItem("tema", claro ? "light" : "dark");
+    } catch (e) {}
+    rotularTema();
+  });
+  rotularTema();
+
+  /* ---------- comunicação com a API ---------- */
+  async function buscar(caminho, { metodo = "GET", corpo, token, tempo = 20000 } = {}) {
+    const headers = {};
+    if (corpo !== undefined) headers["Content-Type"] = "application/json";
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const resposta = await fetch(API + caminho, {
+      method: metodo,
+      headers,
+      body: corpo === undefined ? undefined : JSON.stringify(corpo),
+      signal: AbortSignal.timeout(tempo),
+    });
+    const tipo = resposta.headers.get("content-type") || "";
+    const dados = tipo.includes("json") ? await resposta.json() : await resposta.text();
+    return { status: resposta.status, dados };
+  }
+
+  async function obterToken(novo = false) {
+    let token = novo ? null : sessionStorage.getItem(CHAVE_TOKEN);
+    if (token) return token;
+    const r = await buscar("/auth/login", { metodo: "POST", corpo: VISITANTE });
+    if (r.status !== 200) throw new Error(r.dados?.erro || "Não foi possível entrar com a conta de visitante");
+    token = r.dados.token;
+    sessionStorage.setItem(CHAVE_TOKEN, token);
+    return token;
+  }
+
+  // se o token venceu, entra de novo e repete uma vez
+  async function buscarAutenticado(caminho, opcoes = {}) {
+    let r = await buscar(caminho, { ...opcoes, token: await obterToken() });
+    if (r.status === 401) r = await buscar(caminho, { ...opcoes, token: await obterToken(true) });
+    return r;
+  }
+
+  const status = $("#status");
+  function mostrarStatus(tipo, texto) {
+    status.dataset.estado = tipo;
+    $(".status-texto", status).textContent = texto;
+    status.title = texto;
+  }
+
+  // o plano gratuito desliga a API sem visitas: o primeiro pedido a acorda (~1 min)
+  async function acordarServidor() {
+    mostrarStatus("acordando", "Acordando a API…");
+    const limite = Date.now() + 110000;
+    while (Date.now() < limite) {
+      try {
+        const r = await buscar("/health", { tempo: 30000 });
+        if (r.status === 200) {
+          estado.online = true;
+          mostrarStatus("online", "API no ar · lutas registradas");
+          return true;
+        }
+      } catch (e) {
+        /* ainda acordando ou sem rede */
+      }
+      await esperar(4000);
+    }
+    estado.online = false;
+    mostrarStatus("offline", "Modo local · toque para tentar de novo");
+    return false;
+  }
+
+  status.addEventListener("click", async () => {
+    if (status.dataset.estado === "acordando") return;
+    if (await acordarServidor()) sincronizarComApi();
+  });
+
+  /* ---------- dados ---------- */
+  async function carregarReserva() {
+    const r = await fetch("dados/torneio.json");
+    const dados = await r.json();
+    estado.lutadores = dados.lutadores;
+    estado.arenas = dados.arenas;
+    try {
+      const imgs = await (await fetch("img/lutadores/disponiveis.json", { cache: "no-cache" })).json();
+      imgs.forEach((f) => estado.imagens.add(f));
+    } catch (e) {
+      /* ainda sem ilustrações */
+    }
+  }
+
+  // só atualiza os lutadores oficiais: cadastros feitos por terceiros na API não entram no jogo
+  async function sincronizarComApi() {
+    try {
+      const r = await buscarAutenticado("/lutadores?limite=50&ordem=id");
+      if (r.status === 200) {
+        for (const l of r.dados.dados || []) {
+          const local = estado.lutadores.find((x) => x.id === l.id);
+          if (local) local.nivel_poder = l.nivel_poder;
+        }
+      }
+      const a = await buscarAutenticado("/arenas");
+      const lista = a.status === 200 ? a.dados.dados || a.dados : [];
+      if (Array.isArray(lista)) {
+        for (const arena of lista) {
+          const local = estado.arenas.find((x) => x.id === arena.id);
+          if (local) Object.assign(local, { nome: arena.nome, ambiente: arena.ambiente, nivel_perigo: arena.nivel_perigo });
+        }
+      }
+    } catch (e) {
+      /* segue com a reserva */
+    }
+    desenharRanking();
+    if (jogo.dataset.tela === "selecao") desenharSelecao();
+  }
+
+  async function buscarGolpes(l) {
+    if (!estado.online) return;
+    try {
+      const r = await buscarAutenticado(`/lutadores/${l.id}/golpes`, { tempo: 8000 });
+      if (r.status === 200 && r.dados.golpes?.length) l.golpes = r.dados.golpes;
+    } catch (e) {
+      /* usa os golpes da reserva */
+    }
+  }
+
+  /* ---------- ranking ---------- */
+  function desenharRanking() {
+    const lista = [...estado.lutadores].sort((a, b) => b.nivel_poder - a.nivel_poder || a.id - b.id).slice(0, 5);
+    $("#ranking-lista").innerHTML = lista
+      .map(
+        (l, i) => `<li style="${corReino(l)}">
+          <span class="ranking-pos">${i + 1}</span>
+          <span class="ranking-nome">${escapar(l.nome)}<small>${escapar(l.raca)}</small></span>
+          <span class="ranking-poder">${l.nivel_poder}</span>
+        </li>`
+      )
+      .join("");
+    $("#ranking-nota").textContent = estado.online
+      ? "Ao vivo da API: quem vence ganha poder a cada luta registrada."
+      : "Dados de exemplo enquanto a API acorda.";
+  }
+
+  /* ---------- telas ---------- */
+  function irPara(tela) {
+    jogo.dataset.tela = tela;
+    $$(".tela").forEach((t) => t.classList.toggle("ativa", t.dataset.nome === tela));
+    const alvo = $(`.tela[data-nome="${tela}"] [data-foco]`) || $(`.tela[data-nome="${tela}"] .btn-principal`);
+    if (alvo && tela !== "luta") alvo.focus({ preventScroll: true });
+  }
+
+  function trocarFundoMenu() {
+    $("#fundo-menu").innerHTML = Arenas.montar(sortear(estado.arenas).id);
+  }
+
+  /* ---------- seleção de lutadores ---------- */
+  const grade = $("#grade-lutadores");
+
+  function desenharSelecao() {
+    grade.innerHTML = estado.lutadores
+      .map((l, i) => {
+        const marca = estado.p1?.id === l.id ? "p1" : estado.passo === "p2" && estado.p2?.id === l.id ? "p2" : "";
+        const bloqueado = estado.passo === "p2" && estado.p1?.id === l.id;
+        return `<li role="none">
+          <button class="card-lutador" role="option" type="button" style="${corReino(l)}" data-i="${i}"
+            aria-selected="${i === estado.cursor}" ${bloqueado ? "disabled" : ""} data-marca="${marca}"
+            aria-label="${escapar(l.nome)}, ${escapar(l.raca)}, ${escapar(l.reino)}">
+            <span class="card-figura">${figura(l)}</span>
+            <span class="card-nome">${escapar(l.nome)}</span>
+          </button>
+        </li>`;
+      })
+      .join("");
+    const passo = estado.passo === "p1";
+    $("#selecao-titulo").textContent = passo ? "Escolha seu lutador" : "Escolha o oponente";
+    $("#selecao-passo").textContent = passo ? "1 / 3" : "2 / 3";
+    $("#btn-confirmar").disabled = !estado.lutadores[estado.cursor] || (!passo && estado.lutadores[estado.cursor].id === estado.p1?.id);
+    desenharPrevia($("#previa-p1"), passo ? estado.lutadores[estado.cursor] : estado.p1, "Você");
+    desenharPrevia($("#previa-p2"), passo ? null : estado.lutadores[estado.cursor], "Oponente");
+  }
+
+  function desenharPrevia(el, l, rotulo) {
+    if (!l) {
+      el.innerHTML = `<p class="previa-rotulo">${rotulo}</p><div class="previa-vazia" aria-hidden="true">?</div>`;
+      el.removeAttribute("style");
+      return;
+    }
+    el.setAttribute("style", corReino(l));
+    el.innerHTML = `
+      <p class="previa-rotulo">${rotulo}</p>
+      <div class="previa-figura">${figura(l)}</div>
+      <div class="previa-dados">
+        <h3>${escapar(l.nome)}</h3>
+        <p class="previa-raca">${escapar(l.raca)} · <span class="previa-reino">${escapar(l.reino)}</span></p>
+        <div class="previa-poder" title="Nível de poder"><span style="width:${l.nivel_poder}%"></span><b>${l.nivel_poder}</b></div>
+        <ul class="previa-golpes">${(l.golpes || []).map((g) => `<li><span>${escapar(g.nome)}</span><b>${g.dano}</b></li>`).join("")}</ul>
+      </div>`;
+  }
+
+  function moverCursor(i) {
+    const total = estado.lutadores.length;
+    estado.cursor = (i + total) % total;
+    if (estado.passo === "p2" && estado.lutadores[estado.cursor].id === estado.p1.id) {
+      estado.cursor = (estado.cursor + (i >= estado.cursor ? 1 : -1) + total) % total;
+    }
+    desenharSelecao();
+    $(`.card-lutador[data-i="${estado.cursor}"]`)?.focus({ preventScroll: true });
+  }
+
+  function confirmarLutador() {
+    const l = estado.lutadores[estado.cursor];
+    if (!l || (estado.passo === "p2" && l.id === estado.p1.id)) return;
+    Som.confirmar();
+    if (estado.passo === "p1") {
+      estado.p1 = l;
+      estado.passo = "p2";
+      estado.cursor = estado.lutadores.findIndex((x) => x.id !== l.id && x.id === (estado.p2?.id ?? -1));
+      if (estado.cursor < 0) estado.cursor = (estado.lutadores.indexOf(l) + 1) % estado.lutadores.length;
+      desenharSelecao();
+      $(`.card-lutador[data-i="${estado.cursor}"]`)?.focus({ preventScroll: true });
+      if (matchMedia("(max-width: 900px)").matches) $(".tela-selecao").scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      estado.p2 = l;
+      desenharArenas();
+      irPara("arena");
+    }
+  }
+
+  grade.addEventListener("click", (e) => {
+    const card = e.target.closest(".card-lutador");
+    if (!card || card.disabled) return;
+    const i = Number(card.dataset.i);
+    if (i === estado.cursor && matchMedia("(hover: hover)").matches) return confirmarLutador();
+    Som.navegar();
+    estado.cursor = i;
+    desenharSelecao();
+    $(`.card-lutador[data-i="${i}"]`)?.focus({ preventScroll: true });
+  });
+  grade.addEventListener("mouseover", (e) => {
+    const card = e.target.closest(".card-lutador");
+    if (!card || card.disabled || Number(card.dataset.i) === estado.cursor) return;
+    estado.cursor = Number(card.dataset.i);
+    $$(".card-lutador", grade).forEach((c) => c.setAttribute("aria-selected", String(c === card)));
+    const l = estado.lutadores[estado.cursor];
+    if (estado.passo === "p1") desenharPrevia($("#previa-p1"), l, "Você");
+    else desenharPrevia($("#previa-p2"), l, "Oponente");
+    $("#btn-confirmar").disabled = false;
+  });
+
+  $("#btn-confirmar").addEventListener("click", confirmarLutador);
+  $("#btn-aleatorio").addEventListener("click", () => {
+    const opcoes = estado.lutadores.map((_, i) => i).filter((i) => estado.passo === "p1" || estado.lutadores[i].id !== estado.p1.id);
+    estado.cursor = sortear(opcoes);
+    Som.navegar();
+    desenharSelecao();
+    $(`.card-lutador[data-i="${estado.cursor}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
+
+  function colunasDaGrade() {
+    const cards = $$(".card-lutador", grade);
+    if (!cards.length) return 1;
+    const topo = cards[0].getBoundingClientRect().top;
+    return cards.filter((c) => Math.abs(c.getBoundingClientRect().top - topo) < 4).length || 1;
+  }
+
+  /* ---------- arenas ---------- */
+  function desenharArenas() {
+    $("#grade-arenas").innerHTML = estado.arenas
+      .map(
+        (a, i) => `<li role="none">
+          <button class="card-arena" role="option" type="button" data-i="${i}" ${i === 0 ? "data-foco" : ""}>
+            <span class="card-arena-cena">${Arenas.montar(a.id, { animado: false })}</span>
+            <span class="card-arena-info">
+              <strong>${escapar(a.nome)}</strong>
+              <span class="perigo" title="Perigo ${a.nivel_perigo} de 5">${"💀".repeat(a.nivel_perigo)}<span class="perigo-vazio">${"💀".repeat(5 - a.nivel_perigo)}</span></span>
+              <small>${escapar(a.ambiente)}</small>
+            </span>
+          </button>
+        </li>`
+      )
+      .join("");
+  }
+
+  function escolherArena(i) {
+    estado.arena = estado.arenas[i];
+    Som.confirmar();
+    mostrarVersus();
+  }
+
+  $("#grade-arenas").addEventListener("click", (e) => {
+    const card = e.target.closest(".card-arena");
+    if (card) escolherArena(Number(card.dataset.i));
+  });
+  $("#btn-arena-aleatoria").addEventListener("click", () => escolherArena(Math.floor(Math.random() * estado.arenas.length)));
+
+  /* ---------- versus ---------- */
+  async function mostrarVersus() {
+    const { p1, p2, arena } = estado;
+    $("#versus").innerHTML = `
+      <div class="versus-lado versus-p1" style="${corReino(p1)}">
+        <div class="versus-figura">${figura(p1)}</div>
+        <p class="versus-nome">${escapar(p1.nome)}</p>
+        <p class="versus-raca">${escapar(p1.raca)} · ${escapar(p1.reino)}</p>
+      </div>
+      <div class="versus-meio">
+        <span class="versus-vs">VS</span>
+        <span class="versus-arena">${escapar(arena.nome)}</span>
+      </div>
+      <div class="versus-lado versus-p2" style="${corReino(p2)}">
+        <div class="versus-figura">${figura(p2)}</div>
+        <p class="versus-nome">${escapar(p2.nome)}</p>
+        <p class="versus-raca">${escapar(p2.raca)} · ${escapar(p2.reino)}</p>
+      </div>`;
+    irPara("versus");
+    Som.gongo();
+    await Promise.all([esperar(reduzirMovimento ? 1200 : 2600), buscarGolpes(p1), buscarGolpes(p2)]);
+    iniciarLuta();
+  }
+
+  /* ---------- luta ---------- */
+  const multiplicadorPoder = (l) => 0.9 + limitar((l.nivel_poder - 75) / 25, 0, 1) * 0.2;
+
+  function criarCombatente(l, lado) {
+    return {
+      l,
+      lado,
+      el: $(`#lutador-${lado}`),
+      vida: REGRAS.vida,
+      energia: REGRAS.energiaInicial,
+      protegido: false,
+      vitorias: 0,
+      golpes: (l.golpes || []).slice(0, 2).map((g) => ({ ...g, custo: g.dano >= 14 ? 3 : 2 })),
+      stats: { dano: 0, acertos: 0, tentativas: 0, especiais: {} },
+    };
+  }
+
+  function iniciarLuta() {
+    const luta = (estado.luta = {
+      p1: criarCombatente(estado.p1, "p1"),
+      p2: criarCombatente(estado.p2, "p2"),
+      rodada: 1,
+      ocupado: true,
+      fim: false,
+      dificuldade: DIFICULDADES[estado.dificuldade],
+    });
+    $("#cenario-luta").innerHTML = Arenas.montar(estado.arena.id);
+    $("#hud-arena").textContent = estado.arena.nome;
+    for (const c of [luta.p1, luta.p2]) {
+      c.el.className = `lutador ${c.lado}`;
+      c.el.setAttribute("style", corReino(c.l));
+      c.el.innerHTML = `<div class="lutador-figura">${figura(c.l)}</div><div class="lutador-sombra"></div>`;
+    }
+    $("#registro").innerHTML = "";
+    desenharHud();
+    desenharAcoes();
+    irPara("luta");
+    comecarRodada();
+  }
+
+  async function comecarRodada() {
+    const luta = estado.luta;
+    $("#hud-rodada").textContent = `Rodada ${luta.rodada}`;
+    registrar(`<b>Rodada ${luta.rodada}</b> em ${escapar(estado.arena.nome)}.`, "sistema");
+    await anunciar(`Rodada ${luta.rodada}`, 1000);
+    if (luta !== estado.luta) return;
+    Som.gongo();
+    await anunciar("Lutem!", 700, "destaque");
+    if (luta !== estado.luta) return;
+    luta.ocupado = false;
+    desenharAcoes();
+  }
+
+  function desenharHud() {
+    const luta = estado.luta;
+    for (const c of [luta.p1, luta.p2]) {
+      const el = $(`#hud-${c.lado}`);
+      if (!el.dataset.pronto || el.dataset.id !== String(c.l.id)) {
+        el.setAttribute("style", corReino(c.l));
+        el.innerHTML = `
+          <div class="hud-nome"><span>${escapar(c.l.nome)}</span><span class="hud-vitorias"></span></div>
+          <div class="barra-vida" role="meter" aria-label="Vida de ${escapar(c.l.nome)}" aria-valuemin="0" aria-valuemax="100">
+            <span class="vida-atraso"></span><span class="vida"></span><b class="vida-numero"></b>
+          </div>
+          <div class="energia" aria-label="Energia"></div>`;
+        el.dataset.pronto = "1";
+        el.dataset.id = String(c.l.id);
+      }
+      const pct = (c.vida / REGRAS.vida) * 100;
+      $(".vida", el).style.width = `${pct}%`;
+      $(".vida-atraso", el).style.width = `${pct}%`;
+      $(".vida", el).dataset.nivel = pct > 50 ? "alto" : pct > 25 ? "medio" : "baixo";
+      $(".vida-numero", el).textContent = c.vida;
+      $(".barra-vida", el).setAttribute("aria-valuenow", c.vida);
+      $(".energia", el).innerHTML =
+        Array.from({ length: REGRAS.energiaMax }, (_, i) => `<i class="${i < c.energia ? "cheio" : ""}"></i>`).join("") +
+        `<span class="energia-texto">${c.energia}/${REGRAS.energiaMax}</span>`;
+      $(".hud-vitorias", el).innerHTML = Array.from({ length: REGRAS.rodadasParaVencer }, (_, i) =>
+        `<i class="${i < c.vitorias ? "ganha" : ""}" aria-hidden="true"></i>`
+      ).join("");
+      c.el.classList.toggle("protegido", c.protegido);
+    }
+  }
+
+  function desenharAcoes() {
+    const luta = estado.luta;
+    const eu = luta.p1;
+    const travado = luta.ocupado || luta.fim;
+    const acoes = [
+      { tipo: "soco", tecla: "1", nome: "Soco", detalhe: `${REGRAS.soco.dano} · +1⚡` },
+      { tipo: "chute", tecla: "2", nome: "Chute", detalhe: `${REGRAS.chute.dano} · +1⚡` },
+      { tipo: "defesa", tecla: "3", nome: "Defesa", detalhe: `+${REGRAS.defesa.energia}⚡` },
+      ...eu.golpes.map((g, i) => ({
+        tipo: "especial",
+        indice: i,
+        tecla: String(4 + i),
+        nome: g.nome,
+        detalhe: `${g.dano} · ${g.custo}⚡`,
+        falta: eu.energia < g.custo,
+      })),
+    ];
+    $("#acoes").innerHTML = acoes
+      .map(
+        (a) => `<button class="acao acao-${a.tipo}" type="button" data-tipo="${a.tipo}" ${a.indice !== undefined ? `data-indice="${a.indice}"` : ""}
+          ${travado || a.falta ? "disabled" : ""} title="${a.falta ? "Energia insuficiente" : ""}">
+          <kbd>${a.tecla}</kbd><span class="acao-nome">${escapar(a.nome)}</span><span class="acao-detalhe">${a.detalhe}</span>
+        </button>`
+      )
+      .join("");
+  }
+
+  $("#acoes").addEventListener("click", (e) => {
+    const btn = e.target.closest(".acao");
+    if (!btn || btn.disabled) return;
+    const acao = { tipo: btn.dataset.tipo };
+    if (acao.tipo === "especial") acao.golpe = estado.luta.p1.golpes[Number(btn.dataset.indice)];
+    jogarTurno(acao);
+  });
+
+  function registrar(texto, classe = "") {
+    const lista = $("#registro");
+    lista.insertAdjacentHTML("beforeend", `<li class="${classe}">${texto}</li>`);
+    while (lista.children.length > 30) lista.firstElementChild.remove();
+    lista.scrollTop = lista.scrollHeight;
+  }
+
+  async function anunciar(texto, ms = 1000, classe = "") {
+    const el = $("#locutor");
+    el.className = `locutor ${classe}`;
+    el.textContent = texto;
+    void el.offsetWidth;
+    el.classList.add("visivel");
+    await esperar(reduzirMovimento ? Math.min(ms, 700) : ms);
+    el.classList.remove("visivel");
+    await esperar(180);
+  }
+
+  function animar(el, classe, ms) {
+    el.classList.remove(classe);
+    void el.offsetWidth;
+    el.classList.add(classe);
+    setTimeout(() => el.classList.remove(classe), ms);
+  }
+
+  function flutuar(alvo, texto, tipo) {
+    const span = document.createElement("span");
+    span.className = `flutuante flutuante-${tipo}`;
+    span.textContent = texto;
+    alvo.el.appendChild(span);
+    setTimeout(() => span.remove(), 1100);
+  }
+
+  function projetil(atacante) {
+    const palco = $("#palco");
+    const p = document.createElement("span");
+    p.className = `projetil projetil-${atacante.lado}`;
+    p.setAttribute("style", corReino(atacante.l));
+    palco.appendChild(p);
+    setTimeout(() => p.remove(), 600);
+  }
+
+  async function jogarTurno(acao) {
+    const luta = estado.luta;
+    if (!luta || luta.ocupado || luta.fim) return;
+    if (acao.tipo === "especial" && (!acao.golpe || luta.p1.energia < acao.golpe.custo)) return;
+    luta.ocupado = true;
+    desenharAcoes();
+
+    await executar(luta.p1, luta.p2, acao);
+    if (luta !== estado.luta) return;
+    if (luta.p2.vida > 0) {
+      await esperar(380);
+      await executar(luta.p2, luta.p1, decidirCpu());
+      if (luta !== estado.luta) return;
+    }
+    if (luta.p1.vida > 0 && luta.p2.vida > 0) await perigoDaArena();
+    if (luta !== estado.luta) return;
+
+    if (luta.p1.vida <= 0 || luta.p2.vida <= 0) {
+      await fimDaRodada();
+    } else {
+      luta.ocupado = false;
+      desenharAcoes();
+    }
+  }
+
+  async function executar(atacante, alvo, acao) {
+    const nome = `<b class="nome-${atacante.lado}">${escapar(atacante.l.nome)}</b>`;
+    const nomeAlvo = `<b class="nome-${alvo.lado}">${escapar(alvo.l.nome)}</b>`;
+
+    if (acao.tipo === "defesa") {
+      atacante.protegido = true;
+      atacante.energia = Math.min(REGRAS.energiaMax, atacante.energia + REGRAS.defesa.energia);
+      animar(atacante.el, "defendendo", 600);
+      Som.defesa();
+      flutuar(atacante, "Defesa", "defesa");
+      registrar(`${nome} entra em guarda e recupera energia.`);
+      desenharHud();
+      await esperar(560);
+      return;
+    }
+
+    atacante.protegido = false;
+    const especial = acao.tipo === "especial";
+    const base = especial
+      ? { nome: acao.golpe.nome, dano: acao.golpe.dano, variacao: REGRAS.especial.variacao, acerto: REGRAS.especial.acerto }
+      : REGRAS[acao.tipo];
+
+    if (especial) {
+      atacante.energia -= acao.golpe.custo;
+      const s = (atacante.stats.especiais[acao.golpe.id] ??= { vezes: 0, acertos: 0 });
+      s.vezes++;
+    } else {
+      atacante.energia = Math.min(REGRAS.energiaMax, atacante.energia + 1);
+    }
+    atacante.stats.tentativas++;
+    desenharHud();
+
+    animar(atacante.el, especial ? "especial" : "atacando", 520);
+    if (especial) {
+      Som.especial();
+      projetil(atacante);
+    } else Som.vento();
+    await esperar(especial ? 420 : 240);
+
+    if (Math.random() > base.acerto) {
+      flutuar(alvo, "Errou!", "erro");
+      registrar(`${nome} tenta ${especial ? `<i>${escapar(base.nome)}</i>` : base.nome === "Soco" ? "um soco" : "um chute"}, mas ${nomeAlvo} desvia.`);
+      await esperar(480);
+      return;
+    }
+
+    let dano = base.dano + Math.round((Math.random() * 2 - 1) * base.variacao);
+    dano *= multiplicadorPoder(atacante.l);
+    if (atacante.lado === "p2") dano *= estado.luta.dificuldade.danoCpu;
+    const critico = Math.random() < REGRAS.critico;
+    if (critico) dano *= 1.5;
+    let defendeu = false;
+    if (alvo.protegido) {
+      dano *= especial ? REGRAS.defesa.reducaoEspecial : REGRAS.defesa.reducao;
+      alvo.protegido = false;
+      defendeu = true;
+    }
+    dano = Math.max(1, Math.round(dano));
+    alvo.vida = Math.max(0, alvo.vida - dano);
+    atacante.stats.dano += dano;
+    atacante.stats.acertos++;
+    if (especial) atacante.stats.especiais[acao.golpe.id].acertos++;
+
+    animar(alvo.el, defendeu ? "bloqueou" : "atingido", 480);
+    if (critico || dano >= 15) animar($("#palco"), "tremer", 400);
+    (critico || especial ? Som.golpeForte : Som.golpe)();
+    flutuar(alvo, `-${dano}${critico ? "!" : ""}`, critico ? "critico" : "dano");
+
+    const verbo = especial ? `acerta <i>${escapar(base.nome)}</i>` : base.nome === "Soco" ? "acerta um soco" : "acerta um chute";
+    registrar(
+      `${nome} ${verbo} em ${nomeAlvo}: <b class="dano">${dano}</b> de dano${critico ? " <em>(crítico!)</em>" : ""}${defendeu ? " (a defesa segurou parte)" : ""}.`,
+      critico ? "critico" : ""
+    );
+    desenharHud();
+    await esperar(520);
+  }
+
+  // o oponente: quanto maior a dificuldade, mais vezes ele joga "pensando"
+  function decidirCpu() {
+    const { p1: eu, p2: cpu, dificuldade } = estado.luta;
+    const especiais = cpu.golpes.filter((g) => g.custo <= cpu.energia);
+    if (Math.random() < dificuldade.esperteza) {
+      if (eu.vida <= 6) return { tipo: "soco" };
+      if (eu.protegido && cpu.energia < REGRAS.energiaMax) return { tipo: "defesa" };
+      if (especiais.length) return { tipo: "especial", golpe: especiais.reduce((a, b) => (b.dano > a.dano ? b : a)) };
+      if (cpu.vida < 35 && cpu.energia < 2) return { tipo: "defesa" };
+      return { tipo: Math.random() < 0.55 ? "chute" : "soco" };
+    }
+    const opcoes = [{ tipo: "soco" }, { tipo: "soco" }, { tipo: "chute" }, { tipo: "defesa" }, ...especiais.map((g) => ({ tipo: "especial", golpe: g }))];
+    return sortear(opcoes);
+  }
+
+  // o cenário também joga: arenas perigosas ferem; o quintal cura
+  async function perigoDaArena() {
+    const luta = estado.luta;
+    const arena = estado.arena;
+    const regra = Arenas.info(arena.id).perigo;
+    const cura = regra.tipo === "cura";
+    const chance = cura ? 0.12 : arena.nivel_perigo * 0.035;
+    if (Math.random() > chance) return;
+
+    if (cura) {
+      const alvo = luta.p1.vida <= luta.p2.vida ? luta.p1 : luta.p2;
+      const ganho = Math.min(6, REGRAS.vida - alvo.vida);
+      if (ganho <= 0) return;
+      alvo.vida += ganho;
+      Som.cura();
+      flutuar(alvo, `+${ganho}`, "cura");
+      animar(alvo.el, "curado", 700);
+      registrar(`🐾 ${sortear(regra.textos).replace("{alvo}", `<b class="nome-${alvo.lado}">${escapar(alvo.l.nome)}</b>`)} <b class="cura">+${ganho}</b> de vida.`, "arena");
+    } else {
+      const alvo = sortear([luta.p1, luta.p2]);
+      const dano = Math.min(alvo.vida - 1, 2 + arena.nivel_perigo);
+      if (dano <= 0) return;
+      alvo.vida -= dano;
+      Som.perigo();
+      animar($("#palco"), "perigo", 600);
+      animar(alvo.el, "atingido", 480);
+      flutuar(alvo, `-${dano}`, "arena");
+      registrar(`⚠ ${sortear(regra.textos).replace("{alvo}", `<b class="nome-${alvo.lado}">${escapar(alvo.l.nome)}</b>`)} <b class="dano">${dano}</b> de dano.`, "arena");
+    }
+    desenharHud();
+    await esperar(650);
+  }
+
+  async function fimDaRodada() {
+    const luta = estado.luta;
+    const vencedor = luta.p1.vida > 0 ? luta.p1 : luta.p2;
+    const perdedor = vencedor === luta.p1 ? luta.p2 : luta.p1;
+    vencedor.vitorias++;
+    perdedor.el.classList.add("nocaute");
+    Som.nocaute();
+    desenharHud();
+    registrar(`<b class="nome-${vencedor.lado}">${escapar(vencedor.l.nome)}</b> vence a rodada ${luta.rodada}!`, "sistema");
+    await anunciar("K.O.!", 1300, "nocaute");
+    if (luta !== estado.luta) return;
+
+    if (vencedor.vitorias >= REGRAS.rodadasParaVencer) {
+      vencedor.el.classList.add("comemora");
+      await anunciar(`${vencedor.l.nome} vence!`, 1500, "destaque");
+      if (luta !== estado.luta) return;
+      return fimDaLuta(vencedor, perdedor);
+    }
+
+    luta.rodada++;
+    for (const c of [luta.p1, luta.p2]) {
+      c.vida = REGRAS.vida;
+      c.energia = REGRAS.energiaInicial;
+      c.protegido = false;
+      c.el.classList.remove("nocaute");
+    }
+    desenharHud();
+    comecarRodada();
+  }
+
+  /* ---------- resultado ---------- */
+  async function fimDaLuta(vencedor, perdedor) {
+    const luta = estado.luta;
+    luta.fim = true;
+    const venci = vencedor === luta.p1;
+    const eu = luta.p1;
+    const precisao = eu.stats.tentativas ? Math.round((eu.stats.acertos / eu.stats.tentativas) * 100) : 0;
+    const especiaisAcertados = Object.values(eu.stats.especiais).reduce((s, e) => s + e.acertos, 0);
+
+    (venci ? Som.vitoria : Som.derrota)();
+    $(".tela-resultado").dataset.resultado = venci ? "vitoria" : "derrota";
+    $("#resultado-figura").setAttribute("style", corReino(eu.l));
+    $("#resultado-figura").innerHTML = figura(eu.l);
+    $("#resultado-selo").textContent = venci ? "Vitória" : "Derrota";
+    $("#resultado-titulo").textContent = venci
+      ? `${eu.l.nome} vence ${perdedor.l.nome} na arena ${estado.arena.nome}`
+      : `${vencedor.l.nome} derrota ${eu.l.nome} na arena ${estado.arena.nome}`;
+    $("#resultado-numeros").innerHTML = `
+      <div><dt>Rodadas</dt><dd>${eu.vitorias} × ${luta.p2.vitorias}</dd></div>
+      <div><dt>Dano causado</dt><dd>${eu.stats.dano}</dd></div>
+      <div><dt>Precisão</dt><dd>${precisao}%</dd></div>
+      <div><dt>Especiais acertados</dt><dd>${especiaisAcertados}</dd></div>`;
+    $("#narracao-texto").textContent = "";
+    $("#narracao-fonte").textContent = "";
+    irPara("resultado");
+    trocarFundoMenu();
+
+    const contexto = { vencedor: vencedor.l, perdedor: perdedor.l, arena: estado.arena, luta };
+    const combateId = await registrarCombate(vencedor);
+    if (luta !== estado.luta) return;
+    if (combateId) await narrarPelaApi(combateId, contexto);
+    else await digitar(narracaoLocal(contexto), "narração local");
+  }
+
+  async function registrarCombate(vencedor) {
+    const luta = estado.luta;
+    const el = $("#resultado-api");
+    if (!estado.online) {
+      el.dataset.estado = "local";
+      el.textContent = "Modo local: a API está dormindo, então esta luta não entrou no ranking.";
+      return null;
+    }
+    const golpes = [luta.p1, luta.p2].flatMap((c) =>
+      Object.entries(c.stats.especiais)
+        .filter(([id]) => Number(id) > 0)
+        .map(([id, s]) => ({ golpe_id: Number(id), vezes: Math.min(50, s.vezes), acertos: Math.min(50, s.acertos) }))
+    );
+    el.dataset.estado = "enviando";
+    el.textContent = "Registrando a luta na API…";
+    try {
+      const r = await buscarAutenticado("/combates", {
+        metodo: "POST",
+        corpo: {
+          arena_id: estado.arena.id,
+          lutador1_id: luta.p1.l.id,
+          lutador2_id: luta.p2.l.id,
+          vencedor_id: vencedor.l.id,
+          golpes,
+        },
+      });
+      if (r.status === 201) {
+        const ganho = r.dados.ganho_poder ?? 0;
+        vencedor.l.nivel_poder = Math.min(100, vencedor.l.nivel_poder + ganho);
+        el.dataset.estado = "ok";
+        el.innerHTML = `Luta registrada na API: <b>combate #${r.dados.id}</b>. ${escapar(vencedor.l.nome)} ${
+          ganho ? `ganhou <b>+${ganho}</b> de poder no ranking` : "já está no poder máximo"
+        }.`;
+        desenharRanking();
+        return r.dados.id;
+      }
+      el.dataset.estado = "erro";
+      el.textContent = `A API não registrou a luta (${r.status}): ${r.dados?.erro || "erro desconhecido"}.`;
+    } catch (e) {
+      el.dataset.estado = "erro";
+      el.textContent = "Não foi possível falar com a API agora. A luta valeu, mas ficou fora do ranking.";
+    }
+    return null;
+  }
+
+  // narração em streaming: lê os eventos SSE da resposta do fetch
+  async function narrarPelaApi(id, contexto) {
+    const alvo = $("#narracao-texto");
+    try {
+      const resposta = await fetch(`${API}/combates/${id}/narracao/stream`, {
+        headers: { Authorization: `Bearer ${await obterToken()}` },
+      });
+      if (!resposta.ok || !resposta.body) throw new Error(String(resposta.status));
+      $("#narracao-fonte").textContent = "ao vivo da API";
+      alvo.classList.add("digitando");
+      const leitor = resposta.body.getReader();
+      const decodificador = new TextDecoder();
+      let resto = "";
+      let recebeu = false;
+      for (;;) {
+        const { value, done } = await leitor.read();
+        if (done) break;
+        resto += decodificador.decode(value, { stream: true });
+        const blocos = resto.split("\n\n");
+        resto = blocos.pop();
+        for (const bloco of blocos) {
+          const evento = (bloco.match(/^event: (.+)$/m) || [])[1];
+          const dado = (bloco.match(/^data: (.+)$/m) || [])[1];
+          if (!dado) continue;
+          const json = JSON.parse(dado);
+          if (evento === "texto") {
+            alvo.textContent += json.texto;
+            recebeu = true;
+          }
+          if (evento === "erro") throw new Error(json.erro);
+        }
+      }
+      alvo.classList.remove("digitando");
+      if (!recebeu) throw new Error("vazia");
+    } catch (e) {
+      alvo.classList.remove("digitando");
+      alvo.textContent = "";
+      await digitar(narracaoLocal(contexto), "narração local");
+    }
+  }
+
+  async function digitar(texto, fonte) {
+    const alvo = $("#narracao-texto");
+    const luta = estado.luta;
+    $("#narracao-fonte").textContent = fonte;
+    alvo.classList.add("digitando");
+    if (reduzirMovimento) alvo.textContent = texto;
+    else {
+      for (const palavra of texto.split(/(\s+)/)) {
+        if (luta !== estado.luta || jogo.dataset.tela !== "resultado") return;
+        alvo.textContent += palavra;
+        await esperar(22);
+      }
+    }
+    alvo.classList.remove("digitando");
+  }
+
+  function narracaoLocal({ vencedor, perdedor, arena, luta }) {
+    const v = luta.p1.l === vencedor ? luta.p1 : luta.p2;
+    const golpeFavorito = Object.entries(v.stats.especiais).sort((a, b) => b[1].acertos - a[1].acertos)[0];
+    const golpe = golpeFavorito ? v.golpes.find((g) => String(g.id) === golpeFavorito[0])?.nome : null;
+    const placar = `${Math.max(luta.p1.vitorias, luta.p2.vitorias)} a ${Math.min(luta.p1.vitorias, luta.p2.vitorias)}`;
+    return [
+      `Senhoras e senhores, bem-vindos à arena ${arena.nome}! ${arena.ambiente}. De um lado, ${vencedor.nome}, ${vencedor.raca.toLowerCase()} de ${vencedor.reino}. Do outro, ${perdedor.nome}, ${perdedor.raca.toLowerCase()} de ${perdedor.reino}.`,
+      `Foram ${luta.rodada} rodadas de pelos voando e latidos ecoando pelas arquibancadas. ${perdedor.nome} lutou com garra, mas não conseguiu segurar o ritmo.`,
+      `${golpe ? `Com ${golpe}, ` : "Golpe após golpe, "}${vencedor.nome} fechou a luta por ${placar} e deixou ${perdedor.nome} sem fôlego e sem petisco!`,
+    ].join("\n\n");
+  }
+
+  $("#btn-revanche").addEventListener("click", () => {
+    Som.confirmar();
+    mostrarVersus();
+  });
+  $("#btn-trocar").addEventListener("click", () => abrirSelecao());
+  $("#btn-menu").addEventListener("click", () => voltarAoTitulo());
+  $("#btn-pausa").addEventListener("click", () => {
+    if (confirm("Sair da luta? Ela não será registrada.")) voltarAoTitulo();
+  });
+
+  /* ---------- navegação ---------- */
+  function abrirSelecao() {
+    estado.luta = null;
+    estado.passo = "p1";
+    const atual = estado.p1 ? estado.lutadores.indexOf(estado.p1) : 0;
+    estado.cursor = atual < 0 ? 0 : atual;
+    desenharSelecao();
+    irPara("selecao");
+    trocarFundoMenu();
+    $(`.card-lutador[data-i="${estado.cursor}"]`)?.focus({ preventScroll: true });
+  }
+
+  function voltarAoTitulo() {
+    estado.luta = null;
+    desenharRanking();
+    irPara("titulo");
+    trocarFundoMenu();
+  }
+
+  $("#btn-comecar").addEventListener("click", () => {
+    estado.dificuldade = $('input[name="dificuldade"]:checked').value;
+    Som.confirmar();
+    abrirSelecao();
+  });
+  $("#btn-como-jogar").addEventListener("click", () => $("#modal-ajuda").showModal());
+
+  $$("[data-voltar]").forEach((b) => b.addEventListener("click", voltar));
+  function voltar() {
+    const tela = jogo.dataset.tela;
+    if (tela === "arena") {
+      estado.passo = "p2";
+      estado.cursor = Math.max(0, estado.lutadores.indexOf(estado.p2));
+      desenharSelecao();
+      irPara("selecao");
+    } else if (tela === "selecao" && estado.passo === "p2") {
+      estado.passo = "p1";
+      estado.cursor = Math.max(0, estado.lutadores.indexOf(estado.p1));
+      desenharSelecao();
+      $(`.card-lutador[data-i="${estado.cursor}"]`)?.focus({ preventScroll: true });
+    } else if (tela === "selecao") voltarAoTitulo();
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if ($("#modal-ajuda").open || e.ctrlKey || e.metaKey || e.altKey) return;
+    const tela = jogo.dataset.tela;
+
+    if (tela === "titulo" && e.key === "Enter" && !e.target.closest("a, button:not(#btn-comecar)")) {
+      e.preventDefault();
+      $("#btn-comecar").click();
+    } else if (tela === "selecao") {
+      const colunas = colunasDaGrade();
+      const passos = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: colunas, ArrowUp: -colunas };
+      if (passos[e.key]) {
+        e.preventDefault();
+        Som.navegar();
+        moverCursor(estado.cursor + passos[e.key]);
+      } else if (e.key === "Enter" && !e.target.closest("button:not(.card-lutador):not(#btn-confirmar)")) {
+        e.preventDefault();
+        confirmarLutador();
+      } else if (e.key === "Escape") voltar();
+    } else if (tela === "arena") {
+      if (e.key === "Escape") voltar();
+      const cards = $$(".card-arena");
+      const i = cards.indexOf(document.activeElement);
+      const passos = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+      if (passos[e.key]) {
+        e.preventDefault();
+        Som.navegar();
+        cards[(Math.max(0, i) + passos[e.key] + cards.length) % cards.length].focus();
+      }
+    } else if (tela === "luta") {
+      const n = Number(e.key);
+      if (n >= 1 && n <= 5) {
+        const btn = $$(".acao")[n - 1];
+        if (btn && !btn.disabled) {
+          e.preventDefault();
+          btn.click();
+        }
+      } else if (e.key === "Escape") $("#btn-pausa").click();
+    } else if (tela === "resultado" && e.key === "Enter" && !e.target.closest("button:not(#btn-revanche)")) {
+      e.preventDefault();
+      $("#btn-revanche").click();
+    }
+  });
+
+  /* ---------- início ---------- */
+  (async () => {
+    await carregarReserva();
+    desenharRanking();
+    trocarFundoMenu();
+    irPara("titulo");
+    if (await acordarServidor()) sincronizarComApi();
+  })();
+})();
