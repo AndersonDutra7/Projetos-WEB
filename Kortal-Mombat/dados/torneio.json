@@ -1,0 +1,379 @@
+{
+ "observacao": "Cópia estática dos dados iniciais da API, usada quando o servidor está dormindo ou fora do ar.",
+ "lutadores": [
+  {
+   "id": 1,
+   "nome": "Sub-Husky",
+   "raca": "Husky Siberiano",
+   "reino": "Earthrealm",
+   "nivel_poder": 88,
+   "descricao": "Guerreiro do clã Lin Kuei que congela os oponentes com um uivo glacial. Frio, disciplinado e silencioso, luta melhor na neve e nunca desperdiça um movimento.",
+   "golpes": [
+    {
+     "nome": "Uivo Congelante",
+     "comando": "Baixo, Frente, Soco Baixo",
+     "dano": 14,
+     "id": 1
+    },
+    {
+     "nome": "Deslize de Gelo",
+     "comando": "Trás + Soco Baixo + Chute Baixo",
+     "dano": 11,
+     "id": 2
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "nome": "Scorpug",
+   "raca": "Pug",
+   "reino": "Netherrealm",
+   "nivel_poder": 90,
+   "descricao": "Espectro vingativo vindo do inferno, de focinho achatado e temperamento explosivo. Puxa os rivais com uma coleira de corrente e grita o seu bordão antes de cuspir fogo.",
+   "golpes": [
+    {
+     "nome": "Coleira de Corrente",
+     "comando": "Trás, Trás, Soco Baixo",
+     "dano": 12,
+     "id": 3
+    },
+    {
+     "nome": "Bafo do Inferno",
+     "comando": "Baixo, Trás, Soco Alto",
+     "dano": 16,
+     "id": 4
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "nome": "Liu Kangal",
+   "raca": "Kangal",
+   "reino": "Earthrealm",
+   "nivel_poder": 92,
+   "descricao": "Campeão do torneio e monge shaolin, protetor de rebanhos e do reino da Terra. Rápido, corajoso e leal, solta latidos flamejantes em forma de dragão.",
+   "golpes": [
+    {
+     "nome": "Latido do Dragão",
+     "comando": "Frente, Frente, Soco Alto",
+     "dano": 13,
+     "id": 5
+    },
+    {
+     "nome": "Chute Voador",
+     "comando": "Frente, Frente, Chute Alto",
+     "dano": 12,
+     "id": 6
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "nome": "Raidálmata",
+   "raca": "Dálmata",
+   "reino": "Earthrealm",
+   "nivel_poder": 95,
+   "descricao": "Deus do trovão com manchas que brilham como relâmpagos. Protege o reino da Terra, se teletransporta entre as nuvens e lança raios pela cauda.",
+   "golpes": [
+    {
+     "nome": "Raio de Manchas",
+     "comando": "Baixo, Frente, Soco Baixo",
+     "dano": 15,
+     "id": 7
+    },
+    {
+     "nome": "Torpedo Elétrico",
+     "comando": "Trás, Trás, Frente",
+     "dano": 13,
+     "id": 8
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "nome": "Akitana",
+   "raca": "Akita",
+   "reino": "Edenia",
+   "nivel_poder": 86,
+   "descricao": "Princesa de Edenia, elegante e leal até o fim. Luta com leques de aço afiados e usa a cauda enrolada para se equilibrar em giros acrobáticos.",
+   "golpes": [
+    {
+     "nome": "Leque Cortante",
+     "comando": "Frente, Frente, Soco Baixo + Soco Alto",
+     "dano": 12,
+     "id": 9
+    },
+    {
+     "nome": "Giro Real",
+     "comando": "Trás, Frente, Chute Alto",
+     "dano": 11,
+     "id": 10
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "nome": "Mileenois",
+   "raca": "Pastor Belga Malinois",
+   "reino": "Outworld",
+   "nivel_poder": 80,
+   "descricao": "Gêmea sombria criada nos laboratórios de Outworld. Incansável e imprevisível, ataca com mordidas ferozes e arremessa garras afiadas como sais.",
+   "golpes": [
+    {
+     "nome": "Mordida Selvagem",
+     "comando": "Frente, Baixo, Soco Alto",
+     "dano": 13,
+     "id": 11
+    },
+    {
+     "nome": "Rolamento Feroz",
+     "comando": "Trás, Trás, Baixo, Chute Alto",
+     "dano": 10,
+     "id": 12
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "nome": "Shih Tzu Kahn",
+   "raca": "Shih Tzu",
+   "reino": "Outworld",
+   "nivel_poder": 99,
+   "descricao": "Imperador de Outworld e organizador do torneio. Pequeno no tamanho e gigante na arrogância, provoca os desafiantes antes de esmagá-los com o martelo imperial.",
+   "golpes": [
+    {
+     "nome": "Martelo Imperial",
+     "comando": "Trás, Frente, Soco Alto",
+     "dano": 18,
+     "id": 13
+    },
+    {
+     "nome": "Investida do Imperador",
+     "comando": "Frente, Frente, Chute Baixo",
+     "dano": 14,
+     "id": 14
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "nome": "Jaxador",
+   "raca": "Labrador",
+   "reino": "Earthrealm",
+   "nivel_poder": 84,
+   "descricao": "Major das Forças Especiais com patas metálicas. Brincalhão fora da arena e uma muralha dentro dela, faz o chão tremer com os seus socos.",
+   "golpes": [
+    {
+     "nome": "Patada Sísmica",
+     "comando": "Segurar Chute Baixo",
+     "dano": 12,
+     "id": 15
+    },
+    {
+     "nome": "Abraço de Urso",
+     "comando": "Frente, Frente, Soco Alto (perto)",
+     "dano": 15,
+     "id": 16
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "nome": "Sonya Beagle",
+   "raca": "Beagle",
+   "reino": "Earthrealm",
+   "nivel_poder": 82,
+   "descricao": "Tenente das Forças Especiais com o melhor faro da arena. Rastreia qualquer inimigo e dispara anéis de energia enquanto late ordens.",
+   "golpes": [
+    {
+     "nome": "Anel de Energia",
+     "comando": "Baixo, Frente, Soco Baixo",
+     "dano": 11,
+     "id": 17
+    },
+    {
+     "nome": "Chute de Bicicleta",
+     "comando": "Trás, Trás, Baixo, Chute Alto",
+     "dano": 13,
+     "id": 18
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "nome": "Kanoodle",
+   "raca": "Poodle",
+   "reino": "Earthrealm",
+   "nivel_poder": 75,
+   "descricao": "Mercenário do Dragão Negro com um olho laser e uma tosa impecável. Rola como uma bala de canhão e vende o próprio clã por um petisco.",
+   "golpes": [
+    {
+     "nome": "Bola de Canhão",
+     "comando": "Segurar Chute Baixo e soltar",
+     "dano": 12,
+     "id": 19
+    },
+    {
+     "nome": "Olho Laser",
+     "comando": "Baixo, Trás, Soco Alto",
+     "dano": 10,
+     "id": 20
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "nome": "Reptweiler",
+   "raca": "Rottweiler",
+   "reino": "Outworld",
+   "nivel_poder": 78,
+   "descricao": "Guarda-costas do imperador vindo de Zaterra. Fica invisível nas sombras e cospe ácido nos intrusos que se aproximam do trono.",
+   "golpes": [
+    {
+     "nome": "Cuspe Ácido",
+     "comando": "Frente, Frente, Soco Alto",
+     "dano": 12,
+     "id": 21
+    },
+    {
+     "nome": "Rasteira Invisível",
+     "comando": "Cima, Cima, Baixo, Chute Alto",
+     "dano": 9,
+     "id": 22
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "nome": "Kung Lhasa",
+   "raca": "Lhasa Apso",
+   "reino": "Earthrealm",
+   "nivel_poder": 83,
+   "descricao": "Monge shaolin de pelagem longa e chapéu de lâmina afiada. Gira como um tornado e protege os templos das montanhas com a vigilância de um cão de guarda.",
+   "golpes": [
+    {
+     "nome": "Chapéu Navalha",
+     "comando": "Trás, Frente, Soco Baixo",
+     "dano": 14,
+     "id": 23
+    },
+    {
+     "nome": "Giro do Tornado",
+     "comando": "Cima, Baixo, Cima, Corrida",
+     "dano": 11,
+     "id": 24
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "nome": "Shiba Tsung",
+   "raca": "Shiba Inu",
+   "reino": "Outworld",
+   "nivel_poder": 91,
+   "descricao": "Feiticeiro ardiloso que rouba as almas dos derrotados e assume a forma deles. Sorri como se soubesse de tudo e lança crânios flamejantes.",
+   "golpes": [
+    {
+     "nome": "Crânio Flamejante",
+     "comando": "Trás, Trás, Soco Alto",
+     "dano": 13,
+     "id": 25
+    },
+    {
+     "nome": "Roubo de Alma",
+     "comando": "Baixo, Baixo, Trás, Soco Baixo",
+     "dano": 15,
+     "id": 26
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "nome": "Goro Bernardo",
+   "raca": "São Bernardo",
+   "reino": "Outworld",
+   "nivel_poder": 89,
+   "descricao": "Príncipe Shokan de quatro patas e força descomunal. Carrega um barril no pescoço e derruba qualquer desafiante com o peso do próprio corpo.",
+   "golpes": [
+    {
+     "nome": "Pisão Sísmico",
+     "comando": "Baixo, Cima, Chute Baixo",
+     "dano": 16,
+     "id": 27
+    },
+    {
+     "nome": "Quatro Patadas",
+     "comando": "Frente, Frente, Soco Alto (perto)",
+     "dano": 14,
+     "id": 28
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "nome": "Quan Chihuahua",
+   "raca": "Chihuahua",
+   "reino": "Netherrealm",
+   "nivel_poder": 87,
+   "descricao": "Feiticeiro do Netherrealm de olhos arregalados e paciência curta. Treme sem parar, mas cada tremor carrega uma maldição de caveiras verdes.",
+   "golpes": [
+    {
+     "nome": "Caveira Verde",
+     "comando": "Frente, Frente, Soco Baixo",
+     "dano": 12,
+     "id": 29
+    },
+    {
+     "nome": "Tremor Amaldiçoado",
+     "comando": "Trás, Baixo, Frente, Chute Alto",
+     "dano": 13,
+     "id": 30
+    }
+   ]
+  }
+ ],
+ "arenas": [
+  {
+   "id": 1,
+   "nome": "O Poço",
+   "ambiente": "Ponte de pedra estreita sobre um fosso de estacas, sob um céu noturno de Outworld",
+   "nivel_perigo": 5
+  },
+  {
+   "id": 2,
+   "nome": "Templo Shaolin",
+   "ambiente": "Pátio do templo nas montanhas de Earthrealm, com lanternas e estátuas de dragão",
+   "nivel_perigo": 2
+  },
+  {
+   "id": 3,
+   "nome": "Floresta Viva",
+   "ambiente": "Bosque de árvores com rostos que tentam morder quem chega perto do tronco",
+   "nivel_perigo": 4
+  },
+  {
+   "id": 4,
+   "nome": "Covil de Goro",
+   "ambiente": "Caverna subterrânea iluminada por tochas e cheia de ossos de antigos desafiantes",
+   "nivel_perigo": 4
+  },
+  {
+   "id": 5,
+   "nome": "Fosso de Ácido",
+   "ambiente": "Plataforma metálica suspensa sobre um lago de ácido borbulhante",
+   "nivel_perigo": 5
+  },
+  {
+   "id": 6,
+   "nome": "Coliseu do Imperador",
+   "ambiente": "Arena de Outworld lotada, com o trono do imperador acima das arquibancadas",
+   "nivel_perigo": 3
+  },
+  {
+   "id": 7,
+   "nome": "Quintal de Ralph & Teddy",
+   "ambiente": "Gramado dos mascotes do torneio, com potes de ração e brinquedos espalhados",
+   "nivel_perigo": 1
+  }
+ ]
+}

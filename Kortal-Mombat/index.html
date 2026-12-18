@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kortal Mombat API — o torneio dos lutadores cães</title>
+    <meta
+      name="description"
+      content="Kortal Mombat API: API REST em Node.js, Express 5, PostgreSQL com pgvector, Redis e IA. Teste ao vivo os lutadores cães, os combates e a narração gerada por IA."
+    />
+    <meta name="theme-color" content="#0b0505" />
+    <meta property="og:title" content="Kortal Mombat API" />
+    <meta property="og:description" content="O torneio dos lutadores cães: API REST com Node.js, PostgreSQL, Redis e IA." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="img/emblema.webp" />
+    <link rel="icon" href="img/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="img/emblema-192.png" />
+
+    <!-- aplica o tema salvo no portfólio antes de pintar a página -->
+    <script>
+      (function () {
+        document.documentElement.classList.add("js");
+        try {
+          var t = localStorage.getItem("tema");
+          if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Cinzel:wght@700;900&family=JetBrains+Mono:wght@400;600&family=Teko:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+    <!-- ─── NAV ─── -->
+    <header class="nav" id="nav">
+      <a href="#topo" class="marca" aria-label="Kortal Mombat, voltar ao topo">
+        <img src="img/emblema-192.png" alt="" width="40" height="40" />
+        <span class="marca-nome">Kortal Mombat<small>API do torneio</small></span>
+      </a>
+
+      <nav aria-label="Seções">
+        <ul class="menu" id="menu">
+          <li><a href="#lutadores">Lutadores</a></li>
+          <li><a href="#arena">Arena de testes</a></li>
+          <li><a href="#por-dentro">Por dentro</a></li>
+          <li><a href="#rotas">Rotas</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-acoes">
+        <button type="button" class="status" id="status" aria-live="polite" title="Estado do servidor da API">
+          <span class="status-luz" aria-hidden="true"></span>
+          <span class="status-texto">Conectando…</span>
+        </button>
+        <button type="button" class="btn-icone" id="tema" aria-label="Templo Shaolin: ativar tema claro">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-lua"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-sol">
+            <circle cx="12" cy="12" r="4.2" />
+            <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
+          </svg>
+        </button>
+        <a href="../index.html#portfolio" class="assinatura" aria-label="Voltar ao portfólio de Anderson Dutra">&lt;AD/&gt;</a>
+        <button type="button" class="hamburger" id="hamburger" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <main id="conteudo">
+      <!-- ─── HERO ─── -->
+      <section class="hero" id="topo">
+        <div class="brasas" aria-hidden="true"></div>
+        <div class="container hero-grade">
+          <div class="hero-texto">
+            <p class="selo">API REST · Node.js · PostgreSQL · Redis · IA</p>
+            <h1 class="logo">
+              <span>Kortal</span>
+              <span>Mombat</span>
+            </h1>
+            <p class="hero-lead">
+              O torneio em que os lutadores são <strong>cães</strong>: cada um mistura uma raça com um lutador clássico.
+              Esta é a API que cadastra os competidores, registra os combates em transação e chama a IA para narrar cada
+              luta.
+            </p>
+            <div class="hero-botoes">
+              <a class="btn btn-fogo" href="#arena">Testar ao vivo</a>
+              <a class="btn btn-contorno" data-api-link="/api-docs" href="#" target="_blank" rel="noopener">Documentação Swagger ↗</a>
+              <a class="btn btn-contorno" href="https://github.com/AndersonDutra7/kortal-mombat" target="_blank" rel="noopener">Código no GitHub ↗</a>
+            </div>
+            <ul class="hero-numeros" aria-label="O projeto em números">
+              <li><strong>19</strong><span>rotas</span></li>
+              <li><strong>6</strong><span>tabelas</span></li>
+              <li><strong>15</strong><span>lutadores</span></li>
+              <li><strong>11</strong><span>migrations</span></li>
+            </ul>
+          </div>
+
+          <div class="hero-emblema">
+            <img src="img/emblema.webp" alt="Emblema do torneio: Ralph, um Shih Tzu, e Teddy, um Pug, num medalhão dourado" width="600" height="600" />
+            <p class="emblema-legenda">Ralph &amp; Teddy, organizadores do torneio</p>
+          </div>
+        </div>
+
+        <div class="container aviso-servidor" id="aviso-servidor" hidden>
+          <p>
+            <strong>O servidor estava dormindo.</strong> A API roda num plano gratuito, que desliga sem visitas e leva
+            cerca de um minuto para acordar. Enquanto isso, a página mostra os dados de exemplo.
+          </p>
+        </div>
+      </section>
+
+      <!-- ─── LUTADORES ─── -->
+      <section class="secao" id="lutadores" aria-labelledby="lutadores-titulo">
+        <div class="container">
+          <header class="secao-topo">
+            <p class="secao-rotulo">GET /lutadores</p>
+            <h2 id="lutadores-titulo">Escolha seu lutador</h2>
+            <p class="secao-texto">
+              Os dados vêm da API ao vivo. Clique num lutador para ver os golpes especiais, que chegam pela rota
+              <code>GET /lutadores/:id</code>.
+            </p>
+          </header>
+
+          <div class="filtro-reinos" role="group" aria-label="Filtrar por reino" id="filtro-reinos">
+            <button type="button" class="chip ativo" data-reino="">Todos</button>
+            <button type="button" class="chip" data-reino="Earthrealm">Earthrealm</button>
+            <button type="button" class="chip" data-reino="Outworld">Outworld</button>
+            <button type="button" class="chip" data-reino="Netherrealm">Netherrealm</button>
+            <button type="button" class="chip" data-reino="Edenia">Edenia</button>
+          </div>
+
+          <div class="selecao">
+            <ul class="grade-lutadores" id="grade-lutadores" aria-label="Lutadores do torneio"></ul>
+
+            <aside class="ficha" id="ficha" aria-live="polite">
+              <p class="ficha-vazia">Escolha um lutador na grade.</p>
+            </aside>
+          </div>
+          <p class="origem-dados" id="origem-lutadores"></p>
+        </div>
+      </section>
+
+      <!-- ─── ARENA DE TESTES ─── -->
+      <section class="secao secao-arena" id="arena" aria-labelledby="arena-titulo">
+        <div class="container">
+          <header class="secao-topo">
+            <p class="secao-rotulo">REST Client no navegador</p>
+            <h2 id="arena-titulo">Arena de testes</h2>
+            <p class="secao-texto">
+              Escolha uma requisição, ajuste se quiser e envie para a API de verdade. O console entra com a conta pública
+              de visitante e guarda o token JWT para as rotas protegidas.
+            </p>
+          </header>
+
+          <div class="console">
+            <nav class="console-lista" aria-label="Requisições prontas">
+              <ul id="lista-requisicoes"></ul>
+            </nav>
+
+            <div class="console-painel">
+              <form class="requisicao" id="form-requisicao">
+                <div class="linha-req">
+                  <span class="metodo" id="req-metodo">GET</span>
+                  <label class="so-leitor" for="req-caminho">Caminho da requisição</label>
+                  <input id="req-caminho" class="req-caminho" spellcheck="false" autocomplete="off" />
+                  <button type="submit" class="btn btn-fogo btn-enviar" id="btn-enviar">Enviar</button>
+                </div>
+                <p class="req-descricao" id="req-descricao"></p>
+                <div class="req-corpo" id="req-corpo-bloco" hidden>
+                  <label for="req-corpo">Corpo (JSON)</label>
+                  <textarea id="req-corpo" rows="5" spellcheck="false"></textarea>
+                </div>
+              </form>
+
+              <div class="resposta" aria-live="polite">
+                <div class="resposta-topo">
+                  <span class="resposta-status" id="res-status">—</span>
+                  <span class="resposta-info" id="res-info">Envie uma requisição para ver a resposta.</span>
+                  <button type="button" class="btn-copiar" id="btn-copiar" hidden>Copiar</button>
+                </div>
+                <pre class="resposta-corpo" id="res-corpo" tabindex="0"><code></code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── POR DENTRO ─── -->
+      <section class="secao" id="por-dentro" aria-labelledby="dentro-titulo">
+        <div class="container">
+          <header class="secao-topo">
+            <p class="secao-rotulo">Arquitetura</p>
+            <h2 id="dentro-titulo">Por dentro da API</h2>
+            <p class="secao-texto">Do pedido à resposta, cada requisição protegida passa por esta sequência de etapas.</p>
+          </header>
+
+          <ol class="fluxo" aria-label="Caminho de uma requisição protegida">
+            <li><strong>helmet + cors</strong><span>cabeçalhos e origem</span></li>
+            <li><strong>rate limit</strong><span>contador no Redis</span></li>
+            <li><strong>morgan</strong><span>log em JSON</span></li>
+            <li><strong>JWT</strong><span>autenticação</span></li>
+            <li><strong>perfil</strong><span>autorização</span></li>
+            <li><strong>Zod</strong><span>validação</span></li>
+            <li><strong>cache</strong><span>Redis, cache-aside</span></li>
+            <li><strong>service</strong><span>regras de negócio</span></li>
+            <li><strong>Sequelize</strong><span>PostgreSQL</span></li>
+          </ol>
+
+          <div class="cartoes">
+            <article class="cartao">
+              <h3>Combate em transação</h3>
+              <p>
+                O <code>POST /combates</code> trava os dois lutadores, confere se os golpes são deles, grava o combate e os
+                golpes usados e atualiza o poder do vencedor. Ou grava tudo, ou nada.
+              </p>
+            </article>
+            <article class="cartao">
+              <h3>Narração com IA</h3>
+              <p>
+                O modelo recebe só os dados do combate, pode chamar uma ferramenta para consultar o histórico dos
+                lutadores e devolve um JSON validado com Zod. Há streaming por SSE, cache e cota diária de tokens.
+              </p>
+            </article>
+            <article class="cartao">
+              <h3>Busca por significado</h3>
+              <p>
+                Cada lutador vira um vetor de 768 dimensões guardado no próprio PostgreSQL com pgvector. A busca compara
+                por distância de cosseno e alimenta respostas com contexto (RAG).
+              </p>
+            </article>
+            <article class="cartao">
+              <h3>Segurança</h3>
+              <p>
+                Senhas com bcrypt, JWT com expiração, perfis lutador, admin e visitante, regra de propriedade, limites por
+                rota e por usuário, upload com tipo e tamanho controlados.
+              </p>
+            </article>
+          </div>
+
+          <div class="dois">
+            <div>
+              <h3 class="subtitulo">Modelo de dados</h3>
+              <ul class="entidades">
+                <li><strong>Lutador</strong> nome, raça, reino, nível de poder, perfil <em>1:N golpes</em></li>
+                <li><strong>GolpeEspecial</strong> nome, comando, dano</li>
+                <li><strong>Arena</strong> nome, ambiente, nível de perigo <em>1:N combates</em></li>
+                <li><strong>Combate</strong> lutador 1, lutador 2, vencedor, narração <em>3 × Lutador</em></li>
+                <li><strong>CombateGolpe</strong> vezes, acertos <em>N:N combate ↔ golpe</em></li>
+                <li><strong>UsoIa</strong> tokens de entrada e saída por usuário</li>
+              </ul>
+            </div>
+            <div>
+              <h3 class="subtitulo">Onde roda (tudo gratuito)</h3>
+              <ul class="infra">
+                <li><span class="infra-nome">Render</span> contêiner Docker da API, a partir do <code>Dockerfile</code></li>
+                <li><span class="infra-nome">Neon</span> PostgreSQL gerenciado com pgvector</li>
+                <li><span class="infra-nome">Upstash</span> Redis para cache e rate limit</li>
+                <li><span class="infra-nome">Docker Compose</span> o mesmo ambiente completo na máquina de desenvolvimento</li>
+              </ul>
+              <ul class="tags" aria-label="Tecnologias">
+                <li>Node.js 24</li><li>Express 5</li><li>Sequelize 6</li><li>PostgreSQL</li><li>pgvector</li><li>Zod 4</li>
+                <li>Redis</li><li>JWT</li><li>bcrypt</li><li>multer</li><li>Swagger</li><li>Docker</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── ROTAS ─── -->
+      <section class="secao secao-rotas" id="rotas" aria-labelledby="rotas-titulo">
+        <div class="container">
+          <header class="secao-topo">
+            <p class="secao-rotulo">Contrato OpenAPI</p>
+            <h2 id="rotas-titulo">Todas as rotas</h2>
+          </header>
+          <div class="tabela-rolagem">
+            <table class="tabela-rotas">
+              <thead>
+                <tr><th scope="col">Rota</th><th scope="col">Acesso</th><th scope="col">O que faz</th></tr>
+              </thead>
+              <tbody id="tabela-rotas"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ─── RODAPÉ ─── -->
+    <footer class="rodape">
+      <div class="container rodape-grade">
+        <div class="rodape-marca">
+          <img src="img/emblema-192.png" alt="" width="56" height="56" />
+          <div>
+            <p class="rodape-nome">Kortal Mombat</p>
+            <p class="rodape-texto">Homenagem de fã a Mortal Kombat, sem vínculo com a franquia. Os lutadores são cães inventados para o torneio.</p>
+          </div>
+        </div>
+        <nav aria-label="Navegação do rodapé">
+          <p class="rodape-titulo">Página</p>
+          <ul>
+            <li><a href="#lutadores">Lutadores</a></li>
+            <li><a href="#arena">Arena de testes</a></li>
+            <li><a href="#por-dentro">Por dentro</a></li>
+            <li><a href="#rotas">Rotas</a></li>
+          </ul>
+        </nav>
+        <div>
+          <p class="rodape-titulo">API</p>
+          <ul>
+            <li><a data-api-link="/api-docs" href="#" target="_blank" rel="noopener">Swagger <span aria-hidden="true">↗</span></a></li>
+            <li><a data-api-link="/health" href="#" target="_blank" rel="noopener">Health check <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://github.com/AndersonDutra7/kortal-mombat" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="container rodape-base">
+        <p class="mascotes">
+          <img src="../imagens/ralph-rosto.webp" alt="" width="32" height="32" />
+          <img src="../imagens/teddy-rosto.webp" alt="" width="32" height="32" />
+          Ralph &amp; Teddy aprovam este torneio.
+        </p>
+        <p>Desenvolvido por <a href="../index.html">Anderson Dutra</a> · © <span id="ano">2026</span></p>
+      </div>
+    </footer>
+
+    <div class="recado" id="recado" role="status" aria-live="polite"></div>
+  </body>
+</html>
