@@ -12,12 +12,12 @@
   // focinho: curto | medio | longo · cauda: enrolada | reta | curta
   const FORMAS = {
     1: { orelha: "pontuda", focinho: "medio", cauda: "enrolada", porte: 1, extras: ["mascara"] },
-    2: { orelha: "curta", focinho: "curto", cauda: "enrolada", porte: 0.86, extras: ["corrente"] },
-    3: { orelha: "caida", focinho: "medio", cauda: "reta", porte: 1.06, extras: ["faixa"] },
+    2: { orelha: "pontuda", focinho: "longo", cauda: "curta", porte: 1, extras: ["corrente"] },
+    3: { orelha: "curta", focinho: "curto", cauda: "enrolada", porte: 0.86, extras: ["faixa"] },
     4: { orelha: "caida", focinho: "longo", cauda: "reta", porte: 1.02, extras: ["chapeu", "raios"] },
     5: { orelha: "pontuda", focinho: "medio", cauda: "enrolada", porte: 0.95, extras: ["leques"] },
     6: { orelha: "pontuda", focinho: "longo", cauda: "reta", porte: 0.97, extras: ["sais"] },
-    7: { orelha: "longa", focinho: "curto", cauda: "enrolada", porte: 0.78, extras: ["chifres", "martelo"] },
+    7: { orelha: "curta", focinho: "medio", cauda: "reta", porte: 1.08, extras: ["chifres", "martelo"] },
     8: { orelha: "caida", focinho: "medio", cauda: "reta", porte: 1.1, extras: ["punhos"] },
     9: { orelha: "caida", focinho: "medio", cauda: "reta", porte: 0.92, extras: ["anel"] },
     10: { orelha: "caida", focinho: "longo", cauda: "curta", porte: 0.95, extras: ["topete", "laser"] },

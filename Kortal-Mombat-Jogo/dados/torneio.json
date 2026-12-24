@@ -25,11 +25,11 @@
   },
   {
    "id": 2,
-   "nome": "Scorpug",
-   "raca": "Pug",
+   "nome": "Scorpermann",
+   "raca": "Dobermann",
    "reino": "Netherrealm",
    "nivel_poder": 90,
-   "descricao": "Espectro vingativo vindo do inferno, de focinho achatado e temperamento explosivo. Puxa os rivais com uma coleira de corrente e grita o seu bordão antes de cuspir fogo.",
+   "descricao": "Espectro vingativo vindo do inferno, de pelagem negra com marcas cor de brasa e temperamento explosivo. Puxa os rivais com uma coleira de corrente e grita o seu bordão antes de cuspir fogo.",
    "golpes": [
     {
      "nome": "Coleira de Corrente",
@@ -47,11 +47,11 @@
   },
   {
    "id": 3,
-   "nome": "Liu Kangal",
-   "raca": "Kangal",
+   "nome": "Liu Pug",
+   "raca": "Pug",
    "reino": "Earthrealm",
    "nivel_poder": 92,
-   "descricao": "Campeão do torneio e monge shaolin, protetor de rebanhos e do reino da Terra. Rápido, corajoso e leal, solta latidos flamejantes em forma de dragão.",
+   "descricao": "Campeão do torneio e monge shaolin, inspirado no Teddy, um dos mascotes do torneio. Pequeno, corajoso e leal, solta latidos flamejantes em forma de dragão e luta lado a lado com o amigo Kung Tzu.",
    "golpes": [
     {
      "nome": "Latido do Dragão",
@@ -135,11 +135,11 @@
   },
   {
    "id": 7,
-   "nome": "Shih Tzu Kahn",
-   "raca": "Shih Tzu",
+   "nome": "Pit Kahn",
+   "raca": "Pit Bull",
    "reino": "Outworld",
    "nivel_poder": 99,
-   "descricao": "Imperador de Outworld e organizador do torneio. Pequeno no tamanho e gigante na arrogância, provoca os desafiantes antes de esmagá-los com o martelo imperial.",
+   "descricao": "Imperador de Outworld e organizador do torneio. Musculoso, teimoso e gigante na arrogância, provoca os desafiantes antes de esmagá-los com o martelo imperial.",
    "golpes": [
     {
      "nome": "Martelo Imperial",
@@ -245,11 +245,11 @@
   },
   {
    "id": 12,
-   "nome": "Kung Lhasa",
-   "raca": "Lhasa Apso",
+   "nome": "Kung Tzu",
+   "raca": "Shih Tzu",
    "reino": "Earthrealm",
    "nivel_poder": 83,
-   "descricao": "Monge shaolin de pelagem longa e chapéu de lâmina afiada. Gira como um tornado e protege os templos das montanhas com a vigilância de um cão de guarda.",
+   "descricao": "Monge shaolin de pelagem longa e chapéu de lâmina afiada, inspirado no Ralph, um dos mascotes do torneio. Gira como um tornado, protege os templos das montanhas e luta lado a lado com o amigo Liu Pug.",
    "golpes": [
     {
      "nome": "Chapéu Navalha",
