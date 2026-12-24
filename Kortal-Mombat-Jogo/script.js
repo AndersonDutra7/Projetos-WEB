@@ -49,6 +49,7 @@
     lutadores: [],
     arenas: [],
     imagens: new Set(),
+    poses: {},
     dificuldade: "normal",
     passo: "p1",
     p1: null,
@@ -81,6 +82,54 @@
     }
     return Silhuetas.svg(l);
   }
+
+  // no palco: a ilustração mais as poses da folha de personagem (soco, chute, defesa, dano, especiais)
+  const POSES = ["soco", "chute", "defesa", "dano", "especial-1", "especial-2"];
+  function figuraDeLuta(l) {
+    const nome = arquivoImagem(l).replace(".webp", "");
+    const medidas = estado.imagens.has(`${nome}.webp`) && estado.poses[nome];
+    if (!medidas || !medidas.base) return { html: figura(l), estilo: "" };
+    const poses = POSES.filter((p) => medidas[p])
+      .map((p) => {
+        const { ph, ar, ax, projetil } = medidas[p];
+        const vars = `--ph:${ph};--ar:${ar};--ax:${ax}`;
+        let html = `<img class="retrato pose" data-pose="${p}" src="img/lutadores/poses/${nome}-${p}.webp" alt="" draggable="false" style="${vars}" />`;
+        if (projetil) {
+          // objeto arremessado (ex.: o chapéu do Kung Tzu): sai da mão e voa até o rival
+          const dx = ((projetil.x + projetil.w / 2 - ax) * ar * ph).toFixed(3);
+          html += `<img class="arremesso" data-pose="${p}" src="img/lutadores/poses/${nome}-${p}-projetil.webp" alt="" draggable="false" style="${vars};--px:${projetil.x};--pw:${projetil.w};--pb:${projetil.b};--dx:${dx}" />`;
+        }
+        return html;
+      })
+      .join("");
+    return { html: figura(l) + poses, estilo: `--arb:${medidas.base.ar};--axb:${medidas.base.ax}` };
+  }
+
+  // troca a figura pela pose; sem "ms", a pose fica até a próxima troca
+  function posar(c, nome, ms) {
+    clearTimeout(c.timerPose);
+    c.poseTemporaria = Boolean(nome && ms);
+    aplicarPose(c, nome);
+    if (nome && ms) {
+      c.timerPose = setTimeout(() => {
+        c.poseTemporaria = false;
+        aplicarPose(c, poseDeRepouso(c));
+      }, ms);
+    }
+  }
+  const poseDeRepouso = (c) => (c.el.classList.contains("nocaute") ? "dano" : c.protegido ? "defesa" : null);
+  function aplicarPose(c, nome) {
+    let achou = false;
+    c.el.querySelectorAll(".pose").forEach((img) => {
+      const ativa = img.dataset.pose === nome;
+      img.classList.toggle("ativa", ativa);
+      achou ||= ativa;
+    });
+    c.el.classList.toggle("em-pose", achou);
+  }
+
+  // golpes especiais que levam o lutador até o rival (os demais são lançados de longe)
+  const CORPO_A_CORPO = /chute|torpedo|investida|rolamento|deslize|rasteira|abra[cç]o|mordida|giro|bicicleta|bola|patadas|pis[aã]o/i;
 
   /* ---------- som (sintetizado, sem arquivos) ---------- */
   const Som = (() => {
@@ -260,6 +309,11 @@
       imgs.forEach((f) => estado.imagens.add(f));
     } catch (e) {
       /* ainda sem ilustrações */
+    }
+    try {
+      estado.poses = await (await fetch("img/lutadores/poses.json", { cache: "no-cache" })).json();
+    } catch (e) {
+      /* ainda sem folhas de personagem */
     }
   }
 
@@ -522,7 +576,9 @@
     for (const c of [luta.p1, luta.p2]) {
       c.el.className = `lutador ${c.lado}`;
       c.el.setAttribute("style", corReino(c.l));
-      c.el.innerHTML = `<div class="lutador-figura">${figura(c.l)}</div><div class="lutador-sombra"></div>`;
+      const f = figuraDeLuta(c.l);
+      c.el.innerHTML = `<div class="lutador-figura" style="${f.estilo}">${f.html}</div><div class="lutador-sombra"></div>`;
+      c.el.classList.toggle("com-poses", Boolean(f.estilo));
     }
     $("#registro").innerHTML = "";
     desenharHud();
@@ -572,6 +628,7 @@
         `<i class="${i < c.vitorias ? "ganha" : ""}" aria-hidden="true"></i>`
       ).join("");
       c.el.classList.toggle("protegido", c.protegido);
+      if (!c.poseTemporaria) aplicarPose(c, poseDeRepouso(c));
     }
   }
 
@@ -685,6 +742,7 @@
       atacante.protegido = true;
       atacante.energia = Math.min(REGRAS.energiaMax, atacante.energia + REGRAS.defesa.energia);
       animar(atacante.el, "defendendo", 600);
+      posar(atacante, "defesa");
       Som.defesa();
       flutuar(atacante, "Defesa", "defesa");
       registrar(`${nome} entra em guarda e recupera energia.`);
@@ -709,15 +767,28 @@
     atacante.stats.tentativas++;
     desenharHud();
 
-    animar(atacante.el, especial ? "especial" : "atacando", 520);
+    // corpo a corpo: avança até o rival, golpeia e volta; especial à distância: lança de onde está
+    const perto = !especial || CORPO_A_CORPO.test(acao.golpe.nome);
+    const pose = especial ? `especial-${atacante.golpes.indexOf(acao.golpe) + 1}` : acao.tipo;
+    animar(atacante.el, perto ? "avancando" : "especial", perto ? 820 : 620);
+    setTimeout(() => posar(atacante, pose, perto ? 420 : 520), perto ? 200 : 60);
     if (especial) {
       Som.especial();
-      projetil(atacante);
+      const voo = !perto && atacante.el.querySelector(`.arremesso[data-pose="${pose}"]`);
+      if (voo) {
+        setTimeout(() => {
+          animar(voo, "voando", 460);
+        }, 60);
+      } else if (!perto && !atacante.el.querySelector(`.pose[data-pose="${pose}"]`)) {
+        // sem folha de personagem: a bola de energia genérica; com folha, o efeito já está na pose
+        setTimeout(() => projetil(atacante), 200);
+      }
     } else Som.vento();
-    await esperar(especial ? 420 : 240);
+    await esperar(perto ? 380 : 460);
 
     if (Math.random() > base.acerto) {
       flutuar(alvo, "Errou!", "erro");
+      animar(alvo.el, "esquivou", 420);
       registrar(`${nome} tenta ${especial ? `<i>${escapar(base.nome)}</i>` : base.nome === "Soco" ? "um soco" : "um chute"}, mas ${nomeAlvo} desvia.`);
       await esperar(480);
       return;
@@ -741,6 +812,7 @@
     if (especial) atacante.stats.especiais[acao.golpe.id].acertos++;
 
     animar(alvo.el, defendeu ? "bloqueou" : "atingido", 480);
+    posar(alvo, defendeu ? "defesa" : "dano", 480);
     if (critico || dano >= 15) animar($("#palco"), "tremer", 400);
     (critico || especial ? Som.golpeForte : Som.golpe)();
     flutuar(alvo, `-${dano}${critico ? "!" : ""}`, critico ? "critico" : "dano");
@@ -795,6 +867,7 @@
       Som.perigo();
       animar($("#palco"), "perigo", 600);
       animar(alvo.el, "atingido", 480);
+      posar(alvo, "dano", 480);
       flutuar(alvo, `-${dano}`, "arena");
       registrar(`⚠ ${sortear(regra.textos).replace("{alvo}", `<b class="nome-${alvo.lado}">${escapar(alvo.l.nome)}</b>`)} <b class="dano">${dano}</b> de dano.`, "arena");
     }
@@ -808,6 +881,8 @@
     const perdedor = vencedor === luta.p1 ? luta.p2 : luta.p1;
     vencedor.vitorias++;
     perdedor.el.classList.add("nocaute");
+    posar(perdedor, "dano");
+    posar(vencedor, null);
     Som.nocaute();
     desenharHud();
     registrar(`<b class="nome-${vencedor.lado}">${escapar(vencedor.l.nome)}</b> vence a rodada ${luta.rodada}!`, "sistema");
@@ -827,6 +902,7 @@
       c.energia = REGRAS.energiaInicial;
       c.protegido = false;
       c.el.classList.remove("nocaute");
+      posar(c, null);
     }
     desenharHud();
     comecarRodada();

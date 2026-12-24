@@ -1389,9 +1389,61 @@ kbd {
   left: calc(73% - var(--w) / 2);
 }
 .lutador-figura {
+  /* altura em que a ilustração aparece (ela é limitada pela largura ou pela altura da caixa) */
+  --hb: min(var(--h), calc(var(--w) / var(--arb, 0.669)));
   position: absolute;
   inset: 0;
   z-index: 1;
+}
+/* poses da folha de personagem: mesma escala da ilustração, com o corpo no mesmo lugar */
+.lutador-figura > .pose {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% + (var(--axb) - 0.5) * var(--hb) * var(--arb) - var(--ax) * var(--ph) * var(--hb) * var(--ar));
+  width: auto;
+  max-width: none;
+  height: calc(var(--ph) * var(--hb));
+  display: none;
+  animation: none;
+}
+.lutador-figura > .pose.ativa {
+  display: block;
+}
+.lutador.em-pose .lutador-figura > .retrato:not(.pose) {
+  visibility: hidden;
+}
+/* objeto arremessado: começa onde estava na pose e voa até o rival */
+.lutador-figura > .arremesso {
+  --largura-pose: calc(var(--ph) * var(--hb) * var(--ar));
+  position: absolute;
+  z-index: 2;
+  left: calc(50% + (var(--axb) - 0.5) * var(--hb) * var(--arb) - var(--ax) * var(--largura-pose) + var(--px) * var(--largura-pose));
+  bottom: calc(var(--pb) * var(--ph) * var(--hb));
+  width: calc(var(--pw) * var(--largura-pose));
+  max-width: none;
+  height: auto;
+  display: none;
+  animation: none;
+  pointer-events: none;
+}
+.lutador-figura > .arremesso.voando {
+  display: block;
+  animation: arremesso 0.42s ease-in forwards;
+}
+@keyframes arremesso {
+  30% {
+    transform: translateX(calc((46cqw - var(--h) * var(--dx)) * 0.3)) rotate(-5deg);
+  }
+  60% {
+    transform: translateX(calc((46cqw - var(--h) * var(--dx)) * 0.62)) rotate(3deg);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(calc(46cqw - var(--h) * var(--dx))) rotate(-3deg);
+    opacity: 0;
+  }
 }
 .lutador.p2 .lutador-figura {
   transform: scaleX(-1);
@@ -1444,8 +1496,26 @@ kbd {
     transform: translateX(calc(var(--dir) * 16cqw)) rotate(calc(var(--dir) * 4deg));
   }
 }
+/* soco, chute e especiais corpo a corpo: vai até o rival, golpeia e volta */
+.lutador.avancando {
+  animation: avancar 0.8s ease-in-out;
+}
+@keyframes avancar {
+  25%,
+  65% {
+    transform: translateX(calc(var(--dir) * (46cqw - var(--h) * 0.72)));
+  }
+}
+.lutador.esquivou {
+  animation: esquivar 0.4s ease-out;
+}
+@keyframes esquivar {
+  40% {
+    transform: translateX(calc(var(--dir) * -5cqw)) translateY(-4%);
+  }
+}
 .lutador.especial {
-  animation: especial 0.5s ease-out;
+  animation: especial 0.6s ease-out;
 }
 @keyframes especial {
   30% {
@@ -1454,6 +1524,16 @@ kbd {
   }
   60% {
     transform: translateX(calc(var(--dir) * 4cqw));
+  }
+}
+/* com folha de personagem, o efeito já está na pose: só um brilho em volta, sem clarear as cores */
+.lutador.com-poses.especial {
+  animation: especial-pose 0.6s ease-out;
+}
+@keyframes especial-pose {
+  30% {
+    transform: translateX(calc(var(--dir) * -2cqw));
+    filter: drop-shadow(0 0 18px var(--cor));
   }
 }
 .lutador.atingido {
