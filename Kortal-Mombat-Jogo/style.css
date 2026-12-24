@@ -1430,6 +1430,28 @@ kbd {
   display: block;
   animation: arremesso 0.42s ease-in forwards;
 }
+/* raio: altura fixa e largura esticando do olho (ou da mão) até o centro do rival */
+.lutador-figura > .arremesso.raio {
+  height: calc(var(--hh) * var(--ph) * var(--hb));
+  object-fit: fill;
+}
+.lutador-figura > .arremesso.raio.voando {
+  animation: raio 0.46s ease-out forwards;
+}
+@keyframes raio {
+  0% {
+    width: calc(var(--pw) * var(--largura-pose) * 0.3);
+  }
+  35%,
+  85% {
+    width: calc(46cqw - var(--h) * var(--ini));
+    opacity: 1;
+  }
+  100% {
+    width: calc(46cqw - var(--h) * var(--ini));
+    opacity: 0;
+  }
+}
 @keyframes arremesso {
   30% {
     transform: translateX(calc((46cqw - var(--h) * var(--dx)) * 0.3)) rotate(-5deg);

@@ -96,8 +96,11 @@
         let html = `<img class="retrato pose" data-pose="${p}" src="img/lutadores/poses/${nome}-${p}.webp" alt="" draggable="false" style="${vars}" />`;
         if (projetil) {
           // objeto arremessado (ex.: o chapéu do Kung Tzu): sai da mão e voa até o rival
+          // raio (laser): em vez de voar, estica do ponto de saída até o rival
           const dx = ((projetil.x + projetil.w / 2 - ax) * ar * ph).toFixed(3);
-          html += `<img class="arremesso" data-pose="${p}" src="img/lutadores/poses/${nome}-${p}-projetil.webp" alt="" draggable="false" style="${vars};--px:${projetil.x};--pw:${projetil.w};--pb:${projetil.b};--dx:${dx}" />`;
+          const ini = ((projetil.x - ax) * ar * ph).toFixed(3);
+          const raio = projetil.raio ? " raio" : "";
+          html += `<img class="arremesso${raio}" data-pose="${p}" src="img/lutadores/poses/${nome}-${p}-projetil.webp" alt="" draggable="false" style="${vars};--px:${projetil.x};--pw:${projetil.w};--pb:${projetil.b};--dx:${dx};--ini:${ini};--hh:${projetil.hh || 0}" />`;
         }
         return html;
       })
