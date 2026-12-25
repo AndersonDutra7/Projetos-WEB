@@ -1124,12 +1124,12 @@
     const tela = jogo.dataset.tela;
     if (tela === "arena") {
       estado.passo = "p2";
-      estado.cursor = Math.max(0, estado.lutadores.indexOf(estado.p2));
+      estado.cursor = indiceDe(INICIO_P2);
       desenharSelecao();
       irPara("selecao");
     } else if (tela === "selecao" && estado.passo === "p2") {
       estado.passo = "p1";
-      estado.cursor = Math.max(0, estado.lutadores.indexOf(estado.p1));
+      estado.cursor = indiceDe(INICIO_P1);
       desenharSelecao();
       $(`.card-lutador[data-i="${estado.cursor}"]`)?.focus({ preventScroll: true });
     } else if (tela === "selecao") voltarAoTitulo();

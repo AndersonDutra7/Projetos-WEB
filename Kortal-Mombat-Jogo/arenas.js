@@ -271,7 +271,7 @@
       perigo: { tipo: "dano", textos: ["A torcida arremessa um osso em {alvo}!"] },
     },
     7: {
-      slug: "quintal", cena: quintal, imagem: "arena-07-quintal-de-ralph-e-teddy", piso: 700, nevoa: null,
+      slug: "quintal", cena: quintal, imagem: "arena-07-quintal-de-ralph-e-teddy", piso: 729, nevoa: null,
       particulas: { tipo: "folha", qtd: 12, cor: "#8fdc5a" },
       perigo: { tipo: "cura", textos: ["Ralph & Teddy trazem um petisco para {alvo}!"] },
     },
