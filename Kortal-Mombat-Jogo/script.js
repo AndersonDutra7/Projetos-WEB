@@ -86,7 +86,7 @@
   // no palco: a ilustração mais as poses da folha de personagem (soco, chute, defesa, dano, especiais)
   // tamanho na arena em relação aos demais (1 = padrão): todos são desenhados com a mesma
   // altura, então os cães pequenos precisam de um ajuste para não parecerem gigantes
-  const ESCALA_NA_LUTA = { 3: 0.84 }; // 3: Liu Pug
+  const ESCALA_NA_LUTA = { 3: 0.84, 15: 0.78 }; // 3: Liu Pug, 15: Quan Chihuahua
   const POSES = ["soco", "chute", "defesa", "dano", "especial-1", "especial-2", "guarda", "vitoria", "derrotado"];
   function figuraDeLuta(l) {
     const nome = arquivoImagem(l).replace(".webp", "");
