@@ -1409,6 +1409,10 @@ kbd {
 .lutador-figura > .pose.ativa {
   display: block;
 }
+/* a guarda é a pose parada da luta: respira como a ilustração */
+.lutador-figura > .pose.ativa[data-pose="guarda"] {
+  animation: respirar 2.2s ease-in-out infinite;
+}
 .lutador.em-pose .lutador-figura > .retrato:not(.pose) {
   visibility: hidden;
 }
@@ -1608,6 +1612,11 @@ kbd {
 }
 .lutador.nocaute .lutador-figura > * {
   animation: none;
+}
+/* com a pose de derrotado (folha 2), o lutador já está deitado: nada de tombar a figura */
+.lutador.nocaute.com-derrotado {
+  transform: none;
+  opacity: 1;
 }
 .lutador.comemora .lutador-figura > * {
   animation: comemorar 0.6s ease-in-out infinite alternate;

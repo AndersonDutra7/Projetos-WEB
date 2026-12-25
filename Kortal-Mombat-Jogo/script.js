@@ -84,7 +84,7 @@
   }
 
   // no palco: a ilustração mais as poses da folha de personagem (soco, chute, defesa, dano, especiais)
-  const POSES = ["soco", "chute", "defesa", "dano", "especial-1", "especial-2"];
+  const POSES = ["soco", "chute", "defesa", "dano", "especial-1", "especial-2", "guarda", "vitoria", "derrotado"];
   function figuraDeLuta(l) {
     const nome = arquivoImagem(l).replace(".webp", "");
     const medidas = estado.imagens.has(`${nome}.webp`) && estado.poses[nome];
@@ -120,7 +120,15 @@
       }, ms);
     }
   }
-  const poseDeRepouso = (c) => (c.el.classList.contains("nocaute") ? "dano" : c.protegido ? "defesa" : null);
+  // pose parada: caído no nocaute, comemorando quem venceu a rodada, em defesa ou em guarda;
+  // quem ainda não tem a folha 2 usa o dano no nocaute e a ilustração no resto
+  const temPose = (c, nome) => Boolean(c.el.querySelector(`.pose[data-pose="${nome}"]`));
+  function poseDeRepouso(c) {
+    if (c.el.classList.contains("nocaute")) return temPose(c, "derrotado") ? "derrotado" : "dano";
+    if (c.venceu && temPose(c, "vitoria")) return "vitoria";
+    if (c.protegido) return "defesa";
+    return temPose(c, "guarda") ? "guarda" : null;
+  }
   function aplicarPose(c, nome) {
     let achou = false;
     c.el.querySelectorAll(".pose").forEach((img) => {
@@ -304,10 +312,18 @@
   });
 
   /* ---------- dados ---------- */
+  const ORDEM_SELECAO = [1, 5, 3, 4, 2, 6, 13, 7, 14, 10, 11, 12, 8, 9, 15];
+  // onde cada cursor começa ao entrar na seleção: Sub-Husky para o jogador, Scorpermann para a CPU
+  const INICIO_P1 = 1;
+  const INICIO_P2 = 2;
+  const indiceDe = (id) => Math.max(0, estado.lutadores.findIndex((l) => l.id === id));
   async function carregarReserva() {
     const r = await fetch("dados/torneio.json");
     const dados = await r.json();
-    estado.lutadores = dados.lutadores;
+    // ordem dos cards na seleção (5 por linha): Sub-Husky e Scorpermann nas pontas de cima,
+    // Pit Kahn no centro, entre Shiba Tsung e Goro Bernardo
+    const posicao = (l) => (ORDEM_SELECAO.indexOf(l.id) + 1 || 999);
+    estado.lutadores = [...dados.lutadores].sort((a, b) => posicao(a) - posicao(b) || a.id - b.id);
     estado.arenas = dados.arenas;
     try {
       const imgs = await (await fetch("img/lutadores/disponiveis.json", { cache: "no-cache" })).json();
@@ -393,10 +409,9 @@
     grade.innerHTML = estado.lutadores
       .map((l, i) => {
         const marca = estado.p1?.id === l.id ? "p1" : estado.passo === "p2" && estado.p2?.id === l.id ? "p2" : "";
-        const bloqueado = estado.passo === "p2" && estado.p1?.id === l.id;
         return `<li role="none">
           <button class="card-lutador" role="option" type="button" style="${corReino(l)}" data-i="${i}"
-            aria-selected="${i === estado.cursor}" ${bloqueado ? "disabled" : ""} data-marca="${marca}"
+            aria-selected="${i === estado.cursor}" data-marca="${marca}"
             aria-label="${escapar(l.nome)}, ${escapar(l.raca)}, ${escapar(l.reino)}">
             <span class="card-figura">${figura(l)}</span>
             <span class="card-nome">${escapar(l.nome)}</span>
@@ -407,7 +422,7 @@
     const passo = estado.passo === "p1";
     $("#selecao-titulo").textContent = passo ? "Escolha seu lutador" : "Escolha o oponente";
     $("#selecao-passo").textContent = passo ? "1 / 3" : "2 / 3";
-    $("#btn-confirmar").disabled = !estado.lutadores[estado.cursor] || (!passo && estado.lutadores[estado.cursor].id === estado.p1?.id);
+    $("#btn-confirmar").disabled = !estado.lutadores[estado.cursor];
     desenharPrevia($("#previa-p1"), passo ? estado.lutadores[estado.cursor] : estado.p1, "Você");
     desenharPrevia($("#previa-p2"), passo ? null : estado.lutadores[estado.cursor], "Oponente");
   }
@@ -433,22 +448,18 @@
   function moverCursor(i) {
     const total = estado.lutadores.length;
     estado.cursor = (i + total) % total;
-    if (estado.passo === "p2" && estado.lutadores[estado.cursor].id === estado.p1.id) {
-      estado.cursor = (estado.cursor + (i >= estado.cursor ? 1 : -1) + total) % total;
-    }
     desenharSelecao();
     $(`.card-lutador[data-i="${estado.cursor}"]`)?.focus({ preventScroll: true });
   }
 
   function confirmarLutador() {
     const l = estado.lutadores[estado.cursor];
-    if (!l || (estado.passo === "p2" && l.id === estado.p1.id)) return;
+    if (!l) return;
     Som.confirmar();
     if (estado.passo === "p1") {
       estado.p1 = l;
       estado.passo = "p2";
-      estado.cursor = estado.lutadores.findIndex((x) => x.id !== l.id && x.id === (estado.p2?.id ?? -1));
-      if (estado.cursor < 0) estado.cursor = (estado.lutadores.indexOf(l) + 1) % estado.lutadores.length;
+      estado.cursor = indiceDe(INICIO_P2);
       desenharSelecao();
       $(`.card-lutador[data-i="${estado.cursor}"]`)?.focus({ preventScroll: true });
       if (matchMedia("(max-width: 900px)").matches) $(".tela-selecao").scrollTo({ top: 0, behavior: "smooth" });
@@ -482,7 +493,7 @@
 
   $("#btn-confirmar").addEventListener("click", confirmarLutador);
   $("#btn-aleatorio").addEventListener("click", () => {
-    const opcoes = estado.lutadores.map((_, i) => i).filter((i) => estado.passo === "p1" || estado.lutadores[i].id !== estado.p1.id);
+    const opcoes = estado.lutadores.map((_, i) => i);
     estado.cursor = sortear(opcoes);
     Som.navegar();
     desenharSelecao();
@@ -584,6 +595,7 @@
       const f = figuraDeLuta(c.l);
       c.el.innerHTML = `<div class="lutador-figura" style="${f.estilo}">${f.html}</div><div class="lutador-sombra"></div>`;
       c.el.classList.toggle("com-poses", Boolean(f.estilo));
+      c.el.classList.toggle("com-derrotado", temPose(c, "derrotado"));
     }
     $("#registro").innerHTML = "";
     desenharHud();
@@ -889,8 +901,9 @@
     const perdedor = vencedor === luta.p1 ? luta.p2 : luta.p1;
     vencedor.vitorias++;
     perdedor.el.classList.add("nocaute");
-    posar(perdedor, "dano");
-    posar(vencedor, null);
+    vencedor.venceu = true;
+    posar(perdedor, poseDeRepouso(perdedor));
+    posar(vencedor, poseDeRepouso(vencedor));
     Som.nocaute();
     desenharHud();
     registrar(`<b class="nome-${vencedor.lado}">${escapar(vencedor.l.nome)}</b> vence a rodada ${luta.rodada}!`, "sistema");
@@ -910,7 +923,8 @@
       c.energia = REGRAS.energiaInicial;
       c.protegido = false;
       c.el.classList.remove("nocaute");
-      posar(c, null);
+      c.venceu = false;
+      posar(c, poseDeRepouso(c));
     }
     desenharHud();
     comecarRodada();
@@ -943,7 +957,7 @@
     irPara("resultado");
     trocarFundoMenu();
 
-    const contexto = { vencedor: vencedor.l, perdedor: perdedor.l, arena: estado.arena, luta };
+    const contexto = { vencedor: vencedor.l, perdedor: perdedor.l, lado: vencedor, arena: estado.arena, luta };
     const combateId = await registrarCombate(vencedor);
     if (luta !== estado.luta) return;
     if (combateId) await narrarPelaApi(combateId, contexto);
@@ -956,6 +970,12 @@
     if (!estado.online) {
       el.dataset.estado = "local";
       el.textContent = "Modo local: a API está dormindo, então esta luta não entrou no ranking.";
+      return null;
+    }
+    if (luta.p1.l.id === luta.p2.l.id) {
+      // a API só registra combates entre lutadores diferentes
+      el.dataset.estado = "local";
+      el.textContent = "Luta espelhada: valeu a diversão, mas não entra no ranking da API.";
       return null;
     }
     const golpes = [luta.p1, luta.p2].flatMap((c) =>
@@ -1052,8 +1072,8 @@
     alvo.classList.remove("digitando");
   }
 
-  function narracaoLocal({ vencedor, perdedor, arena, luta }) {
-    const v = luta.p1.l === vencedor ? luta.p1 : luta.p2;
+  function narracaoLocal({ vencedor, perdedor, lado, arena, luta }) {
+    const v = lado || (luta.p1.l === vencedor ? luta.p1 : luta.p2);
     const golpeFavorito = Object.entries(v.stats.especiais).sort((a, b) => b[1].acertos - a[1].acertos)[0];
     const golpe = golpeFavorito ? v.golpes.find((g) => String(g.id) === golpeFavorito[0])?.nome : null;
     const placar = `${Math.max(luta.p1.vitorias, luta.p2.vitorias)} a ${Math.min(luta.p1.vitorias, luta.p2.vitorias)}`;
@@ -1078,8 +1098,7 @@
   function abrirSelecao() {
     estado.luta = null;
     estado.passo = "p1";
-    const atual = estado.p1 ? estado.lutadores.indexOf(estado.p1) : 0;
-    estado.cursor = atual < 0 ? 0 : atual;
+    estado.cursor = indiceDe(INICIO_P1);
     desenharSelecao();
     irPara("selecao");
     trocarFundoMenu();
