@@ -1373,7 +1373,8 @@ kbd {
 
 /* lutadores no palco: o piso da cena fica a 160/900 da base */
 .lutador {
-  --h: min(60cqh, 38cqw);
+  /* --escala: tamanho do lutador em relação aos demais (ex.: o Liu Pug, um pug, é menor) */
+  --h: calc(min(60cqh, 38cqw) * var(--escala, 1));
   --w: calc(var(--h) * 0.669);
   --dir: 1;
   position: absolute;
@@ -1398,7 +1399,7 @@ kbd {
 /* poses da folha de personagem: mesma escala da ilustração, com o corpo no mesmo lugar */
 .lutador-figura > .pose {
   position: absolute;
-  bottom: 0;
+  bottom: calc(var(--sobe, 0) * var(--hb));
   left: calc(50% + (var(--axb) - 0.5) * var(--hb) * var(--arb) - var(--ax) * var(--ph) * var(--hb) * var(--ar));
   width: auto;
   max-width: none;
@@ -1422,7 +1423,7 @@ kbd {
   position: absolute;
   z-index: 2;
   left: calc(50% + (var(--axb) - 0.5) * var(--hb) * var(--arb) - var(--ax) * var(--largura-pose) + var(--px) * var(--largura-pose));
-  bottom: calc(var(--pb) * var(--ph) * var(--hb));
+  bottom: calc(var(--sobe, 0) * var(--hb) + var(--pb) * var(--ph) * var(--hb));
   width: calc(var(--pw) * var(--largura-pose));
   max-width: none;
   height: auto;
@@ -2218,5 +2219,34 @@ kbd {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* telas largas: botões e histórico num painel ao lado da arena; o cenário ganha altura
+   e os lutadores ficam maiores (no celular e em telas estreitas o painel segue embaixo) */
+@media (min-width: 1101px) and (min-aspect-ratio: 5/4) {
+  .tela-luta.ativa {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) clamp(260px, 21vw, 340px);
+  }
+  .painel {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1rem 0.9rem calc(1rem + env(safe-area-inset-bottom));
+    border-top: 0;
+    border-left: 2px solid #8a5a12;
+  }
+  .acoes {
+    order: -1;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  .registro {
+    max-height: none;
+    min-height: 0;
+    padding-top: 0.8rem;
+    border-top: 1px solid rgba(255, 170, 90, 0.2);
   }
 }

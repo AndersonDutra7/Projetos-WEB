@@ -84,6 +84,9 @@
   }
 
   // no palco: a ilustração mais as poses da folha de personagem (soco, chute, defesa, dano, especiais)
+  // tamanho na arena em relação aos demais (1 = padrão): todos são desenhados com a mesma
+  // altura, então os cães pequenos precisam de um ajuste para não parecerem gigantes
+  const ESCALA_NA_LUTA = { 3: 0.84 }; // 3: Liu Pug
   const POSES = ["soco", "chute", "defesa", "dano", "especial-1", "especial-2", "guarda", "vitoria", "derrotado"];
   function figuraDeLuta(l) {
     const nome = arquivoImagem(l).replace(".webp", "");
@@ -91,8 +94,9 @@
     if (!medidas || !medidas.base) return { html: figura(l), estilo: "" };
     const poses = POSES.filter((p) => medidas[p])
       .map((p) => {
-        const { ph, ar, ax, projetil } = medidas[p];
-        const vars = `--ph:${ph};--ar:${ar};--ax:${ax}`;
+        // sobe: golpes no ar (ex.: o Chute Voador do Liu Pug) ficam acima do chão, em alturas da pose em pé
+        const { ph, ar, ax, projetil, sobe = 0 } = medidas[p];
+        const vars = `--ph:${ph};--ar:${ar};--ax:${ax};--sobe:${sobe}`;
         let html = `<img class="retrato pose" data-pose="${p}" src="img/lutadores/poses/${nome}-${p}.webp" alt="" draggable="false" style="${vars}" />`;
         if (projetil) {
           // objeto arremessado (ex.: o chapéu do Kung Tzu): sai da mão e voa até o rival
@@ -591,7 +595,7 @@
     $("#hud-arena").textContent = estado.arena.nome;
     for (const c of [luta.p1, luta.p2]) {
       c.el.className = `lutador ${c.lado}`;
-      c.el.setAttribute("style", corReino(c.l));
+      c.el.setAttribute("style", `${corReino(c.l)};--escala:${ESCALA_NA_LUTA[c.l.id] || 1}`);
       const f = figuraDeLuta(c.l);
       c.el.innerHTML = `<div class="lutador-figura" style="${f.estilo}">${f.html}</div><div class="lutador-sombra"></div>`;
       c.el.classList.toggle("com-poses", Boolean(f.estilo));

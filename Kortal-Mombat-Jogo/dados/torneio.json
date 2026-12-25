@@ -51,10 +51,10 @@
    "raca": "Pug",
    "reino": "Earthrealm",
    "nivel_poder": 92,
-   "descricao": "Campeão do torneio e monge shaolin, inspirado no Teddy, um dos mascotes do torneio. Pequeno, corajoso e leal, solta latidos flamejantes em forma de dragão e luta lado a lado com o amigo Kung Tzu.",
+   "descricao": "Campeão do torneio e monge shaolin, inspirado no Teddy, um dos mascotes do torneio. Pequeno, corajoso e leal, lança das mãos chamas em forma de dragão e luta lado a lado com o amigo Kung Tzu.",
    "golpes": [
     {
-     "nome": "Latido do Dragão",
+     "nome": "Chama do Dragão",
      "comando": "Frente, Frente, Soco Alto",
      "dano": 13,
      "id": 5
