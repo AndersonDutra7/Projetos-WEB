@@ -1,6 +1,8 @@
 /* =========================================================
    Kortal Mombat · arenas em SVG + CSS
-   Cada arena é uma cena 1600x900 com o piso em y = 740,
+   Cada arena é uma ilustração (img/arenas) encaixada numa cena
+   1600x900 com o piso em y = 740; a cena vetorial fica como
+   reserva para arenas sem ilustração. O piso fica em y = 740,
    onde os lutadores pisam. As animações (lanternas, tochas,
    olhos das árvores, torcida…) ficam no style.css; as
    partículas e a névoa são camadas por cima do SVG.
@@ -239,37 +241,37 @@
   /* ---------- catálogo ---------- */
   const ARENAS = {
     1: {
-      slug: "poco", cena: poco, nevoa: "rgba(170, 120, 230, .35)",
+      slug: "poco", cena: poco, imagem: "arena-01-o-poco", piso: 700, nevoa: "rgba(170, 120, 230, .35)",
       particulas: { tipo: "brasa", qtd: 18, cor: "#c792ff" },
       perigo: { tipo: "dano", textos: ["Uma estaca do fosso raspa em {alvo}!", "A ponte balança e {alvo} quase cai no poço!"] },
     },
     2: {
-      slug: "templo", cena: templo, nevoa: "rgba(255, 230, 200, .25)",
+      slug: "templo", cena: templo, imagem: "arena-02-templo-shaolin", piso: 705, nevoa: "rgba(255, 230, 200, .25)",
       particulas: { tipo: "petala", qtd: 22, cor: "#ffb3c7" },
       perigo: { tipo: "dano", textos: ["Uma lanterna despenca em cima de {alvo}!"] },
     },
     3: {
-      slug: "floresta", cena: floresta, nevoa: "rgba(120, 200, 140, .3)",
+      slug: "floresta", cena: floresta, imagem: "arena-03-floresta-viva", piso: 712, nevoa: "rgba(120, 200, 140, .3)",
       particulas: { tipo: "vagalume", qtd: 16, cor: "#e8ff7a" },
       perigo: { tipo: "dano", textos: ["Uma árvore morde a cauda de {alvo}!", "Um galho chicoteia {alvo}!"] },
     },
     4: {
-      slug: "covil", cena: covil, nevoa: "rgba(120, 70, 40, .3)",
+      slug: "covil", cena: covil, imagem: "arena-04-covil-de-goro", piso: 702, nevoa: "rgba(120, 70, 40, .3)",
       particulas: { tipo: "brasa", qtd: 20, cor: "#ffa040" },
       perigo: { tipo: "dano", textos: ["{alvo} tropeça nos ossos do covil!", "Uma estalactite cai em {alvo}!"] },
     },
     5: {
-      slug: "acido", cena: acido, nevoa: "rgba(140, 255, 120, .22)",
+      slug: "acido", cena: acido, imagem: "arena-05-fosso-de-acido", piso: 690, nevoa: "rgba(140, 255, 120, .22)",
       particulas: { tipo: "bolha", qtd: 18, cor: "#b6ff7a" },
       perigo: { tipo: "dano", textos: ["O lago respinga ácido em {alvo}!"] },
     },
     6: {
-      slug: "coliseu", cena: coliseu, nevoa: "rgba(255, 170, 110, .2)",
+      slug: "coliseu", cena: coliseu, imagem: "arena-06-coliseu-do-imperador", piso: 700, nevoa: "rgba(255, 170, 110, .2)",
       particulas: { tipo: "poeira", qtd: 14, cor: "#ffd9a0" },
       perigo: { tipo: "dano", textos: ["A torcida arremessa um osso em {alvo}!"] },
     },
     7: {
-      slug: "quintal", cena: quintal, nevoa: null,
+      slug: "quintal", cena: quintal, imagem: "arena-07-quintal-de-ralph-e-teddy", piso: 700, nevoa: null,
       particulas: { tipo: "folha", qtd: 12, cor: "#8fdc5a" },
       perigo: { tipo: "cura", textos: ["Ralph & Teddy trazem um petisco para {alvo}!"] },
     },
@@ -281,12 +283,20 @@
     return ARENAS[id] || ARENAS[6];
   }
 
-  // monta a cena; com animado=false (miniaturas) fica sem partículas nem névoa
+  // monta a cena; com animado=false (miniaturas) fica sem partículas nem névoa e usa a imagem reduzida
   function montar(id, { animado = true } = {}) {
     const a = info(id);
     // ids únicos por cópia: gradientes de uma cópia oculta não pintam as outras
     const n = ++copias;
-    const cena = a.cena().replace(/id="([\w-]+)"/g, `id="$1-${n}"`).replace(/url\(#([\w-]+)\)/g, `url(#$1-${n})`);
+    // ilustração da arena: escalada para que o piso da imagem (a.piso, em px de 941) caia no y = 740 da cena
+    const cena = a.imagem
+      ? (() => {
+          const alt = 990;
+          const larg = Math.round((alt * 1672) / 941);
+          const y = Math.min(0, Math.round(740 - (a.piso * alt) / 941));
+          return `<rect width="1600" height="900" fill="#000"/><image href="img/arenas/${animado ? "" : "mini/"}${a.imagem}.webp" x="${Math.round((1600 - larg) / 2)}" y="${y}" width="${larg}" height="${alt}" preserveAspectRatio="xMidYMid slice"/>`;
+        })()
+      : a.cena().replace(/id="([\w-]+)"/g, `id="$1-${n}"`).replace(/url\(#([\w-]+)\)/g, `url(#$1-${n})`);
     let partes = `<svg class="cena" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${cena}</svg>`;
     if (animado) {
       if (a.nevoa) partes += `<div class="nevoa" style="--nevoa:${a.nevoa}"></div>`;
@@ -301,6 +311,11 @@
     }
     return `<div class="cenario arena--${a.slug}">${partes}</div>`;
   }
+
+  // pré-carrega as miniaturas (leves) para a tela de escolha da arena não abrir com cards vazios
+  Object.values(ARENAS).forEach((a) => {
+    if (a.imagem) new Image().src = `img/arenas/mini/${a.imagem}.webp`;
+  });
 
   window.KortalArenas = { info, montar };
 })();

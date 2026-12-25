@@ -132,7 +132,9 @@
   }
 
   // golpes especiais que levam o lutador até o rival (os demais são lançados de longe)
-  const CORPO_A_CORPO = /chute|torpedo|investida|rolamento|deslize|rasteira|abra[cç]o|mordida|giro|bicicleta|bola|patadas|pis[aã]o/i;
+  const CORPO_A_CORPO = /chute|torpedo|investida|rolamento|deslize|rasteira|abra[cç]o|mordida|giro|bicicleta|bola|patadas|pis[aã]o|martelo/i;
+  // corpo a corpo que já começa na pose e desliza nela até o rival
+  const DESLIZANDO = /rasteira/i;
 
   /* ---------- som (sintetizado, sem arquivos) ---------- */
   const Som = (() => {
@@ -773,8 +775,11 @@
     // corpo a corpo: avança até o rival, golpeia e volta; especial à distância: lança de onde está
     const perto = !especial || CORPO_A_CORPO.test(acao.golpe.nome);
     const pose = especial ? `especial-${atacante.golpes.indexOf(acao.golpe) + 1}` : acao.tipo;
+    // rasteira: já sai na pose de onde está e desliza nela até o rival
+    const desliza = especial && DESLIZANDO.test(acao.golpe.nome);
     animar(atacante.el, perto ? "avancando" : "especial", perto ? 820 : 620);
-    setTimeout(() => posar(atacante, pose, perto ? 420 : 520), perto ? 200 : 60);
+    if (desliza) posar(atacante, pose, 540);
+    else setTimeout(() => posar(atacante, pose, perto ? 420 : 520), perto ? 200 : 60);
     if (especial) {
       Som.especial();
       const voo = !perto && atacante.el.querySelector(`.arremesso[data-pose="${pose}"]`);

@@ -1474,7 +1474,9 @@ kbd {
   transform-origin: 50% 100%;
   animation: respirar 2.2s ease-in-out infinite;
 }
-.lutador.p2 .lutador-figura > * {
+/* a respiração do P2 fica fora de fase; o objeto arremessado não pode herdar esse atraso,
+   senão a animação dele (0,42s) já começa terminada e ele nunca aparece */
+.lutador.p2 .lutador-figura > :not(.arremesso) {
   animation-delay: -1.1s;
 }
 @keyframes respirar {
