@@ -1489,6 +1489,29 @@ kbd {
     transform: scaleY(0.975) translateY(1%);
   }
 }
+/* com os controles liberados: balanço de luta para a direita e para a esquerda */
+.palco.em-combate .lutador-figura > :not(.pose):not(.arremesso),
+.palco.em-combate .lutador-figura > .pose.ativa[data-pose="guarda"] {
+  animation: balancar 1.6s ease-in-out infinite;
+}
+.palco.em-combate .lutador.p2 .lutador-figura > :not(.pose):not(.arremesso),
+.palco.em-combate .lutador.p2 .lutador-figura > .pose.ativa[data-pose="guarda"] {
+  animation-delay: -0.8s;
+}
+@keyframes balancar {
+  0%,
+  100% {
+    transform: translateX(-0.7cqw);
+  }
+  50% {
+    transform: translateX(0.7cqw);
+  }
+}
+/* quem venceu a rodada fica parado na pose de vitória */
+.lutador.venceu .lutador-figura > *,
+.lutador.venceu .lutador-figura > .pose.ativa {
+  animation: none;
+}
 .lutador-sombra {
   position: absolute;
   left: 10%;

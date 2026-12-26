@@ -86,7 +86,7 @@
   // no palco: a ilustração mais as poses da folha de personagem (soco, chute, defesa, dano, especiais)
   // tamanho na arena em relação aos demais (1 = padrão): todos são desenhados com a mesma
   // altura, então os cães pequenos precisam de um ajuste para não parecerem gigantes
-  const ESCALA_NA_LUTA = { 3: 0.84, 15: 0.78 }; // 3: Liu Pug, 15: Quan Chihuahua
+  const ESCALA_NA_LUTA = { 3: 0.84, 12: 0.84, 15: 0.78 }; // 3: Liu Pug, 12: Kung Tzu, 15: Quan Chihuahua
   const POSES = ["soco", "chute", "defesa", "dano", "especial-1", "especial-2", "guarda", "vitoria", "derrotado"];
   function figuraDeLuta(l) {
     const nome = arquivoImagem(l).replace(".webp", "");
@@ -94,8 +94,11 @@
     if (!medidas || !medidas.base) return { html: figura(l), estilo: "" };
     const poses = POSES.filter((p) => medidas[p])
       .map((p) => {
-        // sobe: golpes no ar (ex.: o Chute Voador do Liu Pug) ficam acima do chão, em alturas da pose em pé
-        const { ph, ar, ax, projetil, sobe = 0 } = medidas[p];
+        // sobe: golpes no ar (ex.: o Chute Voador do Liu Pug) ficam acima do chão, em alturas da pose em pé;
+        //   negativo afunda a pose (a Mileenois caída, que tem o sai no chão à frente do corpo)
+        // tamanho: encolhe ou aumenta só esta pose (ex.: o Rolamento Feroz da Mileenois)
+        const { ar, ax, projetil, sobe = 0, tamanho = 1 } = medidas[p];
+        const ph = +(medidas[p].ph * tamanho).toFixed(3);
         const vars = `--ph:${ph};--ar:${ar};--ax:${ax};--sobe:${sobe}`;
         let html = `<img class="retrato pose" data-pose="${p}" src="img/lutadores/poses/${nome}-${p}.webp" alt="" draggable="false" style="${vars}" />`;
         if (projetil) {
@@ -146,7 +149,7 @@
   // golpes especiais que levam o lutador até o rival (os demais são lançados de longe)
   const CORPO_A_CORPO = /chute|torpedo|investida|rolamento|deslize|rasteira|abra[cç]o|mordida|giro|bicicleta|bola|patadas|pis[aã]o|martelo/i;
   // corpo a corpo que já começa na pose e desliza nela até o rival
-  const DESLIZANDO = /rasteira/i;
+  const DESLIZANDO = /rasteira|rolamento/i;
 
   /* ---------- som (sintetizado, sem arquivos) ---------- */
   const Som = (() => {
@@ -592,6 +595,7 @@
       dificuldade: DIFICULDADES[estado.dificuldade],
     });
     $("#cenario-luta").innerHTML = Arenas.montar(estado.arena.id);
+    $("#palco").classList.remove("em-combate");
     $("#hud-arena").textContent = estado.arena.nome;
     for (const c of [luta.p1, luta.p2]) {
       c.el.className = `lutador ${c.lado}`;
@@ -617,6 +621,8 @@
     Som.gongo();
     await anunciar("Lutem!", 700, "destaque");
     if (luta !== estado.luta) return;
+    // com os controles liberados, os lutadores trocam a respiração pelo balanço de luta
+    $("#palco").classList.add("em-combate");
     luta.ocupado = false;
     desenharAcoes();
   }
@@ -904,8 +910,10 @@
     const vencedor = luta.p1.vida > 0 ? luta.p1 : luta.p2;
     const perdedor = vencedor === luta.p1 ? luta.p2 : luta.p1;
     vencedor.vitorias++;
+    $("#palco").classList.remove("em-combate");
     perdedor.el.classList.add("nocaute");
     vencedor.venceu = true;
+    vencedor.el.classList.add("venceu");
     posar(perdedor, poseDeRepouso(perdedor));
     posar(vencedor, poseDeRepouso(vencedor));
     Som.nocaute();
@@ -913,20 +921,18 @@
     registrar(`<b class="nome-${vencedor.lado}">${escapar(vencedor.l.nome)}</b> vence a rodada ${luta.rodada}!`, "sistema");
     await anunciar("K.O.!", 1300, "nocaute");
     if (luta !== estado.luta) return;
+    // o clássico "fulano wins" a cada vitória de rodada, com o vencedor parado na pose de vitória
+    await anunciar(`${vencedor.l.nome} wins`, 1600, "destaque");
+    if (luta !== estado.luta) return;
 
-    if (vencedor.vitorias >= REGRAS.rodadasParaVencer) {
-      vencedor.el.classList.add("comemora");
-      await anunciar(`${vencedor.l.nome} vence!`, 1500, "destaque");
-      if (luta !== estado.luta) return;
-      return fimDaLuta(vencedor, perdedor);
-    }
+    if (vencedor.vitorias >= REGRAS.rodadasParaVencer) return fimDaLuta(vencedor, perdedor);
 
     luta.rodada++;
     for (const c of [luta.p1, luta.p2]) {
       c.vida = REGRAS.vida;
       c.energia = REGRAS.energiaInicial;
       c.protegido = false;
-      c.el.classList.remove("nocaute");
+      c.el.classList.remove("nocaute", "venceu");
       c.venceu = false;
       posar(c, poseDeRepouso(c));
     }
