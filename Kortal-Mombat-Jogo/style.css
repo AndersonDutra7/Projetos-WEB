@@ -1385,6 +1385,14 @@ kbd {
   left: calc(27% - var(--w) / 2);
   transition: transform 0.6s ease-in, opacity 0.6s;
 }
+/* quem ataca passa na frente do rival, para o golpe aparecer (antes o P2 sempre cobria o P1) */
+.lutador.avancando,
+.lutador.especial,
+.lutador.pisando,
+.lutador.agarrando,
+.lutador.socando {
+  z-index: 3;
+}
 .lutador.p2 {
   --dir: -1;
   left: calc(73% - var(--w) / 2);
@@ -1480,6 +1488,25 @@ kbd {
   }
   100% {
     transform: translateX(0) scale(0.5);
+    opacity: 0;
+  }
+}
+/* pancada no chão (o pisão do Goro): só pisca quando o pé acerta */
+.lutador-figura > .arremesso.impacto.voando {
+  transform-origin: 50% 100%;
+  animation: impacto 0.3s ease-out forwards;
+}
+@keyframes impacto {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  30% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
     opacity: 0;
   }
 }
@@ -1582,6 +1609,90 @@ kbd {
   25%,
   65% {
     transform: translateX(calc(var(--dir) * (46cqw - var(--h) * 0.72)));
+  }
+}
+/* sequência de socos: chega no rival, fica lá durante as pancadas e volta */
+.lutador.socando {
+  animation: socar 1.8s ease-in-out;
+}
+@keyframes socar {
+  11%,
+  84% {
+    transform: translateX(calc(var(--dir) * (46cqw - var(--h) * 0.72)));
+  }
+}
+/* pisão: pula por cima até o rival, cai sobre ele, pisa duas vezes e volta pulando */
+.lutador.pisando,
+.lutador.agarrando {
+  --sobre: calc(var(--dir) * (46cqw - var(--h) * 0.3));
+  animation: pisar 1.7s linear;
+}
+/* abraço de urso: o mesmo salto, mas fica em cima do rival apertando, sem quicar */
+.lutador.agarrando {
+  animation-name: agarrar;
+}
+@keyframes agarrar {
+  0% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  14% {
+    transform: translateX(calc(var(--sobre) * 0.5)) translateY(-45%);
+    animation-timing-function: ease-in;
+  }
+  28%,
+  74% {
+    transform: translateX(var(--sobre));
+    animation-timing-function: ease-out;
+  }
+  46%,
+  64% {
+    transform: translateX(var(--sobre)) scale(1.04, 0.97);
+  }
+  87% {
+    transform: translateX(calc(var(--sobre) * 0.5)) translateY(-45%);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes pisar {
+  0% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  14% {
+    transform: translateX(calc(var(--sobre) * 0.5)) translateY(-45%);
+    animation-timing-function: ease-in;
+  }
+  28% {
+    transform: translateX(var(--sobre));
+    animation-timing-function: ease-out;
+  }
+  38% {
+    transform: translateX(var(--sobre)) translateY(-14%);
+    animation-timing-function: ease-in;
+  }
+  46% {
+    transform: translateX(var(--sobre));
+    animation-timing-function: ease-out;
+  }
+  56% {
+    transform: translateX(var(--sobre)) translateY(-14%);
+    animation-timing-function: ease-in;
+  }
+  64%,
+  74% {
+    transform: translateX(var(--sobre));
+    animation-timing-function: ease-out;
+  }
+  87% {
+    transform: translateX(calc(var(--sobre) * 0.5)) translateY(-45%);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: none;
   }
 }
 .lutador.esquivou {

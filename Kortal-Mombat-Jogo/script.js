@@ -86,14 +86,17 @@
   // no palco: a ilustração mais as poses da folha de personagem (soco, chute, defesa, dano, especiais)
   // tamanho na arena em relação aos demais (1 = padrão): todos são desenhados com a mesma
   // altura, então os cães pequenos precisam de um ajuste para não parecerem gigantes
-  const ESCALA_NA_LUTA = { 3: 0.84, 12: 0.84, 15: 0.78 }; // 3: Liu Pug, 12: Kung Tzu, 15: Quan Chihuahua
+  const ESCALA_NA_LUTA = { 3: 0.84, 9: 0.88, 10: 0.9, 12: 0.84, 15: 0.78 }; // 3: Liu Pug, 9: Sonya Beagle, 10: Kanoodle, 12: Kung Tzu, 15: Quan Chihuahua
   // especial-N-golpe (opcional): 2º quadro do golpe, no impacto (ex.: a martelada do Pit Kahn)
   const POSES = ["soco", "chute", "defesa", "dano", "especial-1", "especial-1-golpe", "especial-2", "especial-2-golpe", "guarda", "vitoria", "derrotado"];
   function figuraDeLuta(l) {
     const nome = arquivoImagem(l).replace(".webp", "");
     const medidas = estado.imagens.has(`${nome}.webp`) && estado.poses[nome];
     if (!medidas || !medidas.base) return { html: figura(l), estilo: "" };
-    const poses = POSES.filter((p) => medidas[p])
+    // especial-N-pM: quadros extras de um golpe em sequência (ex.: as Quatro Patadas do Goro)
+    const extras = Object.keys(medidas).filter((k) => /^especial-\d-p\d$/.test(k));
+    const poses = [...POSES, ...extras]
+      .filter((p) => medidas[p])
       .map((p) => {
         // sobe: golpes no ar (ex.: o Chute Voador do Liu Pug) ficam acima do chão, em alturas da pose em pé;
         //   negativo afunda a pose (a Mileenois caída, que tem o sai no chão à frente do corpo)
@@ -101,13 +104,14 @@
         const { ar, ax, projetil, sobe = 0, tamanho = 1 } = medidas[p];
         const ph = +(medidas[p].ph * tamanho).toFixed(3);
         const vars = `--ph:${ph};--ar:${ar};--ax:${ax};--sobe:${sobe}`;
-        let html = `<img class="retrato pose" data-pose="${p}" src="img/lutadores/poses/${nome}-${p}.webp" alt="" draggable="false" style="${vars}" />`;
+        const seq = medidas[p].sequencia ? ` data-sequencia="${medidas[p].sequencia.join(",")}"` : "";
+        let html = `<img class="retrato pose" data-pose="${p}"${seq} src="img/lutadores/poses/${nome}-${p}.webp" alt="" draggable="false" style="${vars}" />`;
         if (projetil) {
           // objeto arremessado (ex.: o chapéu do Kung Tzu): sai da mão e voa até o rival
           // raio (laser): em vez de voar, estica do ponto de saída até o rival
           const dx = ((projetil.x + projetil.w / 2 - ax) * ar * ph).toFixed(3);
           const ini = ((projetil.x - ax) * ar * ph).toFixed(3);
-          const raio = projetil.raio ? " raio" : projetil.volta ? " volta" : "";
+          const raio = projetil.raio ? " raio" : projetil.volta ? " volta" : projetil.impacto ? " impacto" : "";
           html += `<img class="arremesso${raio}" data-pose="${p}" src="img/lutadores/poses/${nome}-${p}-projetil.webp" alt="" draggable="false" style="${vars};--px:${projetil.x};--pw:${projetil.w};--pb:${projetil.b};--dx:${dx};--ini:${ini};--hh:${projetil.hh || 0}" />`;
         }
         return html;
@@ -150,7 +154,10 @@
   // golpes especiais que levam o lutador até o rival (os demais são lançados de longe)
   const CORPO_A_CORPO = /chute|torpedo|investida|rolamento|deslize|rasteira|abra[cç]o|mordida|giro|bicicleta|bola|patadas|pis[aã]o|martelo/i;
   // corpo a corpo que já começa na pose e desliza nela até o rival
-  const DESLIZANDO = /rasteira|rolamento|torpedo/i;
+  const DESLIZANDO = /rasteira|rolamento|torpedo|bola de canh/i;
+  // golpes em que o lutador pula sobre o rival e cai em cima dele (o rival vai ao chão)
+  const PISAO = /pis[aã]o/i;
+  const SALTO = /pis[aã]o|abra[cç]o de urso/i;
 
   /* ---------- som (sintetizado, sem arquivos) ---------- */
   const Som = (() => {
@@ -800,14 +807,23 @@
     const pose = especial ? `especial-${atacante.golpes.indexOf(acao.golpe) + 1}` : acao.tipo;
     // rasteira: já sai na pose de onde está e desliza nela até o rival
     const desliza = especial && DESLIZANDO.test(acao.golpe.nome);
-    animar(atacante.el, perto ? "avancando" : "especial", perto ? 820 : 620);
+    // pisão: pula por cima, cai sobre o rival (que fica no chão), pisa duas vezes e volta pulando
+    const pisao = especial && SALTO.test(acao.golpe.nome);
+    // sequência: chega no rival e troca de pose a cada pancada (as Quatro Patadas do Goro)
+    const sequencia = especial && !pisao && atacante.el.querySelector(`.pose[data-pose="${pose}"][data-sequencia]`)?.dataset.sequencia.split(",");
+    const longo = pisao || Boolean(sequencia);
+    const classe = pisao ? (PISAO.test(acao.golpe.nome) ? "pisando" : "agarrando") : sequencia ? "socando" : perto ? "avancando" : "especial";
+    animar(atacante.el, classe, pisao ? 1700 : sequencia ? 1800 : perto ? 820 : 620);
     if (desliza) posar(atacante, pose, 540);
+    if (pisao) posar(atacante, pose, 1680);
+    // cada soco aparece por pouco tempo e o braço recolhe (volta à guarda) antes do próximo
+    if (sequencia) sequencia.forEach((q, i) => setTimeout(() => posar(atacante, q, 190), 200 + i * 320));
     // roubo de alma: o efeito sai do rival e volta para o atacante, então a pose dura mais
     const voo = especial && !perto && atacante.el.querySelector(`.arremesso[data-pose="${pose}"]`);
     const volta = voo && voo.classList.contains("volta");
-    if (!desliza) setTimeout(() => posar(atacante, pose, perto ? 420 : volta ? 760 : 520), perto ? 200 : 60);
+    if (!desliza && !longo) setTimeout(() => posar(atacante, pose, perto ? 420 : volta ? 760 : 520), perto ? 200 : 60);
     // golpe em dois quadros: prepara (martelo erguido) e, no impacto, troca para o golpe
-    if (perto && !desliza && temPose(atacante, `${pose}-golpe`)) setTimeout(() => posar(atacante, `${pose}-golpe`, 300), 360);
+    if (perto && !desliza && !longo && temPose(atacante, `${pose}-golpe`)) setTimeout(() => posar(atacante, `${pose}-golpe`, 300), 360);
     if (especial) {
       Som.especial();
       if (voo) {
@@ -819,13 +835,13 @@
         setTimeout(() => projetil(atacante), 200);
       }
     } else Som.vento();
-    await esperar(perto ? 380 : 460);
+    await esperar(pisao ? 470 : sequencia ? 260 : perto ? 380 : 460);
 
     if (Math.random() > base.acerto) {
       flutuar(alvo, "Errou!", "erro");
       animar(alvo.el, "esquivou", 420);
       registrar(`${nome} tenta ${especial ? `<i>${escapar(base.nome)}</i>` : base.nome === "Soco" ? "um soco" : "um chute"}, mas ${nomeAlvo} desvia.`);
-      await esperar(480);
+      await esperar(pisao ? 1240 : sequencia ? 1540 : 480);
       return;
     }
 
@@ -847,7 +863,27 @@
     if (especial) atacante.stats.especiais[acao.golpe.id].acertos++;
 
     animar(alvo.el, defendeu ? "bloqueou" : "atingido", 480);
-    posar(alvo, defendeu ? "defesa" : "dano", 480);
+    if (pisao && !defendeu) {
+      // o rival fica no chão enquanto leva os dois pisões
+      posar(alvo, temPose(alvo, "derrotado") ? "derrotado" : "dano", 790);
+      // a pancada no chão só aparece quando o pé acerta: no pouso e em cada pisão
+      const impacto = atacante.el.querySelector(`.arremesso.impacto[data-pose="${pose}"]`);
+      if (impacto) animar(impacto, "voando", 300);
+      for (const ms of [310, 620])
+        setTimeout(() => {
+          if (impacto) animar(impacto, "voando", 300);
+          animar($("#palco"), "tremer", 300);
+          animar(alvo.el, "atingido", 300);
+          Som.golpe();
+        }, ms);
+    } else posar(alvo, defendeu ? "defesa" : "dano", pisao ? 790 : sequencia ? 1200 : 480);
+    // cada pancada da sequência sacode o rival
+    if (sequencia)
+      for (let i = 1; i < sequencia.length; i++)
+        setTimeout(() => {
+          animar(alvo.el, defendeu ? "bloqueou" : "atingido", 220);
+          Som.golpe();
+        }, i * 320);
     if (critico || dano >= 15) animar($("#palco"), "tremer", 400);
     (critico || especial ? Som.golpeForte : Som.golpe)();
     flutuar(alvo, `-${dano}${critico ? "!" : ""}`, critico ? "critico" : "dano");
@@ -858,7 +894,7 @@
       critico ? "critico" : ""
     );
     desenharHud();
-    await esperar(520);
+    await esperar(pisao ? 1240 : sequencia ? 1540 : 520);
   }
 
   // o oponente: quanto maior a dificuldade, mais vezes ele joga "pensando"
