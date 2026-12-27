@@ -87,7 +87,8 @@
   // tamanho na arena em relação aos demais (1 = padrão): todos são desenhados com a mesma
   // altura, então os cães pequenos precisam de um ajuste para não parecerem gigantes
   const ESCALA_NA_LUTA = { 3: 0.84, 12: 0.84, 15: 0.78 }; // 3: Liu Pug, 12: Kung Tzu, 15: Quan Chihuahua
-  const POSES = ["soco", "chute", "defesa", "dano", "especial-1", "especial-2", "guarda", "vitoria", "derrotado"];
+  // especial-N-golpe (opcional): 2º quadro do golpe, no impacto (ex.: a martelada do Pit Kahn)
+  const POSES = ["soco", "chute", "defesa", "dano", "especial-1", "especial-1-golpe", "especial-2", "especial-2-golpe", "guarda", "vitoria", "derrotado"];
   function figuraDeLuta(l) {
     const nome = arquivoImagem(l).replace(".webp", "");
     const medidas = estado.imagens.has(`${nome}.webp`) && estado.poses[nome];
@@ -106,7 +107,7 @@
           // raio (laser): em vez de voar, estica do ponto de saída até o rival
           const dx = ((projetil.x + projetil.w / 2 - ax) * ar * ph).toFixed(3);
           const ini = ((projetil.x - ax) * ar * ph).toFixed(3);
-          const raio = projetil.raio ? " raio" : "";
+          const raio = projetil.raio ? " raio" : projetil.volta ? " volta" : "";
           html += `<img class="arremesso${raio}" data-pose="${p}" src="img/lutadores/poses/${nome}-${p}-projetil.webp" alt="" draggable="false" style="${vars};--px:${projetil.x};--pw:${projetil.w};--pb:${projetil.b};--dx:${dx};--ini:${ini};--hh:${projetil.hh || 0}" />`;
         }
         return html;
@@ -149,7 +150,7 @@
   // golpes especiais que levam o lutador até o rival (os demais são lançados de longe)
   const CORPO_A_CORPO = /chute|torpedo|investida|rolamento|deslize|rasteira|abra[cç]o|mordida|giro|bicicleta|bola|patadas|pis[aã]o|martelo/i;
   // corpo a corpo que já começa na pose e desliza nela até o rival
-  const DESLIZANDO = /rasteira|rolamento/i;
+  const DESLIZANDO = /rasteira|rolamento|torpedo/i;
 
   /* ---------- som (sintetizado, sem arquivos) ---------- */
   const Som = (() => {
@@ -801,13 +802,17 @@
     const desliza = especial && DESLIZANDO.test(acao.golpe.nome);
     animar(atacante.el, perto ? "avancando" : "especial", perto ? 820 : 620);
     if (desliza) posar(atacante, pose, 540);
-    else setTimeout(() => posar(atacante, pose, perto ? 420 : 520), perto ? 200 : 60);
+    // roubo de alma: o efeito sai do rival e volta para o atacante, então a pose dura mais
+    const voo = especial && !perto && atacante.el.querySelector(`.arremesso[data-pose="${pose}"]`);
+    const volta = voo && voo.classList.contains("volta");
+    if (!desliza) setTimeout(() => posar(atacante, pose, perto ? 420 : volta ? 760 : 520), perto ? 200 : 60);
+    // golpe em dois quadros: prepara (martelo erguido) e, no impacto, troca para o golpe
+    if (perto && !desliza && temPose(atacante, `${pose}-golpe`)) setTimeout(() => posar(atacante, `${pose}-golpe`, 300), 360);
     if (especial) {
       Som.especial();
-      const voo = !perto && atacante.el.querySelector(`.arremesso[data-pose="${pose}"]`);
       if (voo) {
         setTimeout(() => {
-          animar(voo, "voando", 460);
+          animar(voo, "voando", volta ? 700 : 460);
         }, 60);
       } else if (!perto && !atacante.el.querySelector(`.pose[data-pose="${pose}"]`)) {
         // sem folha de personagem: a bola de energia genérica; com folha, o efeito já está na pose

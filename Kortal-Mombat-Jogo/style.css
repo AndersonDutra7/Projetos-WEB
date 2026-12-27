@@ -1414,6 +1414,10 @@ kbd {
 .lutador-figura > .pose.ativa[data-pose="guarda"] {
   animation: respirar 2.2s ease-in-out infinite;
 }
+/* na luta, sem o brilho na cor do reino em volta do lutador (parecia um vulto) */
+.lutador-figura > .retrato {
+  filter: none;
+}
 .lutador.em-pose .lutador-figura > .retrato:not(.pose) {
   visibility: hidden;
 }
@@ -1454,6 +1458,28 @@ kbd {
   }
   100% {
     width: calc(46cqw - var(--h) * var(--ini));
+    opacity: 0;
+  }
+}
+/* alma roubada: nasce no rival e voa de volta até a mão do atacante */
+.lutador-figura > .arremesso.volta.voando {
+  animation: volta 0.7s ease-in-out forwards;
+}
+@keyframes volta {
+  0% {
+    transform: translateX(calc(46cqw - var(--h) * var(--dx))) scale(0.6);
+    opacity: 0;
+  }
+  20% {
+    transform: translateX(calc((46cqw - var(--h) * var(--dx)) * 0.9)) scale(0.9);
+    opacity: 1;
+  }
+  80% {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(0) scale(0.5);
     opacity: 0;
   }
 }
