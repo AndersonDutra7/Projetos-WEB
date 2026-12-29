@@ -159,16 +159,143 @@
   const PISAO = /pis[aã]o/i;
   const SALTO = /pis[aã]o|abra[cç]o de urso/i;
 
-  /* ---------- som (sintetizado, sem arquivos) ---------- */
+  // intervalo entre o fim da voz do locutor e a próxima fala (ex.: "Round One... Fight!")
+  const PAUSA_LOCUTOR = 120;
+
+  /* ---------- som: efeitos sintetizados + arquivos de áudio (locutor; depois música e golpes) ---------- */
   const Som = (() => {
     let ctx = null;
     let ligado = localStorage.getItem("kortal:som") !== "off";
+    // cada tipo de som tem o próprio volume, todos passando por um volume geral
+    const VOLUMES = { efeitos: 1, voz: 1, musica: 0.5 };
+    let barramentos = null;
+    const PASTA_VOZ = "audio/locutor/";
+    let tempos = null; // { fala: { duracao, fimFala } }: quando a voz termina, antes da cauda do eco
+    const buffers = new Map();
+    const tocando = new Set();
 
+    // o contexto de áudio só pode tocar depois de um clique; criá-lo antes só serve para decodificar
+    function obterContexto() {
+      ctx ??= new (window.AudioContext || window.webkitAudioContext)();
+      return ctx;
+    }
     function contexto() {
       if (!ligado) return null;
-      ctx ??= new (window.AudioContext || window.webkitAudioContext)();
-      if (ctx.state === "suspended") ctx.resume();
-      return ctx;
+      const c = obterContexto();
+      if (c.state === "suspended") c.resume();
+      return c;
+    }
+    function saida(tipo) {
+      const c = obterContexto();
+      if (!barramentos) {
+        const geral = c.createGain();
+        geral.connect(c.destination);
+        barramentos = Object.fromEntries(
+          Object.entries(VOLUMES).map(([nome, vol]) => {
+            const g = c.createGain();
+            g.gain.value = vol;
+            g.connect(geral);
+            return [nome, g];
+          })
+        );
+      }
+      return barramentos[tipo];
+    }
+
+    // falas do locutor: a lista do que existe vem do tempos.json (assim não pede arquivo que não há)
+    function carregarTempos() {
+      tempos ??= fetch(PASTA_VOZ + "tempos.json")
+        .then((r) => (r.ok ? r.json() : {}))
+        .catch(() => ({}));
+      return tempos;
+    }
+    async function carregar(nome) {
+      const lista = await carregarTempos();
+      if (!lista[nome]) return null;
+      if (!buffers.has(nome))
+        buffers.set(
+          nome,
+          fetch(`${PASTA_VOZ}${nome}.wav`)
+            .then((r) => r.arrayBuffer())
+            .then((b) => obterContexto().decodeAudioData(b))
+            .catch(() => null)
+        );
+      return buffers.get(nome);
+    }
+    // toca a fala e devolve, em ms, quando a voz termina (null se não há fala ou o som está desligado)
+    async function falar(nome) {
+      if (!ligado) return null;
+      const buffer = await carregar(nome);
+      const c = contexto();
+      if (!buffer || !c) return null;
+      const fonte = c.createBufferSource();
+      fonte.buffer = buffer;
+      fonte.connect(saida("voz"));
+      fonte.onended = () => tocando.delete(fonte);
+      tocando.add(fonte);
+      fonte.start();
+      const t = (await carregarTempos())[nome];
+      return Math.round((t?.fimFala ?? buffer.duration) * 1000);
+    }
+
+    // músicas: cada tela pode ter a sua. Toca até o fim, vai baixando nos últimos segundos
+    // e recomeça, enquanto o jogador estiver na tela; ao trocar de tela, some suavemente.
+    const PASTA_MUSICA = "audio/musica/";
+    const FADE_FIM = 3;
+    let trilhaAtual = null; // { nome, fonte, ganho }
+    let trilhaPedida = null;
+    function carregarMusica(nome) {
+      const chave = "musica:" + nome;
+      if (!buffers.has(chave))
+        buffers.set(
+          chave,
+          fetch(`${PASTA_MUSICA}${nome}.mp3`)
+            .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+            .then((b) => obterContexto().decodeAudioData(b))
+            .catch(() => null)
+        );
+      return buffers.get(chave);
+    }
+    function tocarTrilha(nome, buffer, entrada) {
+      const c = contexto();
+      if (!c) return;
+      const t = c.currentTime;
+      const fim = t + buffer.duration;
+      const ganho = c.createGain();
+      ganho.gain.setValueAtTime(0.0001, t);
+      ganho.gain.linearRampToValueAtTime(1, t + entrada);
+      ganho.gain.setValueAtTime(1, fim - FADE_FIM);
+      ganho.gain.linearRampToValueAtTime(0, fim);
+      ganho.connect(saida("musica"));
+      const fonte = c.createBufferSource();
+      fonte.buffer = buffer;
+      fonte.connect(ganho);
+      fonte.start(t);
+      fonte.stop(fim);
+      const atual = { nome, fonte, ganho };
+      trilhaAtual = atual;
+      fonte.onended = () => {
+        ganho.disconnect();
+        if (trilhaAtual === atual) tocarTrilha(nome, buffer, 0.05);
+      };
+    }
+    function pararTrilha(fade = 0.8) {
+      const a = trilhaAtual;
+      if (!a) return;
+      trilhaAtual = null;
+      const t = ctx.currentTime;
+      a.ganho.gain.cancelScheduledValues(t);
+      a.ganho.gain.setValueAtTime(a.ganho.gain.value, t);
+      a.ganho.gain.linearRampToValueAtTime(0, t + fade);
+      a.fonte.stop(t + fade + 0.05);
+    }
+    async function trilha(nome) {
+      trilhaPedida = nome;
+      if (trilhaAtual?.nome === nome) return;
+      pararTrilha();
+      if (!nome || !ligado) return;
+      const buffer = await carregarMusica(nome);
+      if (buffer && ligado && trilhaPedida === nome && !trilhaAtual) tocarTrilha(nome, buffer, 0.6);
     }
 
     function tom({ freq = 440, fim = freq, dur = 0.15, tipo = "square", vol = 0.06, atraso = 0 }) {
@@ -182,7 +309,7 @@
       osc.frequency.exponentialRampToValueAtTime(Math.max(30, fim), t + dur);
       ganho.gain.setValueAtTime(vol, t);
       ganho.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      osc.connect(ganho).connect(c.destination);
+      osc.connect(ganho).connect(saida("efeitos"));
       osc.start(t);
       osc.stop(t + dur + 0.02);
     }
@@ -202,7 +329,7 @@
       filtro.frequency.value = corte;
       ganho.gain.setValueAtTime(vol, t);
       ganho.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      fonte.connect(filtro).connect(ganho).connect(c.destination);
+      fonte.connect(filtro).connect(ganho).connect(saida("efeitos"));
       fonte.start(t);
     }
 
@@ -213,8 +340,25 @@
       alternar() {
         ligado = !ligado;
         localStorage.setItem("kortal:som", ligado ? "on" : "off");
+        // desligar corta o que estiver tocando
+        if (!ligado) {
+          for (const f of tocando) f.stop();
+          pararTrilha(0.3);
+        } else if (trilhaPedida) trilha(trilhaPedida);
         return ligado;
       },
+      falar,
+      trilha,
+      // baixa e decodifica a música antes de precisar dela (decodificar não exige clique)
+      prepararTrilha: (nome) => void carregarMusica(nome),
+      // várias falas seguidas, cada uma entrando quando a voz da anterior termina
+      async sequencia(nomes) {
+        for (const n of nomes) {
+          const ms = await falar(n);
+          if (ms !== null) await new Promise((r) => setTimeout(r, ms + PAUSA_LOCUTOR));
+        }
+      },      // baixa e decodifica as falas antes da luta, para tocarem na hora certa
+      preparar: (nomes) => nomes.forEach((n) => carregar(n)),
       navegar: () => tom({ freq: 660, dur: 0.05, vol: 0.03 }),
       confirmar: () => (tom({ freq: 520, fim: 1040, dur: 0.12, vol: 0.05 }), tom({ freq: 780, dur: 0.1, vol: 0.04, atraso: 0.08 })),
       golpe: () => (ruido({ dur: 0.1, corte: 1400 }), tom({ freq: 160, fim: 60, dur: 0.12, tipo: "sine", vol: 0.2 })),
@@ -406,8 +550,11 @@
   }
 
   /* ---------- telas ---------- */
+  // música de cada tela (as telas sem música ficam em silêncio)
+  const MUSICA_DA_TELA = { selecao: "selecao", arena: "selecao" };
   function irPara(tela) {
     jogo.dataset.tela = tela;
+    Som.trilha(MUSICA_DA_TELA[tela] ?? null);
     $$(".tela").forEach((t) => t.classList.toggle("ativa", t.dataset.nome === tela));
     const alvo = $(`.tela[data-nome="${tela}"] [data-foco]`) || $(`.tela[data-nome="${tela}"] .btn-principal`);
     if (alvo && tela !== "luta") alvo.focus({ preventScroll: true });
@@ -571,7 +718,7 @@
         <p class="versus-raca">${escapar(p2.raca)} · ${escapar(p2.reino)}</p>
       </div>`;
     irPara("versus");
-    Som.gongo();
+    Som.falar("versus").then((ms) => ms === null && Som.gongo());
     await Promise.all([esperar(reduzirMovimento ? 1200 : 2600), buscarGolpes(p1), buscarGolpes(p2)]);
     iniciarLuta();
   }
@@ -594,6 +741,7 @@
   }
 
   function iniciarLuta() {
+    Som.preparar(["round-1", "round-2", "round-final", "fight", "ko", "perfect", "risada", ...[estado.p1, estado.p2].map((l) => `wins-${slug(l.nome)}`)]);
     const luta = (estado.luta = {
       p1: criarCombatente(estado.p1, "p1"),
       p2: criarCombatente(estado.p2, "p2"),
@@ -624,10 +772,15 @@
     const luta = estado.luta;
     $("#hud-rodada").textContent = `Rodada ${luta.rodada}`;
     registrar(`<b>Rodada ${luta.rodada}</b> em ${escapar(estado.arena.nome)}.`, "sistema");
-    await anunciar(`Rodada ${luta.rodada}`, 1000);
+    // o locutor chama a rodada; a última (os dois a uma vitória do título) é o "Final Round"
+    const final = [luta.p1, luta.p2].every((c) => c.vitorias === REGRAS.rodadasParaVencer - 1);
+    const chamada = await Som.falar(final ? "round-final" : `round-${luta.rodada}`);
+    if (chamada === null) Som.gongo();
+    // o "Fight!" entra logo que a voz termina, por cima do eco (anunciar já soma 180 ms ao sumir)
+    await anunciar(final ? "Final Round" : `Round ${luta.rodada}`, chamada === null ? 1000 : chamada + PAUSA_LOCUTOR - 180);
     if (luta !== estado.luta) return;
-    Som.gongo();
-    await anunciar("Lutem!", 700, "destaque");
+    const luteJa = await Som.falar("fight");
+    await anunciar("Fight!", luteJa === null ? 700 : Math.max(700, luteJa + 150), "destaque");
     if (luta !== estado.luta) return;
     // com os controles liberados, os lutadores trocam a respiração pelo balanço de luta
     $("#palco").classList.add("em-combate");
@@ -957,14 +1110,29 @@
     vencedor.el.classList.add("venceu");
     posar(perdedor, poseDeRepouso(perdedor));
     posar(vencedor, poseDeRepouso(vencedor));
-    Som.nocaute();
     desenharHud();
     registrar(`<b class="nome-${vencedor.lado}">${escapar(vencedor.l.nome)}</b> vence a rodada ${luta.rodada}!`, "sistema");
-    await anunciar("K.O.!", 1300, "nocaute");
+    const ko = await Som.falar("ko");
+    if (ko === null) Som.nocaute();
+    else Som.golpeForte();
+    await anunciar("K.O.!", ko === null ? 1300 : Math.max(1300, ko + 250), "nocaute");
     if (luta !== estado.luta) return;
     // o clássico "fulano wins" a cada vitória de rodada, com o vencedor parado na pose de vitória
-    await anunciar(`${vencedor.l.nome} wins`, 1600, "destaque");
+    const wins = await Som.falar(`wins-${slug(vencedor.l.nome)}`);
+    await anunciar(`${vencedor.l.nome} wins`, wins === null ? 1600 : Math.max(1600, wins + 400), "destaque");
     if (luta !== estado.luta) return;
+    // rodada vencida sem perder vida nenhuma
+    if (vencedor.vida === REGRAS.vida) {
+      const perfeito = await Som.falar("perfect");
+      await anunciar("Perfect!", perfeito === null ? 1200 : Math.max(1200, perfeito + 300), "destaque");
+      if (luta !== estado.luta) return;
+    }
+    // o imperador ri quando leva a luta
+    if (vencedor.l.id === 7 && vencedor.vitorias >= REGRAS.rodadasParaVencer) {
+      const riso = await Som.falar("risada");
+      if (riso !== null) await esperar(riso + 200);
+      if (luta !== estado.luta) return;
+    }
 
     if (vencedor.vitorias >= REGRAS.rodadasParaVencer) return fimDaLuta(vencedor, perdedor);
 
@@ -1146,7 +1314,8 @@
   });
 
   /* ---------- navegação ---------- */
-  function abrirSelecao() {
+  function abrirSelecao(falas = ["escolha"]) {
+    Som.sequencia(falas);
     estado.luta = null;
     estado.passo = "p1";
     estado.cursor = indiceDe(INICIO_P1);
@@ -1157,6 +1326,8 @@
   }
 
   function voltarAoTitulo() {
+    tituloFalado = false;
+    setTimeout(falarTitulo, 300);
     estado.luta = null;
     desenharRanking();
     irPara("titulo");
@@ -1168,6 +1339,20 @@
     Som.confirmar();
     abrirSelecao();
   });
+  // "Kortal Mombat!" na tela inicial: o navegador só deixa tocar depois do primeiro clique ou tecla,
+  // então a fala sai na primeira interação ali (menos o Começar, que já leva à seleção) e a cada volta
+  // a música da seleção já vai baixando enquanto o jogador está no título
+  setTimeout(() => Som.ligado && Som.prepararTrilha("selecao"), 1000);
+
+  let tituloFalado = false;
+  function falarTitulo(e) {
+    if (tituloFalado || jogo.dataset.tela !== "titulo") return;
+    if (e && (e.target.closest?.("#btn-comecar") || e.key === "Enter")) return;
+    tituloFalado = true;
+    Som.falar("titulo");
+  }
+  document.addEventListener("pointerdown", falarTitulo);
+  document.addEventListener("keydown", falarTitulo);
   $("#btn-como-jogar").addEventListener("click", () => $("#modal-ajuda").showModal());
 
   $$("[data-voltar]").forEach((b) => b.addEventListener("click", voltar));

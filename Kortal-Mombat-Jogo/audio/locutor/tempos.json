@@ -1,0 +1,102 @@
+{
+  "escolha": {
+    "duracao": 2.13,
+    "fimFala": 1.611
+  },
+  "fight": {
+    "duracao": 1.32,
+    "fimFala": 0.722
+  },
+  "ko": {
+    "duracao": 2.24,
+    "fimFala": 1.624
+  },
+  "perfect": {
+    "duracao": 1.43,
+    "fimFala": 0.866
+  },
+  "risada": {
+    "duracao": 1.55,
+    "fimFala": 0.966
+  },
+  "round-1": {
+    "duracao": 2.32,
+    "fimFala": 1.701
+  },
+  "round-2": {
+    "duracao": 2.1,
+    "fimFala": 1.514
+  },
+  "round-final": {
+    "duracao": 1.72,
+    "fimFala": 1.222
+  },
+  "titulo": {
+    "duracao": 2.61,
+    "fimFala": 2.087
+  },
+  "versus": {
+    "duracao": 1.49,
+    "fimFala": 0.913
+  },
+  "wins-akitana": {
+    "duracao": 2.17,
+    "fimFala": 1.613
+  },
+  "wins-goro-bernardo": {
+    "duracao": 2.93,
+    "fimFala": 2.385
+  },
+  "wins-jaxador": {
+    "duracao": 2.78,
+    "fimFala": 2.155
+  },
+  "wins-kanoodle": {
+    "duracao": 2.43,
+    "fimFala": 1.842
+  },
+  "wins-kung-tzu": {
+    "duracao": 2.65,
+    "fimFala": 2.065
+  },
+  "wins-liu-pug": {
+    "duracao": 2.41,
+    "fimFala": 1.868
+  },
+  "wins-mileenois": {
+    "duracao": 2.49,
+    "fimFala": 1.853
+  },
+  "wins-pit-kahn": {
+    "duracao": 2.59,
+    "fimFala": 2.007
+  },
+  "wins-quan-chihuahua": {
+    "duracao": 2.75,
+    "fimFala": 2.13
+  },
+  "wins-raidalmata": {
+    "duracao": 2.64,
+    "fimFala": 2.11
+  },
+  "wins-reptweiler": {
+    "duracao": 2.62,
+    "fimFala": 2.018
+  },
+  "wins-scorpermann": {
+    "duracao": 2.3,
+    "fimFala": 1.757
+  },
+  "wins-shiba-tsung": {
+    "duracao": 3.16,
+    "fimFala": 2.593
+  },
+  "wins-sonya-beagle": {
+    "duracao": 2.88,
+    "fimFala": 2.304
+  },
+  "wins-sub-husky": {
+    "duracao": 2.71,
+    "fimFala": 2.143
+  }
+}
