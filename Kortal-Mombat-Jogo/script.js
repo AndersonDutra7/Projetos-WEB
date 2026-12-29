@@ -286,6 +286,23 @@
       a.fonte.stop(t + fade + 0.05);
       a.fonte.onended = () => a.ganho.disconnect();
     }
+    // K.O.: corta a música na hora e toca a batida final ("TUM, du-du DUM!", que acaba seco);
+    // devolve em ms quando ela termina, ou null se não havia música tocando
+    async function encerrarTrilha() {
+      if (!trilhaAtual || !ligado) return null;
+      const buffer = await carregarMusica("fim");
+      pararTrilha(0.04);
+      trilhaPedida = null;
+      const c = contexto();
+      if (!buffer || !c) return null;
+      const fonte = c.createBufferSource();
+      fonte.buffer = buffer;
+      fonte.connect(saida("musica"));
+      fonte.onended = () => tocando.delete(fonte);
+      tocando.add(fonte);
+      fonte.start();
+      return Math.round(buffer.duration * 1000);
+    }
     async function trilha(nome) {
       trilhaPedida = nome;
       if (trilhaAtual?.nome === nome) return;
@@ -347,6 +364,7 @@
       },
       falar,
       trilha,
+      encerrarTrilha,
       // baixa e decodifica a música antes de precisar dela (decodificar não exige clique)
       prepararTrilha: (nome) => void carregarMusica(nome),
       // várias falas seguidas, cada uma entrando quando a voz da anterior termina
@@ -548,11 +566,13 @@
   }
 
   /* ---------- telas ---------- */
-  // música de cada tela (as telas sem música ficam em silêncio)
+  // música de cada tela (as telas sem música ficam em silêncio); na luta, cada arena tem o seu tema
   const MUSICA_DA_TELA = { selecao: "selecao", arena: "selecao" };
+  const MUSICA_DA_ARENA = { 5: "fosso" };
+  const musicaDaTela = (tela) => (tela === "luta" ? MUSICA_DA_ARENA[estado.arena?.id] : MUSICA_DA_TELA[tela]) ?? null;
   function irPara(tela) {
     jogo.dataset.tela = tela;
-    Som.trilha(MUSICA_DA_TELA[tela] ?? null);
+    Som.trilha(musicaDaTela(tela));
     $$(".tela").forEach((t) => t.classList.toggle("ativa", t.dataset.nome === tela));
     const alvo = $(`.tela[data-nome="${tela}"] [data-foco]`) || $(`.tela[data-nome="${tela}"] .btn-principal`);
     if (alvo && tela !== "luta") alvo.focus({ preventScroll: true });
@@ -716,6 +736,7 @@
         <p class="versus-raca">${escapar(p2.raca)} · ${escapar(p2.reino)}</p>
       </div>`;
     irPara("versus");
+    if (MUSICA_DA_ARENA[arena.id] && Som.ligado) Som.prepararTrilha(MUSICA_DA_ARENA[arena.id]);
     Som.falar("versus").then((ms) => ms === null && Som.gongo());
     await Promise.all([esperar(reduzirMovimento ? 1200 : 2600), buscarGolpes(p1), buscarGolpes(p2)]);
     iniciarLuta();
@@ -739,6 +760,7 @@
   }
 
   function iniciarLuta() {
+    if (Som.ligado) Som.prepararTrilha("fim");
     Som.preparar(["round-1", "round-2", "round-final", "fight", "ko", "perfect", "risada", ...[estado.p1, estado.p2].map((l) => `wins-${slug(l.nome)}`)]);
     const luta = (estado.luta = {
       p1: criarCombatente(estado.p1, "p1"),
@@ -768,6 +790,7 @@
 
   async function comecarRodada() {
     const luta = estado.luta;
+    Som.trilha(musicaDaTela("luta")); // depois de um K.O. a música da arena recomeça
     $("#hud-rodada").textContent = `Rodada ${luta.rodada}`;
     registrar(`<b>Rodada ${luta.rodada}</b> em ${escapar(estado.arena.nome)}.`, "sistema");
     // o locutor chama a rodada; a última (os dois a uma vitória do título) é o "Final Round"
@@ -1110,6 +1133,9 @@
     posar(vencedor, poseDeRepouso(vencedor));
     desenharHud();
     registrar(`<b class="nome-${vencedor.lado}">${escapar(vencedor.l.nome)}</b> vence a rodada ${luta.rodada}!`, "sistema");
+    // a música da arena para com a batida final e o locutor anuncia o K.O. no corte seco
+    const fimMusica = await Som.encerrarTrilha();
+    if (fimMusica !== null) await new Promise((r) => setTimeout(r, fimMusica));
     const ko = await Som.falar("ko");
     if (ko === null) Som.nocaute();
     else Som.golpeForte();

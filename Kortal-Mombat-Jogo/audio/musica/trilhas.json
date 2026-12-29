@@ -1,3 +1,4 @@
 {
-  "selecao": { "inicioLoop": 0, "fimLoop": 32 }
+  "selecao": { "inicioLoop": 0, "fimLoop": 32 },
+  "fosso": { "inicioLoop": 2, "fimLoop": 50 }
 }
