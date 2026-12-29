@@ -238,13 +238,17 @@
       return Math.round((t?.fimFala ?? buffer.duration) * 1000);
     }
 
-    // músicas: cada tela pode ter a sua. Toca até o fim, vai baixando nos últimos segundos
-    // e recomeça, enquanto o jogador estiver na tela; ao trocar de tela, some suavemente.
+    // músicas: cada tela pode ter a sua, tocando sem parar enquanto o jogador estiver nela.
+    // A entrada toca uma vez e depois o trecho entre inicioLoop e fimLoop (trilhas.json) se
+    // repete sem emenda; ao trocar de tela, a música some suavemente.
     const PASTA_MUSICA = "audio/musica/";
-    const FADE_FIM = 3;
+    let pontosLoop = null;
     let trilhaAtual = null; // { nome, fonte, ganho }
     let trilhaPedida = null;
     function carregarMusica(nome) {
+      pontosLoop ??= fetch(PASTA_MUSICA + "trilhas.json")
+        .then((r) => (r.ok ? r.json() : {}))
+        .catch(() => ({}));
       const chave = "musica:" + nome;
       if (!buffers.has(chave))
         buffers.set(
@@ -256,38 +260,31 @@
         );
       return buffers.get(chave);
     }
-    function tocarTrilha(nome, buffer, entrada) {
+    function tocarTrilha(nome, buffer, pontos) {
       const c = contexto();
       if (!c) return;
-      const t = c.currentTime;
-      const fim = t + buffer.duration;
       const ganho = c.createGain();
-      ganho.gain.setValueAtTime(0.0001, t);
-      ganho.gain.linearRampToValueAtTime(1, t + entrada);
-      ganho.gain.setValueAtTime(1, fim - FADE_FIM);
-      ganho.gain.linearRampToValueAtTime(0, fim);
       ganho.connect(saida("musica"));
       const fonte = c.createBufferSource();
       fonte.buffer = buffer;
+      fonte.loop = true;
+      if (pontos) {
+        fonte.loopStart = pontos.inicioLoop;
+        fonte.loopEnd = pontos.fimLoop;
+      }
       fonte.connect(ganho);
-      fonte.start(t);
-      fonte.stop(fim);
-      const atual = { nome, fonte, ganho };
-      trilhaAtual = atual;
-      fonte.onended = () => {
-        ganho.disconnect();
-        if (trilhaAtual === atual) tocarTrilha(nome, buffer, 0.05);
-      };
+      fonte.start();
+      trilhaAtual = { nome, fonte, ganho };
     }
     function pararTrilha(fade = 0.8) {
       const a = trilhaAtual;
       if (!a) return;
       trilhaAtual = null;
       const t = ctx.currentTime;
-      a.ganho.gain.cancelScheduledValues(t);
       a.ganho.gain.setValueAtTime(a.ganho.gain.value, t);
       a.ganho.gain.linearRampToValueAtTime(0, t + fade);
       a.fonte.stop(t + fade + 0.05);
+      a.fonte.onended = () => a.ganho.disconnect();
     }
     async function trilha(nome) {
       trilhaPedida = nome;
@@ -295,7 +292,8 @@
       pararTrilha();
       if (!nome || !ligado) return;
       const buffer = await carregarMusica(nome);
-      if (buffer && ligado && trilhaPedida === nome && !trilhaAtual) tocarTrilha(nome, buffer, 0.6);
+      const pontos = (await pontosLoop)[nome];
+      if (buffer && ligado && trilhaPedida === nome && !trilhaAtual) tocarTrilha(nome, buffer, pontos);
     }
 
     function tom({ freq = 440, fim = freq, dur = 0.15, tipo = "square", vol = 0.06, atraso = 0 }) {
