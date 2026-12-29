@@ -1,4 +1,6 @@
 {
-  "selecao": { "inicioLoop": 0, "fimLoop": 32 },
-  "fosso": { "inicioLoop": 2, "fimLoop": 50 }
+  "selecao": { "inicioLoop": 0, "fimLoop": 32, "volume": 1 },
+  "fosso": { "inicioLoop": 2, "fimLoop": 50, "volume": 0.9 },
+  "floresta": { "inicioLoop": 0, "fimLoop": 70.2439, "volume": 0.8 },
+  "covil": { "inicioLoop": 0, "fimLoop": 53.7931, "volume": 0.7 }
 }

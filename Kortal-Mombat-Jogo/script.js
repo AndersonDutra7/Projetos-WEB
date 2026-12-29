@@ -264,6 +264,7 @@
       const c = contexto();
       if (!c) return;
       const ganho = c.createGain();
+      ganho.gain.value = pontos?.volume ?? 1; // iguala o volume entre as faixas
       ganho.connect(saida("musica"));
       const fonte = c.createBufferSource();
       fonte.buffer = buffer;
@@ -568,7 +569,7 @@
   /* ---------- telas ---------- */
   // música de cada tela (as telas sem música ficam em silêncio); na luta, cada arena tem o seu tema
   const MUSICA_DA_TELA = { selecao: "selecao", arena: "selecao" };
-  const MUSICA_DA_ARENA = { 5: "fosso" };
+  const MUSICA_DA_ARENA = { 3: "floresta", 4: "covil", 5: "fosso" };
   const musicaDaTela = (tela) => (tela === "luta" ? MUSICA_DA_ARENA[estado.arena?.id] : MUSICA_DA_TELA[tela]) ?? null;
   function irPara(tela) {
     jogo.dataset.tela = tela;
