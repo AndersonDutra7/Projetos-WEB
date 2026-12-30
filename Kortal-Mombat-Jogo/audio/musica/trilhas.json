@@ -3,5 +3,6 @@
   "fosso": { "inicioLoop": 2, "fimLoop": 50, "volume": 0.9 },
   "floresta": { "inicioLoop": 0, "fimLoop": 70.2439, "volume": 0.8 },
   "covil": { "inicioLoop": 0, "fimLoop": 53.7931, "volume": 0.7 },
-  "poco": { "inicioLoop": 29.5, "fimLoop": 67.76, "volume": 1.4 }
+  "poco": { "inicioLoop": 29.5, "fimLoop": 67.76, "volume": 1.4 },
+  "templo": { "inicioLoop": 24.165, "fimLoop": 66.475, "volume": 1.7 }
 }

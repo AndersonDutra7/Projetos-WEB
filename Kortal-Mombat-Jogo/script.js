@@ -569,7 +569,7 @@
   /* ---------- telas ---------- */
   // música de cada tela (as telas sem música ficam em silêncio); na luta, cada arena tem o seu tema
   const MUSICA_DA_TELA = { selecao: "selecao", arena: "selecao" };
-  const MUSICA_DA_ARENA = { 1: "poco", 3: "floresta", 4: "covil", 5: "fosso" };
+  const MUSICA_DA_ARENA = { 1: "poco", 2: "templo", 3: "floresta", 4: "covil", 5: "fosso" };
   const musicaDaTela = (tela) => (tela === "luta" ? MUSICA_DA_ARENA[estado.arena?.id] : MUSICA_DA_TELA[tela]) ?? null;
   function irPara(tela) {
     jogo.dataset.tela = tela;
