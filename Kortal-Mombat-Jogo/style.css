@@ -57,6 +57,9 @@
 *::after {
   box-sizing: border-box;
 }
+[hidden] {
+  display: none !important;
+}
 
 body {
   margin: 0;
@@ -341,16 +344,68 @@ kbd {
   text-align: center;
   gap: 0.9rem;
 }
-.titulo-emblema {
-  width: clamp(130px, 20vw, 210px);
-  height: auto;
+/* o emblema gira na horizontal como uma moeda, sem parar e bem devagar:
+   cara (Ralph & Teddy) e coroa (o letreiro) se revezam */
+.moeda {
+  --moeda: clamp(130px, 20vw, 210px);
+  width: var(--moeda);
+  aspect-ratio: 1;
+  perspective: 900px;
   filter: drop-shadow(0 0 26px rgba(255, 110, 30, 0.45));
-  animation: flutuar 4s ease-in-out infinite;
 }
-@keyframes flutuar {
-  50% {
-    transform: translateY(-8px);
+.moeda-giro {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: moeda 14s linear infinite;
+}
+@keyframes moeda {
+  to {
+    transform: rotateY(360deg);
   }
+}
+.moeda-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+/* o verso repete o anel dourado do emblema (93% da imagem) com o fundo vermelho */
+.moeda-verso {
+  inset: 3.6%;
+  width: auto;
+  height: auto;
+  display: grid;
+  place-content: center;
+  border-radius: 50%;
+  transform: rotateY(180deg);
+  background: linear-gradient(135deg, #ffe7a3, #b9852a 30%, #f6d37a 52%, #8a5a12 78%, #e8bd5a);
+  box-shadow: inset 0 0 0 2px #4a2c05, 0 0 0 1px #3b2504;
+  font: 900 calc(var(--moeda) * 0.15) / 0.95 var(--logo);
+  text-transform: uppercase;
+  text-align: center;
+}
+.moeda-verso::before {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, #a8151b 0%, #6a070b 45%, #1c0102 100%);
+  box-shadow: inset 0 0 0 2px #3b2504, 0 0 0 1px #ffe7a3;
+}
+.moeda-verso span {
+  position: relative;
+  background: linear-gradient(180deg, var(--ouro-claro) 0%, #f2c14e 42%, #8a5a12 58%, #f2c14e 78%, #ffe7a3 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.6));
+}
+.moeda-verso span + span {
+  font-size: 0.82em;
 }
 .logo {
   margin: 0;
@@ -375,12 +430,17 @@ kbd {
 .logo span + span {
   padding-left: 0.6em;
 }
-.titulo-sub {
-  margin: 0 0 0.6rem;
-  font: 600 clamp(1.2rem, 2.4vw, 1.6rem) var(--titulo);
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--texto-suave);
+@keyframes flutuar {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+.modos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+  margin: 0.6rem 0 0.2rem;
 }
 
 .dificuldade {
@@ -483,6 +543,349 @@ kbd {
 }
 .ranking-vazio {
   color: var(--texto-suave);
+}
+.ranking li.ranking-vazio {
+  display: block;
+  border-left-color: transparent;
+  background: none;
+}
+.ranking li:has(.ranking-rosto) {
+  grid-template-columns: 1.8rem 36px 1fr auto;
+}
+.ranking-rosto {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid color-mix(in srgb, var(--cor, var(--ouro)) 60%, transparent);
+  background: color-mix(in srgb, var(--cor, var(--ouro)) 18%, #120807);
+}
+.ranking-nome {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ranking li.destaque {
+  outline: 2px solid var(--ouro);
+  animation: pulsar 1.2s ease-in-out 3;
+}
+.ranking-completo {
+  margin-top: 0.6rem;
+}
+.ranking h3 {
+  margin: 0 0 0.6rem;
+  font: 600 1.4rem/1 var(--titulo);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ouro);
+}
+.ranking h3 small {
+  display: block;
+  margin-top: 0.2rem;
+  font: 400 0.75rem var(--corpo);
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--texto-suave);
+}
+.modal.modal-ranking {
+  width: min(1180px, calc(100% - 2rem));
+}
+.ranking-colunas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.1rem;
+}
+.ranking-coluna {
+  align-self: start;
+  padding: 0.9rem;
+}
+.ranking-coluna li {
+  font-size: 0.88rem;
+}
+.ranking-coluna .ranking-poder {
+  font-size: 1.2rem;
+}
+.modal-nota {
+  margin: -0.3rem 0 1rem;
+  font-size: 0.86rem;
+  color: var(--texto-suave);
+}
+.modal form .dificuldade {
+  margin: 0 0 0.8rem;
+}
+.modal-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+
+/* ─── DESTINO: as modalidades do torneio e a torre ─── */
+.tela-destino.ativa {
+  align-items: stretch;
+}
+.destino {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(0.8rem, 4vw, 3.5rem);
+}
+/* escolha: só os nomes, os três na mesma altura */
+.coluna-destino {
+  display: grid;
+  place-items: center;
+  width: clamp(150px, 24vw, 280px);
+  min-height: clamp(150px, 26vh, 230px);
+  padding: 1.2rem clamp(0.5rem, 1.5vw, 1rem);
+  border-radius: var(--raio);
+  border: 1px solid var(--borda);
+  background: color-mix(in srgb, var(--superficie) 80%, transparent);
+  color: var(--texto);
+  cursor: pointer;
+  transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s, opacity 0.25s;
+}
+.coluna-destino[aria-selected="false"] {
+  opacity: 0.6;
+}
+.coluna-destino[aria-selected="true"] {
+  transform: scale(1.06);
+  border-color: var(--ouro);
+  box-shadow: 0 0 0 2px var(--ouro), 0 0 30px rgba(255, 110, 30, 0.4);
+}
+.coluna-cabeca {
+  display: grid;
+  gap: 0.35rem;
+  text-align: center;
+}
+.coluna-cabeca strong {
+  margin-bottom: 0.3rem;
+  font: 900 clamp(1.1rem, 2.8vw, 2.1rem) / 1 var(--logo);
+  text-transform: uppercase;
+  color: var(--ouro);
+}
+.coluna-cabeca small {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+/* torre escolhida: a câmera (trilho) aproxima e desce pela janela */
+.destino:not([data-fase="escolha"]) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.6rem;
+}
+.tela-destino:has(.destino:not([data-fase="escolha"])) .btn-voltar {
+  visibility: hidden;
+}
+.torre-placa {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+}
+.torre-placa strong {
+  font: 900 clamp(1.4rem, 3vw, 2.2rem) / 1 var(--logo);
+  text-transform: uppercase;
+  color: var(--ouro);
+}
+.torre-placa small {
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+.torre-janela {
+  --andar: clamp(84px, 15vh, 130px);
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent);
+}
+.torre-trilho {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform-origin: 50% 0;
+  transition: opacity 0.4s;
+}
+.torre {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.torre-andar {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: calc(var(--andar) * 3.2);
+  padding-right: 0.8rem;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--cor, var(--ouro)) 55%, #000);
+  background: color-mix(in srgb, var(--cor, var(--ouro)) 16%, #120807);
+  transition: filter 0.4s, box-shadow 0.4s;
+}
+.torre-andar img {
+  flex: none;
+  display: block;
+  width: var(--andar);
+  height: var(--andar);
+  border-radius: 11px 0 0 11px;
+  object-fit: cover;
+}
+.andar-nome {
+  display: grid;
+  font: 600 clamp(1.1rem, 2.4vw, 1.7rem) / 1 var(--titulo);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.andar-nome small {
+  font: 600 0.8rem var(--corpo);
+  color: var(--texto-suave);
+}
+.torre-andar.vencido {
+  filter: grayscale(1) brightness(0.45);
+}
+.torre-andar.proximo {
+  box-shadow: 0 0 0 3px var(--fogo), 0 0 24px var(--fogo);
+}
+/* o rosto do jogador, ao lado do andar da próxima luta */
+.torre-jogador {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: var(--andar);
+  height: var(--andar);
+  border-radius: 12px;
+  object-fit: cover;
+  border: 3px solid var(--ouro-claro);
+  box-shadow: 0 0 22px rgba(255, 200, 90, 0.75);
+  background: #120807;
+}
+.destino-dica {
+  margin: 0.8rem 0 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+@media (max-width: 640px) {
+  .destino[data-fase="escolha"] {
+    flex-direction: column;
+  }
+  .coluna-destino {
+    width: min(100%, 320px);
+    min-height: 0;
+  }
+  .torre-janela {
+    --andar: 72px;
+  }
+  .torre-andar {
+    width: calc(var(--andar) * 3);
+  }
+}
+
+/* ─── PLACAR DO TORNEIO (na tela de resultado) ─── */
+.placar-torneio {
+  margin: 0 0 1rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--ouro-escuro);
+  background: color-mix(in srgb, var(--ouro) 8%, transparent);
+}
+.placar-titulo {
+  margin: 0 0 0.5rem;
+  font: 600 1.3rem/1 var(--titulo);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ouro);
+}
+.placar-itens {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0 0 0.6rem;
+}
+.placar-itens div {
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--texto) 6%, transparent);
+}
+.placar-itens dt {
+  font-size: 0.68rem;
+  color: var(--texto-suave);
+}
+.placar-itens dd {
+  margin: 0;
+  font: 600 1.3rem/1.1 var(--titulo);
+}
+.placar-total {
+  margin: 0;
+  font-size: 0.92rem;
+}
+.placar-total b {
+  font: 600 1.3rem var(--titulo);
+  color: var(--ouro);
+}
+.placar-total small {
+  color: var(--texto-suave);
+}
+.continue-contagem {
+  margin: 0 0 0.3rem;
+  font: 900 clamp(3rem, 8vw, 5rem) / 1 var(--logo);
+  color: #ff5a3a;
+  text-shadow: 0 0 22px rgba(255, 60, 20, 0.6);
+}
+
+/* ─── FIM DO TORNEIO ─── */
+.tela-fim.ativa {
+  justify-content: center;
+}
+.fim-form {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+}
+.fim-form label {
+  font: 600 1.1rem var(--titulo);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ouro);
+}
+.fim-linha {
+  display: flex;
+  gap: 0.5rem;
+}
+.fim-linha input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--borda-forte);
+  background: color-mix(in srgb, var(--fundo) 70%, transparent);
+  color: var(--texto);
+  font: 600 1rem var(--corpo);
+}
+.fim-linha input:focus-visible {
+  outline: 3px solid var(--ouro);
+  outline-offset: 1px;
+}
+.fim-status {
+  min-height: 1.2em;
+  margin: 0;
+  font-size: 0.88rem;
+}
+.fim-status[data-estado="erro"] {
+  color: #f87171;
+}
+.fim-status[data-estado="ok"] {
+  color: #34d399;
+}
+.fim-ranking .ranking {
+  margin-bottom: 1rem;
 }
 
 .titulo-rodape {
@@ -1976,6 +2379,21 @@ kbd {
   gap: 0.5rem;
   align-content: center;
 }
+/* 2 jogadores: aviso de quem joga, na cor do lado */
+.acoes-vez {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  font: 600 1.1rem/1 var(--titulo);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.06);
+}
+.acoes[data-vez="p2"] .acao {
+  border-color: rgba(255, 120, 120, 0.5);
+}
 .acao {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -2291,6 +2709,12 @@ kbd {
   .resultado-numeros {
     grid-template-columns: repeat(2, 1fr);
   }
+  .placar-itens {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ranking-colunas {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 640px) {
@@ -2409,4 +2833,10 @@ kbd {
     padding-top: 0.8rem;
     border-top: 1px solid rgba(255, 170, 90, 0.2);
   }
+}
+.acoes-vez.nome-p1 {
+  color: #ffe7a3;
+}
+.acoes-vez.nome-p2 {
+  color: #ff9d8a;
 }

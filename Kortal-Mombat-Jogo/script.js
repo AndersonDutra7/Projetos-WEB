@@ -44,6 +44,21 @@
     dificil: { danoCpu: 1.15, esperteza: 0.85 },
   };
 
+  /* ---------- torneio ---------- */
+  // cada modalidade: tamanho da torre, continues, multiplicador final, dificuldade da CPU
+  // e os chefes em posições fixas (posição na torre → id do lutador); o resto sai sorteado
+  const MODALIDADES = {
+    filhote: { nome: "Filhote", adversarios: 7, continues: 3, multiplicador: 1, cpu: "facil", chefes: { 6: 13, 7: 7 } },
+    guerreiro: { nome: "Guerreiro", adversarios: 11, continues: 4, multiplicador: 1.5, cpu: "normal", chefes: { 9: 14, 10: 13, 11: 7 } },
+    imperador: { nome: "Imperador", adversarios: 15, continues: 5, multiplicador: 2, cpu: "dificil", chefes: { 12: 15, 13: 14, 14: 13, 15: 7 } },
+  };
+  const ORDEM_MODALIDADES = ["filhote", "guerreiro", "imperador"];
+  // Goro Bernardo luta sempre no Covil de Goro e Pit Kahn no Coliseu do Imperador
+  const ARENA_DO_CHEFE = { 14: 4, 7: 6 };
+  const PONTOS = { rodada: 100, vida: 10, acerto: 25, maxAcertos: 30, perfeito: 300, turnosRapidos: 20, rapidez: 15 };
+  const CUSTO_DO_CONTINUE = 0.25;
+  const SEGUNDOS_DO_CONTINUE = 10;
+
   const estado = {
     online: false,
     lutadores: [],
@@ -51,6 +66,11 @@
     imagens: new Set(),
     poses: {},
     dificuldade: "normal",
+    // "torneio" (vale para o ranking) ou "amistosa" (contra a CPU ou com 2 jogadores no mesmo teclado)
+    modo: "torneio",
+    doisJogadores: false,
+    torneio: null,
+    rankings: {},
     passo: "p1",
     p1: null,
     p2: null,
@@ -535,7 +555,7 @@
     } catch (e) {
       /* segue com a reserva */
     }
-    desenharRanking();
+    atualizarRankings();
     if (jogo.dataset.tela === "selecao") desenharSelecao();
   }
 
@@ -549,26 +569,77 @@
     }
   }
 
-  /* ---------- ranking ---------- */
-  function desenharRanking() {
-    const lista = [...estado.lutadores].sort((a, b) => b.nivel_poder - a.nivel_poder || a.id - b.id).slice(0, 5);
-    $("#ranking-lista").innerHTML = lista
-      .map(
-        (l, i) => `<li style="${corReino(l)}">
-          <span class="ranking-pos">${i + 1}</span>
-          <span class="ranking-nome">${escapar(l.nome)}<small>${escapar(l.raca)}</small></span>
-          <span class="ranking-poder">${l.nivel_poder}</span>
-        </li>`
-      )
-      .join("");
-    $("#ranking-nota").textContent = estado.online
-      ? "Ao vivo da API: quem vence ganha poder a cada luta registrada."
-      : "Dados de exemplo enquanto a API acorda.";
+  /* ---------- ranking do torneio ---------- */
+  // cada modalidade tem o seu ranking na API (GET /pontuacoes/ranking); a tela inicial mostra
+  // os 5 melhores do Imperador e o "ver completo" mostra os 10 melhores de cada uma
+  const rosto = (l) => `img/rostos/${arquivoImagem(l)}`;
+  const dataCurta = (iso) => {
+    const d = new Date(iso);
+    return isNaN(d) ? "" : d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit" });
+  };
+  const formatarPontos = (n) => Number(n || 0).toLocaleString("pt-BR");
+
+  async function atualizarRankings(modalidades = ORDEM_MODALIDADES) {
+    if (!estado.online) return desenharRanking();
+    await Promise.all(
+      modalidades.map(async (m) => {
+        try {
+          const r = await buscarAutenticado(`/pontuacoes/ranking?modalidade=${m}&limite=10`, { tempo: 8000 });
+          if (r.status === 200) estado.rankings[m] = r.dados.dados || [];
+        } catch (e) {
+          /* mantém o que já havia */
+        }
+      })
+    );
+    desenharRanking();
   }
+
+  function itemDoRanking(p, destaque) {
+    const l = estado.lutadores.find((x) => x.id === p.lutador?.id) || p.lutador || {};
+    return `<li style="${l.reino ? corReino(l) : ""}" class="${destaque === p.id ? "destaque" : ""}">
+      <span class="ranking-pos">${p.posicao}</span>
+      ${l.id ? `<img class="ranking-rosto" src="${rosto(l)}" alt="" width="36" height="36" loading="lazy" />` : "<span></span>"}
+      <span class="ranking-nome">${escapar(p.apelido)}<small>${escapar(l.nome || "")} · ${dataCurta(p.data)}${p.concluido ? "" : ` · ${p.adversarios_vencidos} ${p.adversarios_vencidos === 1 ? "vitória" : "vitórias"}`}</small></span>
+      <span class="ranking-poder">${formatarPontos(p.pontos)}</span>
+    </li>`;
+  }
+
+  function listaDoRanking(modalidade, limite, destaque) {
+    const dados = estado.rankings[modalidade];
+    if (!estado.online && !dados)
+      return `<li class="ranking-vazio">${$("#status").dataset.estado === "acordando" ? "Acordando a API…" : "O ranking fica na API, que está dormindo agora."}</li>`;
+    if (!dados) return `<li class="ranking-vazio">Carregando…</li>`;
+    if (!dados.length) return `<li class="ranking-vazio">Ninguém pontuou ainda. Seja o primeiro!</li>`;
+    return dados.slice(0, limite).map((p) => itemDoRanking(p, destaque)).join("");
+  }
+
+  function desenharRanking() {
+    $("#ranking-lista").innerHTML = listaDoRanking("imperador", 5);
+    $("#ranking-nota").textContent = estado.online
+      ? "Os 5 melhores torneios na modalidade Imperador."
+      : "Sem a API, o torneio roda, mas a pontuação não é gravada.";
+    if ($("#modal-ranking").open) desenharRankingCompleto();
+  }
+
+  function desenharRankingCompleto() {
+    $("#ranking-colunas").innerHTML = ORDEM_MODALIDADES.map(
+      (m) => `<section class="ranking ranking-coluna">
+        <h3>${MODALIDADES[m].nome} <small>${MODALIDADES[m].adversarios} adversários · ×${String(MODALIDADES[m].multiplicador).replace(".", ",")}</small></h3>
+        <ol>${listaDoRanking(m, 10)}</ol>
+      </section>`
+    ).join("");
+  }
+
+  $("#btn-ranking-completo").addEventListener("click", () => {
+    Som.confirmar();
+    desenharRankingCompleto();
+    $("#modal-ranking").showModal();
+    atualizarRankings();
+  });
 
   /* ---------- telas ---------- */
   // música de cada tela (as telas sem música ficam em silêncio); na luta, cada arena tem o seu tema
-  const MUSICA_DA_TELA = { selecao: "selecao", arena: "selecao" };
+  const MUSICA_DA_TELA = { selecao: "selecao", arena: "selecao", destino: "selecao" };
   const MUSICA_DA_ARENA = { 1: "poco", 2: "templo", 3: "floresta", 4: "covil", 5: "fosso" };
   const musicaDaTela = (tela) => (tela === "luta" ? MUSICA_DA_ARENA[estado.arena?.id] : MUSICA_DA_TELA[tela]) ?? null;
   function irPara(tela) {
@@ -601,12 +672,19 @@
       })
       .join("");
     const passo = estado.passo === "p1";
-    $("#selecao-titulo").textContent = passo ? "Escolha seu lutador" : "Escolha o oponente";
-    $("#selecao-passo").textContent = passo ? "1 / 3" : "2 / 3";
+    const torneio = estado.modo === "torneio";
+    const [r1, r2] = rotulosDaSelecao();
+    $("#selecao-titulo").textContent = passo
+      ? estado.doisJogadores ? "Jogador 1, escolha" : "Escolha seu lutador"
+      : estado.doisJogadores ? "Jogador 2, escolha" : "Escolha o oponente";
+    $("#selecao-passo").textContent = torneio ? "1 / 2" : passo ? "1 / 3" : "2 / 3";
     $("#btn-confirmar").disabled = !estado.lutadores[estado.cursor];
-    desenharPrevia($("#previa-p1"), passo ? estado.lutadores[estado.cursor] : estado.p1, "Você");
-    desenharPrevia($("#previa-p2"), passo ? null : estado.lutadores[estado.cursor], "Oponente");
+    desenharPrevia($("#previa-p1"), passo ? estado.lutadores[estado.cursor] : estado.p1, r1);
+    desenharPrevia($("#previa-p2"), passo ? null : estado.lutadores[estado.cursor], r2);
   }
+
+  const rotulosDaSelecao = () =>
+    estado.modo === "torneio" ? ["Você", "Torre"] : estado.doisJogadores ? ["Jogador 1", "Jogador 2"] : ["Você", "Oponente"];
 
   function desenharPrevia(el, l, rotulo) {
     if (!l) {
@@ -637,7 +715,10 @@
     const l = estado.lutadores[estado.cursor];
     if (!l) return;
     Som.confirmar();
-    if (estado.passo === "p1") {
+    if (estado.passo === "p1" && estado.modo === "torneio") {
+      estado.p1 = l;
+      abrirDestino();
+    } else if (estado.passo === "p1") {
       estado.p1 = l;
       estado.passo = "p2";
       estado.cursor = indiceDe(INICIO_P2);
@@ -667,8 +748,9 @@
     estado.cursor = Number(card.dataset.i);
     $$(".card-lutador", grade).forEach((c) => c.setAttribute("aria-selected", String(c === card)));
     const l = estado.lutadores[estado.cursor];
-    if (estado.passo === "p1") desenharPrevia($("#previa-p1"), l, "Você");
-    else desenharPrevia($("#previa-p2"), l, "Oponente");
+    const [r1, r2] = rotulosDaSelecao();
+    if (estado.passo === "p1") desenharPrevia($("#previa-p1"), l, r1);
+    else desenharPrevia($("#previa-p2"), l, r2);
     $("#btn-confirmar").disabled = false;
   });
 
@@ -717,6 +799,403 @@
     if (card) escolherArena(Number(card.dataset.i));
   });
   $("#btn-arena-aleatoria").addEventListener("click", () => escolherArena(Math.floor(Math.random() * estado.arenas.length)));
+
+  /* ---------- torneio: destino e torre ---------- */
+  const lutadorPorId = (id) => estado.lutadores.find((l) => l.id === id);
+  function embaralhar(lista) {
+    for (let i = lista.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [lista[i], lista[j]] = [lista[j], lista[i]];
+    }
+    return lista;
+  }
+
+  // a torre vai do 1º adversário (base) ao último (topo, sempre o Pit Kahn)
+  function montarTorre(chave, eu) {
+    const m = MODALIDADES[chave];
+    const chefes = Object.values(m.chefes);
+    const torre = Array(m.adversarios).fill(null);
+    for (const [pos, id] of Object.entries(m.chefes)) torre[pos - 1] = lutadorPorId(id);
+    // no Imperador entram todos os 15, inclusive o próprio lutador (luta espelhada);
+    // no Filhote e no Guerreiro o sorteio pula o lutador escolhido
+    const sorteio = embaralhar(estado.lutadores.filter((l) => !chefes.includes(l.id) && (chave === "imperador" || l.id !== eu.id)));
+    for (let i = 0; i < torre.length; i++) if (!torre[i]) torre[i] = sorteio.pop() || sortear(estado.lutadores);
+    return torre;
+  }
+
+  const torres = {};
+  let rostosCarregados = [];
+  let destinoCursor = 2;
+
+  function abrirDestino() {
+    for (const m of ORDEM_MODALIDADES) torres[m] = montarTorre(m, estado.p1);
+    // os rostos já vão baixando enquanto o jogador escolhe
+    // (guardados numa lista para o navegador não descartar e pedir de novo)
+    rostosCarregados = estado.lutadores.map((l) => Object.assign(new Image(), { src: rosto(l) }));
+    desenharDestino();
+    irPara("destino");
+    focarDestino();
+  }
+
+  function htmlTorre(lista, { vencidos = 0 } = {}) {
+    // de cima para baixo: o último adversário no topo
+    return lista
+      .map((l, i) => ({ l, i }))
+      .reverse()
+      .map(
+        ({ l, i }) => `<li class="torre-andar ${i < vencidos ? "vencido" : ""}" data-andar="${i}" style="${corReino(l)}" title="${i + 1}º · ${escapar(l.nome)}">
+          <img src="${rosto(l)}" alt="" width="128" height="128" draggable="false" />
+          <span class="andar-nome"><small>${i + 1}º</small>${escapar(l.nome)}</span>
+        </li>`
+      )
+      .join("");
+  }
+
+  // na escolha, só os nomes das três modalidades, lado a lado; a torre só aparece depois
+  function desenharDestino() {
+    $("#destino-titulo").textContent = "Escolha seu destino";
+    $("#destino-passo").textContent = "2 / 2";
+    $("#destino-dica").hidden = false;
+    $("#destino").dataset.fase = "escolha";
+    $("#destino").innerHTML = ORDEM_MODALIDADES.map((chave, i) => {
+      const m = MODALIDADES[chave];
+      return `<button class="coluna-destino" type="button" role="option" data-i="${i}" data-modalidade="${chave}" aria-selected="${i === destinoCursor}">
+        <span class="coluna-cabeca">
+          <strong>${m.nome}</strong>
+          <small>${m.adversarios} adversários</small>
+          <small>${m.continues} continues · pontos ×${String(m.multiplicador).replace(".", ",")}</small>
+        </span>
+      </button>`;
+    }).join("");
+  }
+
+  function focarDestino() {
+    $$(".coluna-destino").forEach((c, i) => c.setAttribute("aria-selected", String(i === destinoCursor)));
+    $(`.coluna-destino[data-i="${destinoCursor}"]`)?.focus({ preventScroll: true });
+  }
+
+  $("#destino").addEventListener("click", (e) => {
+    const coluna = e.target.closest(".coluna-destino");
+    if (!coluna || $("#destino").dataset.fase !== "escolha") return;
+    destinoCursor = Number(coluna.dataset.i);
+    confirmarDestino();
+  });
+  $("#destino").addEventListener("mouseover", (e) => {
+    const coluna = e.target.closest(".coluna-destino");
+    if (!coluna || $("#destino").dataset.fase !== "escolha" || Number(coluna.dataset.i) === destinoCursor) return;
+    destinoCursor = Number(coluna.dataset.i);
+    Som.navegar();
+    focarDestino();
+  });
+
+  function confirmarDestino() {
+    const chave = ORDEM_MODALIDADES[destinoCursor];
+    Som.confirmar();
+    estado.torneio = {
+      modalidade: chave,
+      regra: MODALIDADES[chave],
+      torre: torres[chave],
+      indice: 0,
+      pontos: 0,
+      continues: 0,
+      lutas: [],
+    };
+    mostrarTorre("descida");
+  }
+
+  // a torre da modalidade escolhida, ampliada: na descida, mostra a torre inteira, aproxima no
+  // último adversário e desce devagar até o primeiro, com o rosto do jogador ao lado;
+  // na subida (entre as lutas), sobe um andar a cada vitória
+  async function mostrarTorre(tipo) {
+    const t = estado.torneio;
+    const destino = $("#destino");
+    destino.dataset.fase = tipo;
+    $("#destino-titulo").textContent = `Torneio ${t.regra.nome}`;
+    $("#destino-passo").textContent = `Luta ${t.indice + 1} de ${t.regra.adversarios}`;
+    $("#destino-dica").hidden = true;
+    destino.innerHTML = `<div class="torre-placa">
+        <strong>${t.regra.nome}</strong>
+        <small>${formatarPontos(t.pontos)} pontos · ${t.regra.continues - t.continues} continues</small>
+      </div>
+      <div class="torre-janela">
+        <div class="torre-trilho">
+          <ol class="torre">${htmlTorre(t.torre, { vencidos: t.indice })}</ol>
+          <img class="torre-jogador" src="${rosto(estado.p1)}" alt="${escapar(estado.p1.nome)}" width="64" height="64" />
+        </div>
+      </div>`;
+    if (jogo.dataset.tela !== "destino") irPara("destino");
+    const janela = $(".torre-janela", destino);
+    const trilho = $(".torre-trilho", destino);
+    const jogador = $(".torre-jogador", destino);
+    const andar = (i) => $(`.torre-andar[data-andar="${i}"]`, destino);
+    const viva = () => destino.dataset.fase === tipo && jogo.dataset.tela === "destino";
+    const curva = "cubic-bezier(.45,0,.35,1)";
+    // câmera: escala e deslocamento do trilho; o jogador acompanha o andar
+    const camera = (escala, y, ms) => {
+      trilho.style.transition = ms ? `transform ${ms}ms ${curva}` : "none";
+      trilho.style.transform = `translate(-50%, ${y}px) scale(${escala})`;
+    };
+    const focar = (i, ms) => {
+      const alvo = andar(i);
+      camera(1, janela.clientHeight / 2 - (alvo.offsetTop + alvo.offsetHeight / 2), ms);
+      jogador.style.transition = ms ? `transform ${ms}ms ${curva}, opacity .4s` : "opacity .4s";
+      jogador.style.transform = `translate(${alvo.offsetLeft - jogador.offsetWidth - 16}px, ${alvo.offsetTop + (alvo.offsetHeight - jogador.offsetHeight) / 2}px)`;
+    };
+    const devagar = (ms) => (reduzirMovimento ? 0 : ms);
+    // a torre só aparece com os rostos prontos (no máximo 4 s de espera)
+    trilho.style.opacity = "0";
+    await Promise.race([Promise.all($$("img", trilho).map((img) => img.decode().catch(() => {}))), esperar(4000)]);
+    if (!viva()) return;
+    trilho.style.opacity = "1";
+
+    if (tipo === "descida") {
+      // 1) a torre inteira, reduzida para caber
+      const altura = trilho.offsetHeight;
+      const escala = Math.min(1, (janela.clientHeight - 16) / altura);
+      jogador.style.opacity = "0";
+      camera(escala, Math.max(8, (janela.clientHeight - altura * escala) / 2), 0);
+      await esperar(devagar(1300));
+      if (!viva()) return;
+      // 2) aproxima no topo (o último adversário)
+      focar(t.regra.adversarios - 1, devagar(1400));
+      await esperar(devagar(1500));
+      if (!viva()) return;
+      jogador.style.opacity = "1";
+      Som.navegar();
+      await esperar(devagar(500));
+      if (!viva()) return;
+      // 3) desce devagar, andar por andar, até o primeiro adversário
+      const ms = devagar(Math.max(3000, t.regra.adversarios * 520));
+      focar(t.indice, ms);
+      await esperar(ms);
+    } else {
+      focar(Math.max(0, t.indice - 1), 0);
+      await esperar(devagar(700));
+      if (!viva()) return;
+      focar(t.indice, devagar(1300));
+      await esperar(devagar(1300));
+    }
+    if (!viva()) return;
+    andar(t.indice)?.classList.add("proximo");
+    Som.confirmar();
+    await esperar(reduzirMovimento ? 500 : 1300);
+    if (!viva()) return;
+    proximaLutaDoTorneio();
+  }
+
+  function proximaLutaDoTorneio() {
+    const t = estado.torneio;
+    estado.p2 = t.torre[t.indice];
+    estado.dificuldade = t.regra.cpu;
+    const fixa = ARENA_DO_CHEFE[estado.p2.id];
+    // fora dos chefes, a arena sai sorteada (sem repetir a anterior)
+    const outras = estado.arenas.filter((a) => a.id !== estado.arena?.id);
+    estado.arena = (fixa && estado.arenas.find((a) => a.id === fixa)) || sortear(outras.length ? outras : estado.arenas);
+    mostrarVersus();
+  }
+
+  // pontos de uma luta vencida, no estilo arcade (as rodadas perdidas não pontuam)
+  function pontuarLuta(luta) {
+    const rodadas = luta.rodadasP1;
+    const itens = [
+      ["Rodadas vencidas", rodadas.length * PONTOS.rodada],
+      ["Vida que sobrou", rodadas.reduce((s, r) => s + r.vida, 0) * PONTOS.vida],
+      ["Golpes acertados", Math.min(luta.p1.stats.acertos, PONTOS.maxAcertos) * PONTOS.acerto],
+      ["Perfect", rodadas.filter((r) => r.perfeito).length * PONTOS.perfeito],
+      ["Rapidez", rodadas.reduce((s, r) => s + Math.max(0, PONTOS.turnosRapidos - r.turnos), 0) * PONTOS.rapidez],
+    ];
+    return { itens, total: itens.reduce((s, [, v]) => s + v, 0) };
+  }
+
+  const pontosFinais = (t) => Math.round(t.pontos * t.regra.multiplicador);
+
+  let relogioContinue = null;
+  function pararContinue() {
+    clearInterval(relogioContinue);
+    relogioContinue = null;
+  }
+
+  // depois de cada luta do torneio: soma os pontos e decide o próximo passo
+  function resultadoDoTorneio(venci) {
+    const t = estado.torneio;
+    const luta = estado.luta;
+    const placar = $("#placar-torneio");
+    const botoes = { proxima: $("#btn-proxima"), continuar: $("#btn-continuar"), encerrar: $("#btn-encerrar"), desistir: $("#btn-desistir") };
+    Object.values(botoes).forEach((b) => (b.hidden = true));
+    placar.hidden = false;
+
+    if (venci) {
+      const { itens, total } = pontuarLuta(luta);
+      t.pontos += total;
+      t.lutas.push({ adversario: estado.p2.id, pontos: total });
+      t.indice++;
+      const campeao = t.indice >= t.regra.adversarios;
+      placar.innerHTML = `
+        <p class="placar-titulo">Luta ${t.indice} de ${t.regra.adversarios} · ${escapar(t.regra.nome)}</p>
+        <dl class="placar-itens">${itens.map(([nome, v]) => `<div><dt>${nome}</dt><dd>${formatarPontos(v)}</dd></div>`).join("")}</dl>
+        <p class="placar-total">Esta luta <b>+${formatarPontos(total)}</b> · No torneio <b>${formatarPontos(t.pontos)}</b>
+          <small>(×${String(t.regra.multiplicador).replace(".", ",")} no fim = ${formatarPontos(pontosFinais(t))})</small></p>`;
+      (campeao ? botoes.encerrar : botoes.proxima).hidden = false;
+      (campeao ? botoes.encerrar : botoes.proxima).focus({ preventScroll: true });
+      return;
+    }
+
+    const restam = t.regra.continues - t.continues;
+    if (restam <= 0) {
+      placar.innerHTML = `<p class="placar-titulo">Fim de jogo</p>
+        <p class="placar-total">Sem continues. Você venceu <b>${t.indice}</b> de ${t.regra.adversarios} adversários e fez <b>${formatarPontos(pontosFinais(t))}</b> pontos.</p>`;
+      botoes.encerrar.hidden = false;
+      botoes.encerrar.focus({ preventScroll: true });
+      return;
+    }
+    // Continue? com contagem regressiva: refaz a mesma luta, mas custa 25% dos pontos
+    let segundos = SEGUNDOS_DO_CONTINUE;
+    const custo = Math.round(t.pontos * CUSTO_DO_CONTINUE);
+    const desenhar = () => {
+      placar.innerHTML = `<p class="placar-titulo">Continue?</p>
+        <p class="continue-contagem" aria-live="off">${segundos}</p>
+        <p class="placar-total">${restam} ${restam === 1 ? "continue restante" : "continues restantes"} · custa <b>${formatarPontos(custo)}</b> pontos (25%)</p>`;
+    };
+    desenhar();
+    botoes.continuar.hidden = false;
+    botoes.desistir.hidden = false;
+    botoes.continuar.focus({ preventScroll: true });
+    pararContinue();
+    relogioContinue = setInterval(() => {
+      if (jogo.dataset.tela !== "resultado") return pararContinue();
+      segundos--;
+      if (segundos <= 0) {
+        pararContinue();
+        fimDoTorneio();
+        return;
+      }
+      Som.navegar();
+      desenhar();
+    }, 1000);
+  }
+
+  $("#btn-proxima").addEventListener("click", () => {
+    Som.confirmar();
+    mostrarTorre("subida");
+  });
+  $("#btn-continuar").addEventListener("click", () => {
+    const t = estado.torneio;
+    if (!t || t.continues >= t.regra.continues) return;
+    pararContinue();
+    t.continues++;
+    t.pontos = Math.round(t.pontos * (1 - CUSTO_DO_CONTINUE));
+    Som.confirmar();
+    mostrarVersus();
+  });
+  $("#btn-encerrar").addEventListener("click", () => fimDoTorneio());
+  $("#btn-desistir").addEventListener("click", () => {
+    pararContinue();
+    fimDoTorneio();
+  });
+
+  /* ---------- torneio: fim e gravação no ranking ---------- */
+  const CHAVE_APELIDO = "kortal:apelido";
+  function fimDoTorneio() {
+    pararContinue();
+    const t = estado.torneio;
+    if (!t) return voltarAoTitulo();
+    const campeao = t.indice >= t.regra.adversarios;
+    t.final = pontosFinais(t);
+    t.gravado = false;
+    $(".tela-fim").dataset.resultado = campeao ? "vitoria" : "derrota";
+    $("#fim-figura").setAttribute("style", corReino(estado.p1));
+    $("#fim-figura").innerHTML = figura(estado.p1);
+    $("#fim-selo").textContent = campeao ? "Campeão" : "Fim do torneio";
+    $("#fim-titulo").textContent = campeao
+      ? `${estado.p1.nome} conquista o torneio ${t.regra.nome}!`
+      : `${estado.p1.nome} cai no ${t.indice + 1}º andar da torre ${t.regra.nome}`;
+    $("#fim-numeros").innerHTML = `
+      <div><dt>Pontos</dt><dd>${formatarPontos(t.final)}</dd></div>
+      <div><dt>Adversários vencidos</dt><dd>${t.indice} / ${t.regra.adversarios}</dd></div>
+      <div><dt>Continues</dt><dd>${t.continues} / ${t.regra.continues}</dd></div>
+      <div><dt>Multiplicador</dt><dd>×${String(t.regra.multiplicador).replace(".", ",")}</dd></div>`;
+    const form = $("#fim-form");
+    const entrada = $("#fim-apelido");
+    const pode = t.indice > 0;
+    form.hidden = !pode;
+    entrada.disabled = false;
+    $("#btn-gravar").disabled = false;
+    try {
+      entrada.value = localStorage.getItem(CHAVE_APELIDO) || "";
+    } catch (e) {
+      entrada.value = "";
+    }
+    $("#fim-status").textContent = !estado.online ? "A API está dormindo: tente gravar daqui a pouco." : "";
+    $("#fim-status").dataset.estado = "";
+    $("#fim-ranking").innerHTML = pode ? "" : `<p class="ranking-nota">Vença pelo menos uma luta para entrar no ranking.</p>`;
+    irPara("fim");
+    trocarFundoMenu();
+    (campeao ? Som.vitoria : Som.derrota)();
+    if (pode) entrada.focus({ preventScroll: true });
+    else $("#btn-fim-novo").focus({ preventScroll: true });
+  }
+
+  $("#fim-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const t = estado.torneio;
+    const status = $("#fim-status");
+    const entrada = $("#fim-apelido");
+    const apelido = entrada.value.trim().replace(/\s+/g, " ");
+    if (!t || t.gravado) return;
+    if (!apelido || apelido.length > 20 || !/^[\p{L}\p{N} ._-]+$/u.test(apelido)) {
+      status.dataset.estado = "erro";
+      status.textContent = "Use de 1 a 20 caracteres: letras, números, espaço, ponto, hífen ou sublinhado.";
+      entrada.focus();
+      return;
+    }
+    if (!estado.online && !(await acordarServidor())) {
+      status.dataset.estado = "erro";
+      status.textContent = "A API continua dormindo. Tente de novo em instantes.";
+      return;
+    }
+    try {
+      localStorage.setItem(CHAVE_APELIDO, apelido);
+    } catch (erro) {
+      /* sem armazenamento local */
+    }
+    $("#btn-gravar").disabled = true;
+    status.dataset.estado = "enviando";
+    status.textContent = "Gravando no ranking…";
+    try {
+      const r = await buscarAutenticado("/pontuacoes", {
+        metodo: "POST",
+        corpo: {
+          apelido,
+          modalidade: t.modalidade,
+          lutador_id: estado.p1.id,
+          pontos: t.final,
+          adversarios_vencidos: t.indice,
+          continues: t.continues,
+        },
+      });
+      if (r.status === 201) {
+        t.gravado = true;
+        entrada.disabled = true;
+        status.dataset.estado = "ok";
+        status.innerHTML = `Gravado! <b>${escapar(apelido)}</b> ficou em <b>${r.dados.posicao}º</b> no ranking ${escapar(t.regra.nome)}.`;
+        await atualizarRankings([t.modalidade]);
+        $("#fim-ranking").innerHTML = `<section class="ranking"><h3>Ranking ${escapar(t.regra.nome)}</h3><ol>${listaDoRanking(t.modalidade, 10, r.dados.id)}</ol></section>`;
+        return;
+      }
+      status.dataset.estado = "erro";
+      status.textContent = `A API não gravou (${r.status}): ${r.dados?.erro || "erro desconhecido"}.`;
+    } catch (erro) {
+      status.dataset.estado = "erro";
+      status.textContent = "Não foi possível falar com a API agora. Tente de novo.";
+    }
+    $("#btn-gravar").disabled = false;
+  });
+
+  $("#btn-fim-menu").addEventListener("click", () => voltarAoTitulo());
+  $("#btn-fim-novo").addEventListener("click", () => {
+    Som.confirmar();
+    abrirTorneio();
+  });
 
   /* ---------- versus ---------- */
   async function mostrarVersus() {
@@ -769,7 +1248,13 @@
       rodada: 1,
       ocupado: true,
       fim: false,
-      dificuldade: DIFICULDADES[estado.dificuldade],
+      // com 2 jogadores ninguém tem bônus de dano: os dois lados são gente
+      doisJogadores: estado.doisJogadores,
+      dificuldade: estado.doisJogadores ? { danoCpu: 1, esperteza: 0 } : DIFICULDADES[estado.dificuldade],
+      vez: "p1",
+      turnosRodada: 0,
+      // rodadas vencidas pelo jogador 1 (vida que sobrou, perfect, turnos): base dos pontos do torneio
+      rodadasP1: [],
     });
     $("#cenario-luta").innerHTML = Arenas.montar(estado.arena.id);
     $("#palco").classList.remove("em-combate");
@@ -792,6 +1277,8 @@
   async function comecarRodada() {
     const luta = estado.luta;
     Som.trilha(musicaDaTela("luta")); // depois de um K.O. a música da arena recomeça
+    luta.vez = "p1";
+    luta.turnosRodada = 0;
     $("#hud-rodada").textContent = `Rodada ${luta.rodada}`;
     registrar(`<b>Rodada ${luta.rodada}</b> em ${escapar(estado.arena.nome)}.`, "sistema");
     // o locutor chama a rodada; a última (os dois a uma vitória do título) é o "Final Round"
@@ -842,24 +1329,33 @@
     }
   }
 
+  // teclas de cada jogador: o 1 usa 1 a 5; com 2 jogadores, o 2 usa 6 a 0
+  const TECLAS = { p1: ["1", "2", "3", "4", "5"], p2: ["6", "7", "8", "9", "0"] };
+  const quemJoga = (luta) => (luta.doisJogadores && luta.vez === "p2" ? luta.p2 : luta.p1);
+
   function desenharAcoes() {
     const luta = estado.luta;
-    const eu = luta.p1;
+    const eu = quemJoga(luta);
+    const teclas = TECLAS[eu.lado];
     const travado = luta.ocupado || luta.fim;
+    $("#acoes").dataset.vez = luta.doisJogadores ? eu.lado : "";
+    const vez = luta.doisJogadores
+      ? `<p class="acoes-vez nome-${eu.lado}" role="status">Vez do Jogador ${eu.lado === "p1" ? 1 : 2} · ${escapar(eu.l.nome)}</p>`
+      : "";
     const acoes = [
-      { tipo: "soco", tecla: "1", nome: "Soco", detalhe: `${REGRAS.soco.dano} · +1⚡` },
-      { tipo: "chute", tecla: "2", nome: "Chute", detalhe: `${REGRAS.chute.dano} · +1⚡` },
-      { tipo: "defesa", tecla: "3", nome: "Defesa", detalhe: `+${REGRAS.defesa.energia}⚡` },
+      { tipo: "soco", tecla: teclas[0], nome: "Soco", detalhe: `${REGRAS.soco.dano} · +1⚡` },
+      { tipo: "chute", tecla: teclas[1], nome: "Chute", detalhe: `${REGRAS.chute.dano} · +1⚡` },
+      { tipo: "defesa", tecla: teclas[2], nome: "Defesa", detalhe: `+${REGRAS.defesa.energia}⚡` },
       ...eu.golpes.map((g, i) => ({
         tipo: "especial",
         indice: i,
-        tecla: String(4 + i),
+        tecla: teclas[3 + i],
         nome: g.nome,
         detalhe: `${g.dano} · ${g.custo}⚡`,
         falta: eu.energia < g.custo,
       })),
     ];
-    $("#acoes").innerHTML = acoes
+    $("#acoes").innerHTML = vez + acoes
       .map(
         (a) => `<button class="acao acao-${a.tipo}" type="button" data-tipo="${a.tipo}" ${a.indice !== undefined ? `data-indice="${a.indice}"` : ""}
           ${travado || a.falta ? "disabled" : ""} title="${a.falta ? "Energia insuficiente" : ""}">
@@ -873,7 +1369,7 @@
     const btn = e.target.closest(".acao");
     if (!btn || btn.disabled) return;
     const acao = { tipo: btn.dataset.tipo };
-    if (acao.tipo === "especial") acao.golpe = estado.luta.p1.golpes[Number(btn.dataset.indice)];
+    if (acao.tipo === "especial") acao.golpe = quemJoga(estado.luta).golpes[Number(btn.dataset.indice)];
     jogarTurno(acao);
   });
 
@@ -922,13 +1418,24 @@
   async function jogarTurno(acao) {
     const luta = estado.luta;
     if (!luta || luta.ocupado || luta.fim) return;
-    if (acao.tipo === "especial" && (!acao.golpe || luta.p1.energia < acao.golpe.custo)) return;
+    const atacante = quemJoga(luta);
+    const alvo = atacante === luta.p1 ? luta.p2 : luta.p1;
+    if (acao.tipo === "especial" && (!acao.golpe || atacante.energia < acao.golpe.custo)) return;
     luta.ocupado = true;
     desenharAcoes();
 
-    await executar(luta.p1, luta.p2, acao);
+    await executar(atacante, alvo, acao);
     if (luta !== estado.luta) return;
-    if (luta.p2.vida > 0) {
+    if (atacante === luta.p1) luta.turnosRodada++;
+    if (luta.doisJogadores && atacante === luta.p1 && luta.p2.vida > 0) {
+      // passa a vez para o jogador 2, que responde no mesmo teclado
+      luta.vez = "p2";
+      luta.ocupado = false;
+      desenharAcoes();
+      return;
+    }
+    luta.vez = "p1";
+    if (!luta.doisJogadores && luta.p2.vida > 0) {
       await esperar(380);
       await executar(luta.p2, luta.p1, decidirCpu());
       if (luta !== estado.luta) return;
@@ -1126,6 +1633,7 @@
     const vencedor = luta.p1.vida > 0 ? luta.p1 : luta.p2;
     const perdedor = vencedor === luta.p1 ? luta.p2 : luta.p1;
     vencedor.vitorias++;
+    if (vencedor === luta.p1) luta.rodadasP1.push({ vida: vencedor.vida, perfeito: vencedor.vida === REGRAS.vida, turnos: luta.turnosRodada });
     $("#palco").classList.remove("em-combate");
     perdedor.el.classList.add("nocaute");
     vencedor.venceu = true;
@@ -1178,8 +1686,11 @@
   async function fimDaLuta(vencedor, perdedor) {
     const luta = estado.luta;
     luta.fim = true;
-    const venci = vencedor === luta.p1;
-    const eu = luta.p1;
+    const torneio = estado.modo === "torneio" && estado.torneio;
+    // com 2 jogadores a tela mostra quem venceu; contra a CPU, sempre o jogador 1
+    const venci = vencedor === luta.p1 || luta.doisJogadores;
+    const eu = luta.doisJogadores ? vencedor : luta.p1;
+    const outro = eu === luta.p1 ? luta.p2 : luta.p1;
     const precisao = eu.stats.tentativas ? Math.round((eu.stats.acertos / eu.stats.tentativas) * 100) : 0;
     const especiaisAcertados = Object.values(eu.stats.especiais).reduce((s, e) => s + e.acertos, 0);
 
@@ -1187,19 +1698,28 @@
     $(".tela-resultado").dataset.resultado = venci ? "vitoria" : "derrota";
     $("#resultado-figura").setAttribute("style", corReino(eu.l));
     $("#resultado-figura").innerHTML = figura(eu.l);
-    $("#resultado-selo").textContent = venci ? "Vitória" : "Derrota";
+    $("#resultado-selo").textContent = luta.doisJogadores
+      ? `Jogador ${vencedor === luta.p1 ? 1 : 2} vence`
+      : venci ? "Vitória" : "Derrota";
     $("#resultado-titulo").textContent = venci
-      ? `${eu.l.nome} vence ${perdedor.l.nome} na arena ${estado.arena.nome}`
+      ? `${vencedor.l.nome} vence ${perdedor.l.nome} na arena ${estado.arena.nome}`
       : `${vencedor.l.nome} derrota ${eu.l.nome} na arena ${estado.arena.nome}`;
     $("#resultado-numeros").innerHTML = `
-      <div><dt>Rodadas</dt><dd>${eu.vitorias} × ${luta.p2.vitorias}</dd></div>
+      <div><dt>Rodadas</dt><dd>${eu.vitorias} × ${outro.vitorias}</dd></div>
       <div><dt>Dano causado</dt><dd>${eu.stats.dano}</dd></div>
       <div><dt>Precisão</dt><dd>${precisao}%</dd></div>
       <div><dt>Especiais acertados</dt><dd>${especiaisAcertados}</dd></div>`;
     $("#narracao-texto").textContent = "";
     $("#narracao-fonte").textContent = "";
+    // no torneio, Revanche e Trocar dão lugar a Próxima luta, Continuar ou Ver resultado
+    $(".tela-resultado").dataset.modo = torneio ? "torneio" : "amistosa";
+    $("#btn-revanche").hidden = Boolean(torneio);
+    $("#btn-trocar").hidden = Boolean(torneio);
+    $("#placar-torneio").hidden = true;
+    ["#btn-proxima", "#btn-continuar", "#btn-encerrar", "#btn-desistir"].forEach((b) => ($(b).hidden = true));
     irPara("resultado");
     trocarFundoMenu();
+    if (torneio) resultadoDoTorneio(vencedor === luta.p1);
 
     const contexto = { vencedor: vencedor.l, perdedor: perdedor.l, lado: vencedor, arena: estado.arena, luta };
     const combateId = await registrarCombate(vencedor);
@@ -1213,13 +1733,13 @@
     const el = $("#resultado-api");
     if (!estado.online) {
       el.dataset.estado = "local";
-      el.textContent = "Modo local: a API está dormindo, então esta luta não entrou no ranking.";
+      el.textContent = "Modo local: a API está dormindo, então esta luta não foi registrada.";
       return null;
     }
     if (luta.p1.l.id === luta.p2.l.id) {
       // a API só registra combates entre lutadores diferentes
       el.dataset.estado = "local";
-      el.textContent = "Luta espelhada: valeu a diversão, mas não entra no ranking da API.";
+      el.textContent = "Luta espelhada: valeu a diversão, mas a API só registra lutas entre lutadores diferentes.";
       return null;
     }
     const golpes = [luta.p1, luta.p2].flatMap((c) =>
@@ -1245,16 +1765,15 @@
         vencedor.l.nivel_poder = Math.min(100, vencedor.l.nivel_poder + ganho);
         el.dataset.estado = "ok";
         el.innerHTML = `Luta registrada na API: <b>combate #${r.dados.id}</b>. ${escapar(vencedor.l.nome)} ${
-          ganho ? `ganhou <b>+${ganho}</b> de poder no ranking` : "já está no poder máximo"
+          ganho ? `ganhou <b>+${ganho}</b> de poder` : "já está no poder máximo"
         }.`;
-        desenharRanking();
         return r.dados.id;
       }
       el.dataset.estado = "erro";
       el.textContent = `A API não registrou a luta (${r.status}): ${r.dados?.erro || "erro desconhecido"}.`;
     } catch (e) {
       el.dataset.estado = "erro";
-      el.textContent = "Não foi possível falar com a API agora. A luta valeu, mas ficou fora do ranking.";
+      el.textContent = "Não foi possível falar com a API agora. A luta valeu, mas não foi registrada.";
     }
     return null;
   }
@@ -1335,7 +1854,8 @@
   $("#btn-trocar").addEventListener("click", () => abrirSelecao());
   $("#btn-menu").addEventListener("click", () => voltarAoTitulo());
   $("#btn-pausa").addEventListener("click", () => {
-    if (confirm("Sair da luta? Ela não será registrada.")) voltarAoTitulo();
+    const aviso = estado.modo === "torneio" ? "Sair da luta? O torneio termina sem ir para o ranking." : "Sair da luta? Ela não será registrada.";
+    if (confirm(aviso)) voltarAoTitulo();
   });
 
   /* ---------- navegação ---------- */
@@ -1353,14 +1873,45 @@
   function voltarAoTitulo() {
     tituloFalado = false;
     setTimeout(falarTitulo, 300);
+    pararContinue();
     estado.luta = null;
-    desenharRanking();
+    estado.torneio = null;
+    atualizarRankings();
     irPara("titulo");
     trocarFundoMenu();
   }
 
-  $("#btn-comecar").addEventListener("click", () => {
-    estado.dificuldade = $('input[name="dificuldade"]:checked').value;
+  // torneio: escolhe o lutador e depois o destino (a dificuldade vem da modalidade)
+  function abrirTorneio() {
+    estado.modo = "torneio";
+    estado.doisJogadores = false;
+    estado.torneio = null;
+    abrirSelecao();
+  }
+  $("#btn-torneio").addEventListener("click", () => {
+    Som.confirmar();
+    abrirTorneio();
+  });
+
+  // amistosa: contra a CPU (com dificuldade) ou 2 jogadores no mesmo teclado; não vale ranking
+  const modalAmistosa = $("#modal-amistosa");
+  const atualizarAmistosa = () => {
+    const humano = $('input[name="oponente"]:checked', modalAmistosa).value === "humano";
+    $("#amistosa-dificuldade").hidden = humano;
+    $("#amistosa-2p").hidden = !humano;
+  };
+  modalAmistosa.addEventListener("change", atualizarAmistosa);
+  $("#btn-amistosa").addEventListener("click", () => {
+    Som.confirmar();
+    atualizarAmistosa();
+    modalAmistosa.showModal();
+  });
+  modalAmistosa.addEventListener("close", () => {
+    if (modalAmistosa.returnValue !== "ok") return;
+    estado.modo = "amistosa";
+    estado.torneio = null;
+    estado.doisJogadores = $('input[name="oponente"]:checked', modalAmistosa).value === "humano";
+    estado.dificuldade = $('input[name="dificuldade"]:checked', modalAmistosa).value;
     Som.confirmar();
     abrirSelecao();
   });
@@ -1372,7 +1923,7 @@
   let tituloFalado = false;
   function falarTitulo(e) {
     if (tituloFalado || jogo.dataset.tela !== "titulo") return;
-    if (e && (e.target.closest?.("#btn-comecar") || e.key === "Enter")) return;
+    if (e && (e.target.closest?.("#btn-torneio, dialog") || e.key === "Enter")) return;
     tituloFalado = true;
     Som.falar("titulo");
   }
@@ -1383,7 +1934,14 @@
   $$("[data-voltar]").forEach((b) => b.addEventListener("click", voltar));
   function voltar() {
     const tela = jogo.dataset.tela;
-    if (tela === "arena") {
+    if (tela === "destino") {
+      if ($("#destino").dataset.fase !== "escolha") return;
+      estado.passo = "p1";
+      estado.cursor = Math.max(0, estado.lutadores.indexOf(estado.p1));
+      desenharSelecao();
+      irPara("selecao");
+      $(`.card-lutador[data-i="${estado.cursor}"]`)?.focus({ preventScroll: true });
+    } else if (tela === "arena") {
       estado.passo = "p2";
       estado.cursor = indiceDe(INICIO_P2);
       desenharSelecao();
@@ -1397,12 +1955,25 @@
   }
 
   document.addEventListener("keydown", (e) => {
-    if ($("#modal-ajuda").open || e.ctrlKey || e.metaKey || e.altKey) return;
+    if ($$("dialog").some((d) => d.open) || e.ctrlKey || e.metaKey || e.altKey) return;
     const tela = jogo.dataset.tela;
 
-    if (tela === "titulo" && e.key === "Enter" && !e.target.closest("a, button:not(#btn-comecar)")) {
+    if (tela === "titulo" && e.key === "Enter" && !e.target.closest("a, button:not(#btn-torneio)")) {
       e.preventDefault();
-      $("#btn-comecar").click();
+      $("#btn-torneio").click();
+    } else if (tela === "destino") {
+      if (e.key === "Escape") return voltar();
+      if ($("#destino").dataset.fase !== "escolha") return;
+      const passos = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+      if (passos[e.key]) {
+        e.preventDefault();
+        Som.navegar();
+        destinoCursor = (destinoCursor + passos[e.key] + ORDEM_MODALIDADES.length) % ORDEM_MODALIDADES.length;
+        focarDestino();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        confirmarDestino();
+      }
     } else if (tela === "selecao") {
       const colunas = colunasDaGrade();
       const passos = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: colunas, ArrowUp: -colunas };
@@ -1425,17 +1996,24 @@
         cards[(Math.max(0, i) + passos[e.key] + cards.length) % cards.length].focus();
       }
     } else if (tela === "luta") {
-      const n = Number(e.key);
-      if (n >= 1 && n <= 5) {
-        const btn = $$(".acao")[n - 1];
+      // com 2 jogadores, cada um só joga com as suas teclas e na sua vez
+      const luta = estado.luta;
+      const vez = luta ? quemJoga(luta).lado : "p1";
+      const n = TECLAS[vez].indexOf(e.key);
+      if (n >= 0) {
+        const btn = $$(".acao")[n];
         if (btn && !btn.disabled) {
           e.preventDefault();
           btn.click();
         }
       } else if (e.key === "Escape") $("#btn-pausa").click();
-    } else if (tela === "resultado" && e.key === "Enter" && !e.target.closest("button:not(#btn-revanche)")) {
-      e.preventDefault();
-      $("#btn-revanche").click();
+    } else if (tela === "resultado" && e.key === "Enter" && !e.target.closest("button")) {
+      // Enter aciona o botão principal visível: Revanche, Próxima luta, Continuar ou Ver resultado
+      const principal = $$(".resultado-acoes .btn-principal").find((b) => !b.hidden);
+      if (principal) {
+        e.preventDefault();
+        principal.click();
+      }
     }
   });
 

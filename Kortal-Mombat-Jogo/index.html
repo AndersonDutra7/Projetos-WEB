@@ -64,32 +64,34 @@
       <!-- ===================== TÍTULO ===================== -->
       <section class="tela tela-titulo" data-nome="titulo" aria-labelledby="titulo-jogo">
         <div class="titulo-centro">
-          <img class="titulo-emblema" src="img/emblema.webp" alt="" width="220" height="220" />
+          <!-- o emblema gira como uma moeda: cara (Ralph & Teddy) e coroa (o letreiro) -->
+          <div class="moeda" aria-hidden="true">
+            <div class="moeda-giro">
+              <img class="moeda-face moeda-frente" src="img/emblema.webp" alt="" width="220" height="220" />
+              <div class="moeda-face moeda-verso"><span>Kortal</span><span>Mombat</span></div>
+            </div>
+          </div>
           <h1 id="titulo-jogo" class="logo">
             <span>Kortal</span>
             <span>Mombat</span>
           </h1>
-          <p class="titulo-sub">O torneio dos lutadores cães</p>
 
-          <fieldset class="dificuldade">
-            <legend>Dificuldade</legend>
-            <label><input type="radio" name="dificuldade" value="facil" /> <span>Filhote</span></label>
-            <label><input type="radio" name="dificuldade" value="normal" checked /> <span>Guerreiro</span></label>
-            <label><input type="radio" name="dificuldade" value="dificil" /> <span>Imperador</span></label>
-          </fieldset>
-
-          <button class="btn btn-principal btn-grande" id="btn-comecar" type="button">
-            Começar <kbd>Enter</kbd>
-          </button>
+          <div class="modos" role="group" aria-label="Modo de jogo">
+            <button class="btn btn-principal btn-grande" id="btn-torneio" type="button">
+              Torneio <kbd>Enter</kbd>
+            </button>
+            <button class="btn btn-grande" id="btn-amistosa" type="button">Partida amistosa</button>
+          </div>
           <button class="btn-link" id="btn-como-jogar" type="button">Como jogar</button>
         </div>
 
         <aside class="ranking" aria-labelledby="ranking-titulo">
-          <h2 id="ranking-titulo">Ranking do torneio</h2>
+          <h2 id="ranking-titulo">Ranking · Imperador</h2>
           <ol id="ranking-lista">
             <li class="ranking-vazio">Carregando…</li>
           </ol>
-          <p class="ranking-nota" id="ranking-nota">O poder de quem vence sobe a cada luta registrada.</p>
+          <p class="ranking-nota" id="ranking-nota">Os 5 melhores torneios na modalidade Imperador.</p>
+          <button class="btn-link ranking-completo" id="btn-ranking-completo" type="button">Ver ranking completo</button>
         </aside>
 
         <footer class="titulo-rodape">
@@ -102,7 +104,7 @@
             Homenagem de fã a Mortal Kombat, sem vínculo com a franquia ·
             <a href="../Kortal-Mombat/">Conheça a API do torneio</a>
           </p>
-          <p>Voz do locutor gerada com <a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a> · Músicas d'O Poço e do Templo Shaolin geradas com <a href="https://elevenlabs.io/music" target="_blank" rel="noopener">Eleven Music</a></p>
+          <p>Voz do locutor gerada com <a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a> · Músicas geradas com <a href="https://elevenlabs.io/music" target="_blank" rel="noopener">Eleven Music</a>, inspiradas nas trilhas de Mortal Kombat 3, de Dan Forden</p>
         </footer>
       </section>
 
@@ -140,6 +142,17 @@
         <div class="selecao-acoes">
           <button class="btn" id="btn-arena-aleatoria" type="button">🎲 Arena aleatória</button>
         </div>
+      </section>
+
+      <!-- ===================== DESTINO (modalidade do torneio) ===================== -->
+      <section class="tela tela-destino" data-nome="destino" aria-labelledby="destino-titulo">
+        <div class="tela-topo">
+          <button class="btn-voltar" type="button" data-voltar aria-label="Voltar">‹ Voltar</button>
+          <h2 id="destino-titulo" class="tela-titulo-texto">Escolha seu destino</h2>
+          <span class="tela-passo" id="destino-passo">2 / 2</span>
+        </div>
+        <div class="destino" id="destino" role="listbox" aria-label="Modalidades do torneio"></div>
+        <p class="destino-dica" id="destino-dica"><kbd>←</kbd> <kbd>→</kbd> escolhe · <kbd>Enter</kbd> confirma</p>
       </section>
 
       <!-- ===================== VERSUS ===================== -->
@@ -183,6 +196,7 @@
             <h2 id="resultado-titulo" class="resultado-titulo"></h2>
             <dl class="resultado-numeros" id="resultado-numeros"></dl>
             <p class="resultado-api" id="resultado-api"></p>
+            <div class="placar-torneio" id="placar-torneio" hidden></div>
 
             <div class="narracao">
               <p class="narracao-rotulo">
@@ -195,11 +209,77 @@
             <div class="resultado-acoes">
               <button class="btn btn-principal" id="btn-revanche" type="button">Revanche <kbd>Enter</kbd></button>
               <button class="btn" id="btn-trocar" type="button">Trocar lutadores</button>
+              <button class="btn btn-principal" id="btn-proxima" type="button" hidden>Próxima luta <kbd>Enter</kbd></button>
+              <button class="btn btn-principal" id="btn-continuar" type="button" hidden>Continuar <kbd>Enter</kbd></button>
+              <button class="btn btn-principal" id="btn-encerrar" type="button" hidden>Ver resultado <kbd>Enter</kbd></button>
+              <button class="btn" id="btn-desistir" type="button" hidden>Desistir</button>
               <button class="btn" id="btn-menu" type="button">Menu</button>
             </div>
           </div>
         </div>
       </section>
+
+      <!-- ===================== FIM DO TORNEIO ===================== -->
+      <section class="tela tela-fim" data-nome="fim" aria-labelledby="fim-titulo">
+        <div class="resultado fim">
+          <div class="resultado-figura" id="fim-figura"></div>
+          <div class="resultado-info">
+            <p class="resultado-selo" id="fim-selo">Campeão</p>
+            <h2 id="fim-titulo" class="resultado-titulo"></h2>
+            <dl class="resultado-numeros" id="fim-numeros"></dl>
+
+            <form class="fim-form" id="fim-form" novalidate>
+              <label for="fim-apelido">Seu apelido no ranking</label>
+              <div class="fim-linha">
+                <input id="fim-apelido" name="apelido" type="text" maxlength="20" autocomplete="nickname" spellcheck="false"
+                  placeholder="Até 20 caracteres" data-foco />
+                <button class="btn btn-principal" id="btn-gravar" type="submit">Gravar</button>
+              </div>
+              <p class="fim-status" id="fim-status" role="status" aria-live="polite"></p>
+            </form>
+            <div class="fim-ranking" id="fim-ranking"></div>
+
+            <div class="resultado-acoes">
+              <button class="btn" id="btn-fim-novo" type="button">Novo torneio</button>
+              <button class="btn" id="btn-fim-menu" type="button">Menu</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== PARTIDA AMISTOSA ===================== -->
+      <dialog class="modal" id="modal-amistosa" aria-labelledby="amistosa-titulo">
+        <h2 id="amistosa-titulo">Partida amistosa</h2>
+        <p class="modal-nota">Luta livre, com arena à escolha. Não vale para o ranking do torneio.</p>
+        <form method="dialog" id="form-amistosa">
+          <fieldset class="dificuldade">
+            <legend>Oponente</legend>
+            <label><input type="radio" name="oponente" value="cpu" checked /> <span>Contra a CPU</span></label>
+            <label><input type="radio" name="oponente" value="humano" /> <span>2 jogadores</span></label>
+          </fieldset>
+          <fieldset class="dificuldade" id="amistosa-dificuldade">
+            <legend>Dificuldade</legend>
+            <label><input type="radio" name="dificuldade" value="facil" /> <span>Filhote</span></label>
+            <label><input type="radio" name="dificuldade" value="normal" checked /> <span>Guerreiro</span></label>
+            <label><input type="radio" name="dificuldade" value="dificil" /> <span>Imperador</span></label>
+          </fieldset>
+          <p class="modal-nota" id="amistosa-2p" hidden>
+            No mesmo teclado, um de cada vez: o Jogador 1 usa <kbd>1</kbd> a <kbd>5</kbd> e o Jogador 2 usa <kbd>6</kbd> a <kbd>0</kbd>.
+          </p>
+          <div class="modal-acoes">
+            <button class="btn" value="cancelar" type="submit">Voltar</button>
+            <button class="btn btn-principal" value="ok" type="submit">Escolher lutadores</button>
+          </div>
+        </form>
+      </dialog>
+
+      <!-- ===================== RANKING COMPLETO ===================== -->
+      <dialog class="modal modal-ranking" id="modal-ranking" aria-labelledby="ranking-completo-titulo">
+        <h2 id="ranking-completo-titulo">Ranking do torneio</h2>
+        <p class="modal-nota">Os 10 melhores de cada modalidade. Cada torneio terminado entra com o apelido de quem jogou.</p>
+        <div class="ranking-colunas" id="ranking-colunas"></div>
+        <form method="dialog"><button class="btn btn-principal">Fechar</button></form>
+      </dialog>
 
       <!-- ===================== COMO JOGAR ===================== -->
       <dialog class="modal" id="modal-ajuda" aria-labelledby="ajuda-titulo">
@@ -211,7 +291,10 @@
           <li><strong>Defesa</strong> <kbd>3</kbd>: reduz muito o próximo golpe recebido e recarrega energia.</li>
           <li><strong>Especiais</strong> <kbd>4</kbd> <kbd>5</kbd>: os golpes do lutador, vindos da API. Gastam energia ⚡.</li>
           <li><strong>Arenas perigosas</strong> podem ferir qualquer um dos dois. No quintal, Ralph &amp; Teddy às vezes trazem um petisco.</li>
-          <li>No fim, a luta é registrada na API e o vencedor ganha poder no ranking.</li>
+          <li><strong>Torneio:</strong> escolha o lutador e o destino. Filhote tem 7 adversários, Guerreiro 11 e Imperador os 15, com os chefes no fim da torre. Perdeu? Use um continue (3, 4 ou 5, conforme a modalidade), mas cada um custa 25% dos pontos.</li>
+          <li><strong>Pontos por luta:</strong> 100 por rodada vencida, vida que sobrou × 10, 25 por golpe acertado, 300 por Perfect e bônus de rapidez. No fim, o total é multiplicado por 1, 1,5 ou 2 e entra no ranking da modalidade.</li>
+          <li><strong>Partida amistosa:</strong> contra a CPU ou com 2 jogadores no mesmo teclado (Jogador 2 usa <kbd>6</kbd> a <kbd>0</kbd>). Não conta para o ranking.</li>
+          <li>Toda luta é registrada na API, e o vencedor ganha poder.</li>
         </ul>
         <form method="dialog"><button class="btn btn-principal">Entendi</button></form>
       </dialog>
