@@ -2546,42 +2546,64 @@ kbd {
 .resultado-api[data-estado="enviando"] {
   border-color: var(--ouro);
 }
-.narracao {
-  margin-bottom: 1.2rem;
+/* ─── FINAL DO PERSONAGEM ─── */
+.tela-final.ativa {
+  justify-content: center;
 }
-.narracao-rotulo {
+.final .resultado-info {
+  border-color: color-mix(in srgb, var(--ouro) 45%, var(--borda));
+  box-shadow: 0 0 40px color-mix(in srgb, var(--ouro) 12%, transparent);
+}
+.final-rotulo {
   display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin: 0 0 0.4rem;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0;
   font: 600 1.1rem var(--titulo);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   color: var(--ouro);
 }
-.narracao-fonte {
+.final-fonte {
   margin-left: auto;
   font: 600 0.72rem var(--corpo);
   text-transform: none;
   letter-spacing: 0;
   color: var(--texto-suave);
 }
-.narracao-texto {
-  min-height: 7rem;
-  max-height: 15rem;
+.final-titulo {
+  min-height: 1.1em;
+  font: 900 clamp(1.7rem, 3.6vw, 2.6rem) / 1.05 var(--logo);
+  text-transform: uppercase;
+  background: linear-gradient(180deg, var(--ouro-claro), var(--ouro) 45%, var(--ouro-escuro) 60%, var(--ouro));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.final-texto {
+  min-height: 12rem;
+  max-height: 46vh;
   overflow-y: auto;
-  padding: 0.8rem 0.9rem;
+  margin-bottom: 0.8rem;
+  padding: 1rem 1.1rem;
   border-radius: 10px;
   border: 1px solid var(--borda);
-  background: color-mix(in srgb, var(--fundo) 60%, transparent);
+  background: color-mix(in srgb, var(--fundo) 70%, transparent);
   white-space: pre-wrap;
-  font-size: 0.92rem;
-  line-height: 1.55;
+  font-size: 1rem;
+  line-height: 1.65;
 }
-.narracao-texto.digitando::after {
+.final-texto.digitando::after {
   content: "▌";
   color: var(--ouro);
   animation: pulsar 0.8s infinite;
+}
+.final-frase {
+  min-height: 1.4em;
+  margin: 0 0 1.1rem;
+  font: italic 600 1.15rem var(--titulo);
+  color: var(--ouro-claro);
+  text-align: right;
 }
 .resultado-acoes {
   display: flex;

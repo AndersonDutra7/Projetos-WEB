@@ -1,7 +1,7 @@
 /* =========================================================
    Kortal Mombat · O Torneio (jogo de luta por turnos)
    Consome a Kortal Mombat API: lutadores, golpes, arenas,
-   ranking, registro do combate e narração ao vivo (SSE).
+   ranking, registro do combate e o final de cada campeão.
    Se a API estiver dormindo, joga com dados/torneio.json.
    Para testar com a API local: ?api=http://localhost:3000
    ========================================================= */
@@ -521,6 +521,7 @@
     const posicao = (l) => (ORDEM_SELECAO.indexOf(l.id) + 1 || 999);
     estado.lutadores = [...dados.lutadores].sort((a, b) => posicao(a) - posicao(b) || a.id - b.id);
     estado.arenas = dados.arenas;
+    estado.finais = dados.finais || {};
     try {
       const imgs = await (await fetch("img/lutadores/disponiveis.json", { cache: "no-cache" })).json();
       imgs.forEach((f) => estado.imagens.add(f));
@@ -639,7 +640,7 @@
 
   /* ---------- telas ---------- */
   // música de cada tela (as telas sem música ficam em silêncio); na luta, cada arena tem o seu tema
-  const MUSICA_DA_TELA = { selecao: "selecao", arena: "selecao", destino: "selecao" };
+  const MUSICA_DA_TELA = { selecao: "selecao", arena: "selecao", destino: "selecao", final: "selecao" };
   const MUSICA_DA_ARENA = { 1: "poco", 2: "templo", 3: "floresta", 4: "covil", 5: "fosso" };
   const musicaDaTela = (tela) => (tela === "luta" ? MUSICA_DA_ARENA[estado.arena?.id] : MUSICA_DA_TELA[tela]) ?? null;
   function irPara(tela) {
@@ -1087,15 +1088,125 @@
     Som.confirmar();
     mostrarVersus();
   });
-  $("#btn-encerrar").addEventListener("click", () => fimDoTorneio());
+  $("#btn-encerrar").addEventListener("click", () => {
+    const t = estado.torneio;
+    if (t && t.indice >= t.regra.adversarios) mostrarFinal();
+    else fimDoTorneio();
+  });
   $("#btn-desistir").addEventListener("click", () => {
     pararContinue();
     fimDoTorneio();
   });
 
+  /* ---------- torneio: o final do personagem ---------- */
+  // quem vence a torre inteira ganha o epílogo do lutador, como nos finais de arcade;
+  // vem da API (IA ou o final escrito) e, com ela dormindo, da cópia local dos finais
+  async function mostrarFinal() {
+    const t = estado.torneio;
+    const eu = estado.p1;
+    const sessao = (t.sessaoFinal = (t.sessaoFinal || 0) + 1);
+    const viva = () => estado.torneio === t && t.sessaoFinal === sessao && jogo.dataset.tela === "final";
+    $(".tela-final").dataset.resultado = "vitoria";
+    $("#final-figura").setAttribute("style", corReino(eu));
+    $("#final-figura").innerHTML = figura(eu);
+    $("#final-lutador").textContent = `O final de ${eu.nome}`;
+    $("#final-fonte").textContent = "";
+    $("#final-titulo").textContent = "";
+    $("#final-texto").textContent = "";
+    $("#final-frase").textContent = "";
+    irPara("final");
+    Som.vitoria();
+
+    $("#final-texto").classList.add("digitando");
+    const final = t.epilogo || (t.epilogo = await pedirFinal(t, eu));
+    if (!viva()) return;
+    $("#final-fonte").textContent = final.fonte;
+    $("#final-titulo").textContent = final.titulo;
+    await digitarFinal(final.final, viva);
+    if (viva()) $("#final-frase").textContent = `“${final.frase_final}”`;
+  }
+
+  async function pedirFinal(t, eu) {
+    const adversarios = t.lutas.map((l) => l.adversario);
+    if (estado.online) {
+      try {
+        const r = await buscarAutenticado("/finais", {
+          metodo: "POST",
+          corpo: { lutador_id: eu.id, modalidade: t.modalidade, adversarios, continues: t.continues, pontos: pontosFinais(t) },
+        });
+        if (r.status === 200 && r.dados?.final) {
+          const ia = r.dados.modelo !== "simulado" && !r.dados.fallback;
+          return { ...r.dados, fonte: ia ? "escrito pela IA da API" : "da API" };
+        }
+      } catch (e) {
+        /* segue com o final local */
+      }
+    }
+    return { ...finalLocal(t, eu, adversarios), fonte: "final local" };
+  }
+
+  // o mesmo final da API, montado aqui: a abertura conta a campanha e o resto vem da cópia local
+  function finalLocal(t, eu, adversarios) {
+    const nomes = adversarios.map((id) => lutadorPorId(id)?.nome).filter(Boolean);
+    const inicio = t.continues === 0
+      ? `Sem gastar um único continue, ${eu.nome} subiu os ${adversarios.length} andares da torre ${t.regra.nome}`
+      : `Com ${t.continues} ${t.continues === 1 ? "continue" : "continues"} e muita teimosia, ${eu.nome} subiu os ${adversarios.length} andares da torre ${t.regra.nome}`;
+    // os chefes do caminho, na ordem da torre (o último adversário fecha a frase)
+    const chefes = nomes.slice(0, -1).filter((n) => ["Shiba Tsung", "Goro Bernardo", "Quan Chihuahua"].includes(n) && n !== eu.nome);
+    const pelo = chefes.length
+      ? ` ${chefes.length === 1 ? chefes[0] : `${chefes.slice(0, -1).join(", ")} e ${chefes.at(-1)}`} ${chefes.length === 1 ? "ficou" : "ficaram"} pelo caminho.`
+      : "";
+    const fim = adversarios.at(-1) === eu.id
+      ? " No último andar, o desafiante mais perigoso tinha uma cara conhecida."
+      : ` No último andar, ${nomes.at(-1)} caiu de vez.`;
+    const base = estado.finais?.[eu.id] || {
+      titulo: `${eu.nome}, campeão do torneio`,
+      paragrafos: [`${eu.nome} volta para ${eu.reino} com o troféu, e o reino inteiro late em sua homenagem.`],
+      frase: "Que vença o melhor focinho!",
+    };
+    return {
+      titulo: base.titulo,
+      final: [`${inicio} e fechou o torneio com ${formatarPontos(pontosFinais(t))} pontos.${pelo}${fim}`, ...base.paragrafos].join("\n\n"),
+      frase_final: base.frase,
+    };
+  }
+
+  async function digitarFinal(texto, viva) {
+    const alvo = $("#final-texto");
+    alvo.classList.add("digitando");
+    alvo.textContent = "";
+    if (reduzirMovimento) alvo.textContent = texto;
+    else {
+      for (const palavra of texto.split(/(\s+)/)) {
+        if (!viva()) return;
+        // Enter ou Continuar durante a digitação mostra o texto inteiro de uma vez
+        if (alvo.dataset.pular) {
+          alvo.textContent = texto;
+          break;
+        }
+        alvo.textContent += palavra;
+        alvo.scrollTop = alvo.scrollHeight;
+        await esperar(/\n/.test(palavra) ? 420 : 38);
+      }
+    }
+    delete alvo.dataset.pular;
+    alvo.classList.remove("digitando");
+  }
+
+  // o primeiro clique só completa o texto; o segundo segue para a gravação no ranking
+  $("#btn-final-continuar").addEventListener("click", () => {
+    const alvo = $("#final-texto");
+    if (alvo.classList.contains("digitando") && alvo.textContent) {
+      alvo.dataset.pular = "1";
+      return;
+    }
+    Som.confirmar();
+    fimDoTorneio({ semSom: true });
+  });
+
   /* ---------- torneio: fim e gravação no ranking ---------- */
   const CHAVE_APELIDO = "kortal:apelido";
-  function fimDoTorneio() {
+  function fimDoTorneio({ semSom = false } = {}) {
     pararContinue();
     const t = estado.torneio;
     if (!t) return voltarAoTitulo();
@@ -1130,7 +1241,7 @@
     $("#fim-ranking").innerHTML = pode ? "" : `<p class="ranking-nota">Vença pelo menos uma luta para entrar no ranking.</p>`;
     irPara("fim");
     trocarFundoMenu();
-    (campeao ? Som.vitoria : Som.derrota)();
+    if (!semSom) (campeao ? Som.vitoria : Som.derrota)();
     if (pode) entrada.focus({ preventScroll: true });
     else $("#btn-fim-novo").focus({ preventScroll: true });
   }
@@ -1709,8 +1820,6 @@
       <div><dt>Dano causado</dt><dd>${eu.stats.dano}</dd></div>
       <div><dt>Precisão</dt><dd>${precisao}%</dd></div>
       <div><dt>Especiais acertados</dt><dd>${especiaisAcertados}</dd></div>`;
-    $("#narracao-texto").textContent = "";
-    $("#narracao-fonte").textContent = "";
     // no torneio, Revanche e Trocar dão lugar a Próxima luta, Continuar ou Ver resultado
     $(".tela-resultado").dataset.modo = torneio ? "torneio" : "amistosa";
     $("#btn-revanche").hidden = Boolean(torneio);
@@ -1721,11 +1830,9 @@
     trocarFundoMenu();
     if (torneio) resultadoDoTorneio(vencedor === luta.p1);
 
-    const contexto = { vencedor: vencedor.l, perdedor: perdedor.l, lado: vencedor, arena: estado.arena, luta };
-    const combateId = await registrarCombate(vencedor);
-    if (luta !== estado.luta) return;
-    if (combateId) await narrarPelaApi(combateId, contexto);
-    else await digitar(narracaoLocal(contexto), "narração local");
+    // a luta continua sendo registrada na API (o vencedor ganha poder); a narração
+    // de cada luta saiu: quem vence a torre inteira ganha o final do personagem
+    await registrarCombate(vencedor);
   }
 
   async function registrarCombate(vencedor) {
@@ -1776,75 +1883,6 @@
       el.textContent = "Não foi possível falar com a API agora. A luta valeu, mas não foi registrada.";
     }
     return null;
-  }
-
-  // narração em streaming: lê os eventos SSE da resposta do fetch
-  async function narrarPelaApi(id, contexto) {
-    const alvo = $("#narracao-texto");
-    try {
-      const resposta = await fetch(`${API}/combates/${id}/narracao/stream`, {
-        headers: { Authorization: `Bearer ${await obterToken()}` },
-      });
-      if (!resposta.ok || !resposta.body) throw new Error(String(resposta.status));
-      $("#narracao-fonte").textContent = "ao vivo da API";
-      alvo.classList.add("digitando");
-      const leitor = resposta.body.getReader();
-      const decodificador = new TextDecoder();
-      let resto = "";
-      let recebeu = false;
-      for (;;) {
-        const { value, done } = await leitor.read();
-        if (done) break;
-        resto += decodificador.decode(value, { stream: true });
-        const blocos = resto.split("\n\n");
-        resto = blocos.pop();
-        for (const bloco of blocos) {
-          const evento = (bloco.match(/^event: (.+)$/m) || [])[1];
-          const dado = (bloco.match(/^data: (.+)$/m) || [])[1];
-          if (!dado) continue;
-          const json = JSON.parse(dado);
-          if (evento === "texto") {
-            alvo.textContent += json.texto;
-            recebeu = true;
-          }
-          if (evento === "erro") throw new Error(json.erro);
-        }
-      }
-      alvo.classList.remove("digitando");
-      if (!recebeu) throw new Error("vazia");
-    } catch (e) {
-      alvo.classList.remove("digitando");
-      alvo.textContent = "";
-      await digitar(narracaoLocal(contexto), "narração local");
-    }
-  }
-
-  async function digitar(texto, fonte) {
-    const alvo = $("#narracao-texto");
-    const luta = estado.luta;
-    $("#narracao-fonte").textContent = fonte;
-    alvo.classList.add("digitando");
-    if (reduzirMovimento) alvo.textContent = texto;
-    else {
-      for (const palavra of texto.split(/(\s+)/)) {
-        if (luta !== estado.luta || jogo.dataset.tela !== "resultado") return;
-        alvo.textContent += palavra;
-        await esperar(22);
-      }
-    }
-    alvo.classList.remove("digitando");
-  }
-
-  function narracaoLocal({ vencedor, perdedor, lado, arena, luta }) {
-    const v = lado || (luta.p1.l === vencedor ? luta.p1 : luta.p2);
-    const golpeFavorito = Object.entries(v.stats.especiais).sort((a, b) => b[1].acertos - a[1].acertos)[0];
-    const golpe = golpeFavorito ? v.golpes.find((g) => String(g.id) === golpeFavorito[0])?.nome : null;
-    const placar = `${Math.max(luta.p1.vitorias, luta.p2.vitorias)} a ${Math.min(luta.p1.vitorias, luta.p2.vitorias)}`;
-    return [
-      `Senhoras e senhores, bem-vindos à arena ${arena.nome}! ${arena.ambiente}. De um lado, ${vencedor.nome}, ${vencedor.raca.toLowerCase()} de ${vencedor.reino}. Do outro, ${perdedor.nome}, ${perdedor.raca.toLowerCase()} de ${perdedor.reino}.`,
-      `Foram ${luta.rodada} rodadas de pelos voando e latidos ecoando pelas arquibancadas. ${perdedor.nome} lutou com garra, mas não conseguiu segurar o ritmo.`,
-      `${golpe ? `Com ${golpe}, ` : "Golpe após golpe, "}${vencedor.nome} fechou a luta por ${placar} e deixou ${perdedor.nome} sem fôlego e sem petisco!`,
-    ].join("\n\n");
   }
 
   $("#btn-revanche").addEventListener("click", () => {
@@ -2009,11 +2047,15 @@
       } else if (e.key === "Escape") $("#btn-pausa").click();
     } else if (tela === "resultado" && e.key === "Enter" && !e.target.closest("button")) {
       // Enter aciona o botão principal visível: Revanche, Próxima luta, Continuar ou Ver resultado
-      const principal = $$(".resultado-acoes .btn-principal").find((b) => !b.hidden);
+      const principal = $$(".tela-resultado .resultado-acoes .btn-principal").find((b) => !b.hidden);
       if (principal) {
         e.preventDefault();
         principal.click();
       }
+    } else if (tela === "final" && e.key === "Enter" && !e.target.closest("button")) {
+      // Enter completa o texto do final e, depois, segue para o ranking
+      e.preventDefault();
+      $("#btn-final-continuar").click();
     }
   });
 

@@ -10,7 +10,7 @@
     />
     <meta name="theme-color" content="#0b0505" />
     <meta property="og:title" content="Kortal Mombat · O Torneio" />
-    <meta property="og:description" content="Luta por turnos com os lutadores cães, arenas animadas e narração ao vivo." />
+    <meta property="og:description" content="Luta por turnos com os lutadores cães, arenas animadas e um final para cada campeão." />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="img/emblema.webp" />
     <link rel="icon" href="img/favicon.png" type="image/png" />
@@ -198,14 +198,6 @@
             <p class="resultado-api" id="resultado-api"></p>
             <div class="placar-torneio" id="placar-torneio" hidden></div>
 
-            <div class="narracao">
-              <p class="narracao-rotulo">
-                <span class="narracao-microfone" aria-hidden="true">🎙</span> Narração do combate
-                <span class="narracao-fonte" id="narracao-fonte"></span>
-              </p>
-              <div class="narracao-texto" id="narracao-texto" aria-live="polite"></div>
-            </div>
-
             <div class="resultado-acoes">
               <button class="btn btn-principal" id="btn-revanche" type="button">Revanche <kbd>Enter</kbd></button>
               <button class="btn" id="btn-trocar" type="button">Trocar lutadores</button>
@@ -214,6 +206,22 @@
               <button class="btn btn-principal" id="btn-encerrar" type="button" hidden>Ver resultado <kbd>Enter</kbd></button>
               <button class="btn" id="btn-desistir" type="button" hidden>Desistir</button>
               <button class="btn" id="btn-menu" type="button">Menu</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== FINAL DO PERSONAGEM ===================== -->
+      <section class="tela tela-final" data-nome="final" aria-labelledby="final-titulo">
+        <div class="resultado final">
+          <div class="resultado-figura" id="final-figura"></div>
+          <div class="resultado-info">
+            <p class="final-rotulo"><span id="final-lutador"></span> <span class="final-fonte" id="final-fonte"></span></p>
+            <h2 id="final-titulo" class="resultado-titulo final-titulo"></h2>
+            <div class="final-texto" id="final-texto" aria-live="polite"></div>
+            <p class="final-frase" id="final-frase"></p>
+            <div class="resultado-acoes">
+              <button class="btn btn-principal" id="btn-final-continuar" type="button">Continuar <kbd>Enter</kbd></button>
             </div>
           </div>
         </div>
@@ -291,7 +299,7 @@
           <li><strong>Defesa</strong> <kbd>3</kbd>: reduz muito o próximo golpe recebido e recarrega energia.</li>
           <li><strong>Especiais</strong> <kbd>4</kbd> <kbd>5</kbd>: os golpes do lutador, vindos da API. Gastam energia ⚡.</li>
           <li><strong>Arenas perigosas</strong> podem ferir qualquer um dos dois. No quintal, Ralph &amp; Teddy às vezes trazem um petisco.</li>
-          <li><strong>Torneio:</strong> escolha o lutador e o destino. Filhote tem 7 adversários, Guerreiro 11 e Imperador os 15, com os chefes no fim da torre. Perdeu? Use um continue (3, 4 ou 5, conforme a modalidade), mas cada um custa 25% dos pontos.</li>
+          <li><strong>Torneio:</strong> escolha o lutador e o destino. Filhote tem 7 adversários, Guerreiro 11 e Imperador os 15, com os chefes no fim da torre. Perdeu? Use um continue (3, 4 ou 5, conforme a modalidade), mas cada um custa 25% dos pontos. Vença a torre inteira para ver o final do seu lutador.</li>
           <li><strong>Pontos por luta:</strong> 100 por rodada vencida, vida que sobrou × 10, 25 por golpe acertado, 300 por Perfect e bônus de rapidez. No fim, o total é multiplicado por 1, 1,5 ou 2 e entra no ranking da modalidade.</li>
           <li><strong>Partida amistosa:</strong> contra a CPU ou com 2 jogadores no mesmo teclado (Jogador 2 usa <kbd>6</kbd> a <kbd>0</kbd>). Não conta para o ranking.</li>
           <li>Toda luta é registrada na API, e o vencedor ganha poder.</li>

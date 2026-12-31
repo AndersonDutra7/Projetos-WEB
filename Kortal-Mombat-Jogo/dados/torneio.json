@@ -375,5 +375,127 @@
    "ambiente": "Gramado dos mascotes do torneio, com potes de ração e brinquedos espalhados",
    "nivel_perigo": 1
   }
- ]
+ ],
+ "finais": {
+  "1": {
+   "titulo": "O uivo que ninguém esquece",
+   "paragrafos": [
+    "Sub-Husky volta ao templo do clã Lin Kuei carregando o troféu, que chega às montanhas sem derreter uma gota. Os anciões preparam uma cerimônia de três dias; ele só pede um tapete perto da janela aberta e um balde de gelo.",
+    "Na mesma noite, o grão-mestre anuncia o novo plano do clã: transformar todos os guerreiros em cães-robôs, que não sentem frio, nem fome, nem vontade de buscar a bolinha. Sub-Husky recusa, uiva tão alto que congela a sala do conselho inteira e foge pela nevasca. Hoje ele vive escondido, caçado pela própria matilha. Nas noites de lua cheia, ainda se ouve um uivo que derruba a temperatura em dez graus."
+   ],
+   "frase": "O frio não perdoa. E não esquece."
+  },
+  "2": {
+   "titulo": "A vingança do osso enterrado",
+   "paragrafos": [
+    "Com o imperador no chão, os Deuses Antigos oferecem a Scorpermann qualquer recompensa: a vida de volta, um reino, um sofá só dele. O espectro pede uma coisa só: descobrir quem desenterrou o seu osso favorito, mil anos atrás.",
+    "A busca o leva às profundezas do Netherrealm, onde encontra o culpado: Quan Chihuahua, que usava o osso como cetro havia séculos. A coleira de correntes estala, o grito de \"Vem pra cá!\" ecoa pelos corredores de fogo, e o osso volta para o dono. Desde aquele dia, Quan treme ainda mais. Agora com motivo."
+   ],
+   "frase": "Vingança é um prato que se come frio. Com ração."
+  },
+  "3": {
+   "titulo": "O campeão que ronca",
+   "paragrafos": [
+    "Liu Pug volta ao Templo Shaolin com um troféu duas vezes maior que ele. Os monges preparam um banquete em sua honra, com discursos, tambores e fogos de artifício. Liu Pug ronca do primeiro ao último discurso.",
+    "Ao acordar, recebe a notícia de que Outworld já planeja o próximo torneio. Então ele começa a treinar uma nova geração de filhotes, ensinando que o chute bicicleta é noventa por cento coragem e dez por cento não tropeçar nas próprias dobrinhas. Teddy, o mascote do torneio, assiste a cada treino da janela e aprova com um bufo satisfeito."
+   ],
+   "frase": "Pequeno no tamanho, gigante no ronco."
+  },
+  "4": {
+   "titulo": "O deus que preferiu a grama",
+   "paragrafos": [
+    "Com o reino da Terra salvo, os Deuses Antigos convidam Raidálmata para viver entre eles, acima das nuvens, para sempre. Ele aceita, sobe num relâmpago e volta na mesma tarde: lá em cima não tem grama para rolar nem poça para pular.",
+    "Raidálmata decide continuar na Terra como guardião, vigiando os portais de Outworld com uma orelha em pé e outra caída. Durante as tempestades, há quem jure ver um dálmata brilhando no meio das nuvens, correndo atrás do próprio rabo de relâmpago. É ele, mantendo a forma."
+   ],
+   "frase": "Quando trovejar, é ele. Pode abrir a porta."
+  },
+  "5": {
+   "titulo": "A princesa volta para casa",
+   "paragrafos": [
+    "A queda de Pit Kahn quebra a magia que prendia Edenia a Outworld. Os portais se abrem, a luz volta ao reino, e Akitana pisa na grama de casa pela primeira vez em dez mil anos. A rainha a espera no portão, com a guia de passeio na boca.",
+    "Coroada diante do povo, Akitana publica os primeiros decretos do novo reinado: leques de aço só servem para abanar nos dias de calor, todo cidadão tem direito a um cafuné por dia e nenhum carteiro de Edenia será perseguido sem motivo. O reino nunca foi tão feliz. Os carteiros desconfiam."
+   ],
+   "frase": "Elegância também morde."
+  },
+  "6": {
+   "titulo": "O reinado da bagunça",
+   "paragrafos": [
+    "Sem o imperador, Mileenois sobe ao trono de Outworld antes que alguém tenha coragem de impedir. Ninguém tem. Seu primeiro decreto manda destruir todas as almofadas do palácio, uma por uma, pessoalmente, por ela.",
+    "O segundo decreto proíbe o banho em todo o império. O terceiro transforma a sala do trono em um campo de penas, espuma e chinelos mastigados. Os generais de Outworld juram lealdade de longe, a uma distância segura. O império nunca esteve tão bagunçado, e Mileenois nunca dormiu tão bem."
+   ],
+   "frase": "Quem precisa de coroa quando tem dentes?"
+  },
+  "7": {
+   "titulo": "Vitória por W.O.",
+   "paragrafos": [
+    "No topo da torre, Pit Kahn encontra o próprio reflexo: um impostor criado por Shiba Tsung para roubar o trono. O verdadeiro imperador o esmaga sem nem tirar a coroa, rindo alto o suficiente para os sete reinos ouvirem.",
+    "Satisfeito, ele se esparrama no trono e anuncia um torneio ainda maior, com prêmios em petisco e ele mesmo como atração principal. Os convites voam por todos os reinos. Ninguém se inscreve. Até hoje Pit Kahn conta essa história como a maior vitória da carreira: campeão invicto, por W.O."
+   ],
+   "frase": "Ajoelhem-se. Ou pelo menos sentem."
+  },
+  "8": {
+   "titulo": "O coronel do bebedouro",
+   "paragrafos": [
+    "Jaxador volta à base das Forças Especiais com o troféu debaixo do braço metálico e um relatório de quatrocentas páginas sobre a missão, todas babadas. Os generais leem o que dá para ler e o promovem a coronel na hora.",
+    "O primeiro ato no cargo novo é instalar um bebedouro em cada sala da base. O segundo é trocar o toque de despertar pelo barulho de um saco de ração sendo aberto. A tropa nunca acordou tão rápido. Os braços de metal ele continua usando, porque são ótimos para abrir a geladeira."
+   ],
+   "frase": "Missão cumprida. Agora, a ração."
+  },
+  "9": {
+   "titulo": "O faro nunca falha",
+   "paragrafos": [
+    "Terminado o torneio, Sonya Beagle não descansa: alguém fugiu do coliseu com metade dos petiscos do banquete. Ela fareja o rastro por três reinos, dois desertos e um salão de tosa, até encontrar Kanoodle escondido atrás de uma montanha de biscoitos.",
+    "Kanoodle confessa tudo e entrega o último biscoito como prova. Sonya volta ao quartel com o fugitivo na guia, recebe uma medalha e guarda a prova na gaveta. No dia seguinte a prova some, e o caso nunca é encerrado. É o único mistério que ela não quer resolver."
+   ],
+   "frase": "Pode correr. O nariz chega antes."
+  },
+  "10": {
+   "titulo": "Tudo tem preço",
+   "paragrafos": [
+    "Kanoodle sai do coliseu com o troféu e, na mesma noite, vende o objeto para um colecionador de Outworld por três sacos de ração premium e um bom shampoo. Os sócios do Dragão Negro descobrem o negócio no dia seguinte. Ele também vende os sócios.",
+    "Com o lucro, abre o salão de tosa mais caro de todos os reinos, o Dragão Negro Pet Spa. A fila dá a volta no quarteirão. Os clientes adoram o atendimento e ninguém comenta o olho laser que seca o pelo em dois segundos. Quem comenta paga a tosa em dobro."
+   ],
+   "frase": "Tudo tem preço. A tosa, mais ainda."
+  },
+  "11": {
+   "titulo": "Ninguém viu",
+   "paragrafos": [
+    "Sem patrão para proteger, Reptweiler descobre uma verdade incômoda: passou tantos anos invisível que o palácio inteiro esqueceu que ele existia. Ninguém nota quando ele vai embora. Ninguém nota nem quando ele volta para buscar a coleira.",
+    "Ele decide reconstruir Zaterra, o seu reino em ruínas, pedra por pedra e em silêncio. Os vizinhos reclamam de buracos de ácido no quintal e de petiscos que somem da tigela, mas ninguém consegue apontar o culpado. Zaterra cresce um pouco a cada noite, e ninguém vê o construtor."
+   ],
+   "frase": "Você não me viu. Ninguém vê."
+  },
+  "12": {
+   "titulo": "Primeiro o cochilo",
+   "paragrafos": [
+    "Kung Tzu volta ao Templo Shaolin e é recebido com festa. Os monges pedem, com todo o respeito, que ele aposente o chapéu de lâmina. Ele aceita a troca por um chapéu de palha, que, girando, ainda corta a grama do pátio em quatro segundos.",
+    "Ao lado de Liu Pug, ele passa a proteger o templo e a treinar os novos discípulos. Ralph, o mascote do torneio, inspira o lema gravado na entrada: \"Primeiro o cochilo, depois a luta\". Os discípulos seguem a primeira parte com uma disciplina impressionante."
+   ],
+   "frase": "Quem gira por último, gira melhor."
+  },
+  "13": {
+   "titulo": "O sorriso que sabe demais",
+   "paragrafos": [
+    "Ao derrotar o próprio mestre, Shiba Tsung absorve a alma de Pit Kahn, e com ela o apetite. Agora ele sabe tudo o que o imperador sabia, inclusive onde estão enterrados todos os ossos do palácio.",
+    "Com a forma do imperador, ele governa Outworld sem que ninguém perceba a troca. Os generais só começam a desconfiar quando o \"imperador\" passa a sorrir em todas as reuniões, a abanar o rabo durante os decretos e a sumir com todas as almas do escritório. Ninguém tem coragem de perguntar."
+   ],
+   "frase": "Sua alma é minha. Seu petisco também."
+  },
+  "14": {
+   "titulo": "O rei das montanhas",
+   "paragrafos": [
+    "Depois de séculos como guarda do imperador, Goro Bernardo vira o jogo e leva o troféu para Kuatan, a terra dos Shokan. O povo o recebe com uma festa que faz as montanhas tremerem, e ele é coroado rei ali mesmo.",
+    "O barril no pescoço agora carrega chocolate quente para os viajantes perdidos na neve. Ninguém morre de frio em Kuatan desde então. Na entrada do reino, uma placa avisa a quem chega: \"Resgatamos qualquer um. Mas ninguém desafia o rei.\""
+   ],
+   "frase": "Peso de quatro patas. Coração do mesmo tamanho."
+  },
+  "15": {
+   "titulo": "O ritual que nunca acaba",
+   "paragrafos": [
+    "Quan Chihuahua derrota o imperador e rouba os amuletos do palácio para realizar o ritual mais poderoso do Netherrealm: unir todos os reinos sob o seu comando. Falta só um detalhe. O ritual exige ficar parado por três minutos.",
+    "Ele treme e recomeça. Treme de novo e recomeça de novo. Já são duzentos anos de tentativas, e os reinos continuam livres graças a cada tremida. Os Deuses Antigos acompanham tudo de longe, com pipoca."
+   ],
+   "frase": "Três minutos. Só três minutos!"
+  }
+ }
 }
