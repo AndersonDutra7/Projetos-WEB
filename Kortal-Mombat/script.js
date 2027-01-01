@@ -142,6 +142,13 @@
   const PATA =
     '<svg class="lutador-pata" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="9" r="2.3"/><circle cx="9.5" cy="5" r="2.3"/><circle cx="14.5" cy="5" r="2.3"/><circle cx="19" cy="9" r="2.3"/><path d="M12 10.5c-3.2 0-6.5 4.6-6.5 7.3 0 1.9 1.5 2.7 3.2 2.7 1.4 0 2.2-.8 3.3-.8s1.9.8 3.3.8c1.7 0 3.2-.8 3.2-2.7 0-2.7-3.3-7.3-6.5-7.3Z"/></svg>';
 
+  // as artes dos lutadores são as mesmas do jogo (mesmo site): rosto no card, corpo inteiro na ficha.
+  // Lutador sem arte (um cadastrado pela rota de registro, por exemplo) fica com as iniciais.
+  const PASTA_ARTES = "../Kortal-Mombat-Jogo/img/";
+  const slug = (t) =>
+    String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const arquivoArte = (l) => `${String(l.id).padStart(2, "0")}-${slug(l.nome)}.webp`;
+
   function sigla(nome) {
     const partes = nome.split(/[\s-]+/).filter(Boolean);
     return (partes.length > 1 ? partes[0][0] + partes[1][0] : nome.slice(0, 2)).toUpperCase();
@@ -153,8 +160,9 @@
     grade.innerHTML = lista
       .map(
         (l) => `<li>
-          <button type="button" class="lutador" data-id="${l.id}" style="--cor: var(--${escapar(l.reino)}, var(--ouro))"
+          <button type="button" class="lutador com-rosto" data-id="${l.id}" style="--cor: var(--${escapar(l.reino)}, var(--ouro))"
             aria-pressed="${estado.escolhido === l.id}" aria-label="${escapar(l.nome)}, ${escapar(l.raca || "")}, ${escapar(l.reino)}, poder ${l.nivel_poder}">
+            <img class="lutador-rosto" src="${PASTA_ARTES}rostos/${arquivoArte(l)}" alt="" width="160" height="160" loading="lazy" />
             ${PATA}
             <span class="lutador-sigla" aria-hidden="true">${escapar(sigla(l.nome))}</span>
             <span class="lutador-nome">${escapar(l.nome)}</span>
@@ -168,6 +176,7 @@
 
   function desenharFicha(l, golpes) {
     $("#ficha").innerHTML = `
+      <img class="ficha-figura" src="${PASTA_ARTES}lutadores/${arquivoArte(l)}" alt="${escapar(l.nome)}" width="587" height="900" />
       <span class="ficha-reino" style="--cor: var(--${escapar(l.reino)}, var(--ouro))">${escapar(l.reino)}</span>
       <h3>${escapar(l.nome)}</h3>
       <p class="ficha-raca">${escapar(l.raca || "Raça desconhecida")}</p>
@@ -198,6 +207,18 @@
       desenharFicha(lutador, reserva?.golpes);
     }
   }
+
+  // sem arte: tira a imagem quebrada e volta para as iniciais
+  $("#grade-lutadores").addEventListener(
+    "error",
+    (e) => {
+      if (!e.target.matches?.(".lutador-rosto")) return;
+      e.target.closest(".lutador")?.classList.remove("com-rosto");
+      e.target.remove();
+    },
+    true,
+  );
+  $("#ficha").addEventListener("error", (e) => e.target.matches?.(".ficha-figura") && e.target.remove(), true);
 
   $("#grade-lutadores").addEventListener("click", (e) => {
     const botao = e.target.closest(".lutador");

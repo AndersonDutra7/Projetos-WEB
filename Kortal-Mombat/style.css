@@ -635,6 +635,39 @@ code {
   opacity: 0.9;
   text-shadow: 0 4px 18px color-mix(in srgb, var(--cor) 55%, transparent);
 }
+/* o rosto do jogo ocupa o alto do card e se dissolve no fundo, atrás do nome */
+.lutador {
+  overflow: hidden;
+}
+.lutador-rosto {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 92%);
+  mask-image: linear-gradient(180deg, #000 55%, transparent 92%);
+  transition: transform 0.3s;
+}
+.lutador:hover .lutador-rosto,
+.lutador[aria-pressed="true"] .lutador-rosto {
+  transform: scale(1.05);
+}
+.lutador.com-rosto .lutador-sigla {
+  display: none;
+}
+.lutador-nome,
+.lutador-raca,
+.lutador-poder {
+  position: relative;
+}
+.lutador-nome {
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+}
+[data-theme="light"] .lutador-nome {
+  text-shadow: 0 1px 4px rgba(255, 250, 240, 0.9);
+}
 .lutador-pata {
   position: absolute;
   right: 0.5rem;
@@ -681,6 +714,14 @@ code {
   color: var(--texto-suave);
   text-align: center;
   padding-top: 6rem;
+}
+/* a arte de corpo inteiro do jogo, à direita do nome */
+.ficha-figura {
+  float: right;
+  width: auto;
+  height: 210px;
+  margin: -0.4rem -0.4rem 0.4rem 0.8rem;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5));
 }
 .ficha-reino {
   display: inline-block;
