@@ -604,3 +604,83 @@ $("#logo")?.addEventListener("click", () => {
 /* ---------- ANO NO RODAPÉ ---------- */
 const ano = $("#ano");
 if (ano) ano.textContent = new Date().getFullYear();
+
+/* ---------- HOMENAGEM: A ESTRELA DO TEDDY ---------- */
+// flutua devagar pela tela, cinza e discreta; ao passar o mouse (ou tocar, ou Enter pelo teclado)
+// ela acende, para e abre a nota do Teddy
+const estrela = $("#estrela-teddy");
+if (estrela) {
+  const botao = $("#estrela-botao");
+  const nota = $("#estrela-nota");
+  const MARGEM = 24;
+  let aberta = false;
+  let fecharDepois = null;
+  let x = 0;
+  let y = 0;
+
+  const posicionar = (nx, ny) => {
+    x = nx;
+    y = ny;
+    estrela.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  };
+  // a nota abre para o lado e para a altura em que há espaço
+  const escolherLado = () => {
+    estrela.classList.toggle("para-esquerda", x > innerWidth / 2);
+    estrela.classList.toggle("para-cima", y > innerHeight / 2);
+  };
+  const abrir = () => {
+    clearTimeout(fecharDepois);
+    if (aberta) return;
+    aberta = true;
+    escolherLado();
+    nota.hidden = false;
+    // em tela pequena a nota não cabe inteira para um lado: desliza até caber, com margem
+    nota.style.translate = "";
+    const r = nota.getBoundingClientRect();
+    const dx = Math.max(12 - r.left, Math.min(0, innerWidth - 12 - r.right));
+    const dy = Math.max(12 - r.top, Math.min(0, innerHeight - 12 - r.bottom));
+    if (dx || dy) nota.style.translate = `${Math.round(dx)}px ${Math.round(dy)}px`;
+    estrela.classList.add("aberta");
+    botao.setAttribute("aria-expanded", "true");
+  };
+  const fechar = () => {
+    clearTimeout(fecharDepois);
+    aberta = false;
+    nota.hidden = true;
+    estrela.classList.remove("aberta");
+    botao.setAttribute("aria-expanded", "false");
+  };
+
+  if (ponteiroFino) {
+    estrela.addEventListener("mouseenter", abrir);
+    estrela.addEventListener("mouseleave", () => (fecharDepois = setTimeout(fechar, 450)));
+  }
+  botao.addEventListener("click", () => (aberta ? fechar() : abrir()));
+  estrela.addEventListener("focusout", (e) => !estrela.contains(e.relatedTarget) && fechar());
+  document.addEventListener("keydown", (e) => e.key === "Escape" && aberta && fechar());
+  document.addEventListener("pointerdown", (e) => aberta && !estrela.contains(e.target) && fechar());
+
+  if (movimentoReduzido) {
+    // sem animação: fica parada perto do canto, ainda escondida no fundo
+    const fixar = () => posicionar(innerWidth * 0.88, innerHeight * 0.32);
+    fixar();
+    addEventListener("resize", fixar);
+  } else {
+    // caminho de Lissajous bem lento (cerca de 4 minutos para cruzar a tela), que nunca se repete igual
+    const inicio = performance.now() - Math.random() * 600000;
+    const passo = (agora) => {
+      if (!aberta && !document.hidden) {
+        const t = (agora - inicio) / 1000;
+        const topo = 90; // abaixo do cabeçalho
+        const w = innerWidth - MARGEM * 2 - 46;
+        const h = innerHeight - topo - MARGEM - 46;
+        posicionar(
+          MARGEM + w * (0.5 + 0.47 * Math.sin((t * 2 * Math.PI) / 226)),
+          topo + h * (0.5 + 0.46 * Math.sin((t * 2 * Math.PI) / 314 + 1.3))
+        );
+      }
+      requestAnimationFrame(passo);
+    };
+    passo(performance.now()); // já nasce no caminho, sem aparecer no canto
+  }
+}

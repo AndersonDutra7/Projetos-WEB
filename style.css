@@ -2497,3 +2497,115 @@ body::before {
 .pagina-simples p {
   color: var(--muted);
 }
+
+/* ---------- HOMENAGEM: A ESTRELA DO TEDDY ---------- */
+/* cinza e quase transparente, se camufla na página; acende ao ser encontrada */
+.estrela-teddy {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 85;
+  will-change: transform;
+}
+.estrela-teddy.aberta {
+  z-index: 150;
+}
+.estrela-botao {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  opacity: 0.22;
+  cursor: pointer;
+  transition: opacity 0.6s, color 0.6s, filter 0.6s, transform 0.6s var(--ease);
+  animation: estrela-piscar 7s ease-in-out infinite;
+}
+.estrela-botao svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+.estrela-botao:hover,
+.estrela-botao:focus-visible,
+.estrela-teddy.aberta .estrela-botao {
+  opacity: 1;
+  color: var(--caramelo);
+  filter: drop-shadow(0 0 8px var(--caramelo));
+  transform: scale(1.35);
+  animation: none;
+}
+@keyframes estrela-piscar {
+  50% {
+    opacity: 0.1;
+  }
+}
+.estrela-nota {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 6px);
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 0.9rem;
+  align-items: start;
+  width: min(330px, calc(100vw - 60px));
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-sm);
+  background: var(--superficie-forte);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--sombra);
+  color: var(--texto);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  animation: estrela-nota 0.5s var(--ease);
+}
+.estrela-nota[hidden] {
+  display: none;
+}
+.estrela-teddy.para-esquerda .estrela-nota {
+  left: auto;
+  right: calc(100% + 6px);
+}
+.estrela-teddy.para-cima .estrela-nota {
+  top: auto;
+  bottom: 0;
+}
+.estrela-nota img {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--caramelo);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--caramelo) 45%, transparent);
+}
+.estrela-nota strong {
+  display: block;
+  margin-bottom: 0.3rem;
+  color: var(--caramelo);
+  font-size: 0.95rem;
+}
+.estrela-nota p {
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+}
+.estrela-nota p:last-child {
+  margin-bottom: 0;
+}
+@keyframes estrela-nota {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .estrela-botao,
+  .estrela-nota {
+    animation: none;
+  }
+}
