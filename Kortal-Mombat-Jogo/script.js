@@ -648,7 +648,16 @@
 
   /* ---------- telas ---------- */
   // música de cada tela (as telas sem música ficam em silêncio); na luta, cada arena tem o seu tema
-  const MUSICA_DA_TELA = { selecao: "selecao", arena: "selecao", destino: "selecao", final: "selecao" };
+  // o tema da tela inicial também toca no resultado de cada luta, no fim do torneio e no final do personagem
+  const MUSICA_DA_TELA = {
+    titulo: "titulo",
+    selecao: "selecao",
+    arena: "selecao",
+    destino: "selecao",
+    resultado: "titulo",
+    fim: "titulo",
+    final: "titulo",
+  };
   const MUSICA_DA_ARENA = { 1: "poco", 2: "templo", 3: "floresta", 4: "covil", 5: "fosso" };
   const musicaDaTela = (tela) => (tela === "luta" ? MUSICA_DA_ARENA[estado.arena?.id] : MUSICA_DA_TELA[tela]) ?? null;
   function irPara(tela) {
@@ -1974,13 +1983,16 @@
   // "Kortal Mombat!" na tela inicial: o navegador só deixa tocar depois do primeiro clique ou tecla,
   // então a fala sai na primeira interação ali (menos o Começar, que já leva à seleção) e a cada volta
   // a música da seleção já vai baixando enquanto o jogador está no título
+  // o tema do título é pedido já na abertura: com o áudio ainda bloqueado ele espera e começa no primeiro clique ou tecla
   setTimeout(() => Som.ligado && (Som.prepararTrilha("selecao"), Som.prepararTrilha("fim")), 1000);
+  Som.trilha(musicaDaTela("titulo"));
 
   let tituloFalado = false;
   function falarTitulo(e) {
     if (tituloFalado || jogo.dataset.tela !== "titulo") return;
     if (e && (e.target.closest?.("#btn-torneio, dialog") || e.key === "Enter")) return;
     tituloFalado = true;
+    Som.trilha(musicaDaTela("titulo"));
     Som.falar("titulo");
   }
   document.addEventListener("pointerdown", falarTitulo);
