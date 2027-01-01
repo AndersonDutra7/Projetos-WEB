@@ -1861,7 +1861,7 @@
     trocarFundoMenu();
     if (torneio) resultadoDoTorneio(vencedor === luta.p1);
 
-    // a luta continua sendo registrada na API (o vencedor ganha poder); a narração
+    // a luta continua sendo registrada na API (conta uma vitória no ranking); a narração
     // de cada luta saiu: quem vence a torre inteira ganha o final do personagem
     await registrarCombate(vencedor);
   }
@@ -1899,8 +1899,6 @@
         },
       });
       if (r.status === 201) {
-        const ganho = r.dados.ganho_poder ?? 0;
-        vencedor.l.nivel_poder = Math.min(100, vencedor.l.nivel_poder + ganho);
         el.dataset.estado = "ok";
         el.innerHTML = `Luta registrada na API: <b>combate #${r.dados.id}</b>.`;
         return r.dados.id;

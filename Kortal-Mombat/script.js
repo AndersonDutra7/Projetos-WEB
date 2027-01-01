@@ -293,7 +293,7 @@
       metodo: "POST",
       caminho: "/combates",
       titulo: "Registrar combate",
-      descricao: "Transação: grava o combate e aumenta o poder do vencedor. Sem vencedor_id, o servidor decide a luta.",
+      descricao: "Transação: grava o combate e os golpes usados. Sem vencedor_id, o servidor decide a luta.",
       corpo: { arena_id: 7, lutador1_id: 2, lutador2_id: 7 },
     },
     { metodo: "POST", caminho: "/combates/1/narracao", titulo: "Narração com IA", descricao: "Saída estruturada validada com Zod, com chamada de ferramenta e cache." },
@@ -475,7 +475,7 @@
     ["Combates", [
       ["GET", "/combates", "Autenticado", "Lista com os lutadores e a arena"],
       ["GET", "/combates/:id", "Autenticado", "Combate com os golpes usados"],
-      ["POST", "/combates", "Autenticado", "Registra em transação e atualiza o poder do vencedor"],
+      ["POST", "/combates", "Autenticado", "Registra o combate e os golpes usados em transação"],
       ["DELETE", "/combates/:id", "Admin", "Remove um combate"],
     ]],
     ["Inteligência artificial", [
