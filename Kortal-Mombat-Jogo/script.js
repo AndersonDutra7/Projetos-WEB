@@ -856,6 +856,7 @@
     desenharDestino();
     irPara("destino");
     focarDestino();
+    if (Som.ligado) Som.prepararTrilha("torre");
   }
 
   function htmlTorre(lista, { vencidos = 0 } = {}) {
@@ -945,6 +946,7 @@
         </div>
       </div>`;
     if (jogo.dataset.tela !== "destino") irPara("destino");
+    Som.trilha("torre"); // a torre tem música própria, tanto na descida quanto na subida entre as lutas
     const janela = $(".torre-janela", destino);
     const trilho = $(".torre-trilho", destino);
     const jogador = $(".torre-jogador", destino);

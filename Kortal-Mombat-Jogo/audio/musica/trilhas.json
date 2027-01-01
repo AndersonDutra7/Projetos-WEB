@@ -1,9 +1,10 @@
 {
-  "titulo": { "inicioLoop": 2.5001, "fimLoop": 31.4027, "volume": 1.5 },
+  "titulo": { "inicioLoop": 2.8661, "fimLoop": 35.71, "volume": 0.86 },
+  "torre": { "inicioLoop": 0.0455, "fimLoop": 18.1319, "volume": 0.59 },
   "selecao": { "inicioLoop": 0, "fimLoop": 32, "volume": 1 },
   "fosso": { "inicioLoop": 2, "fimLoop": 50, "volume": 0.9 },
   "floresta": { "inicioLoop": 0, "fimLoop": 70.2439, "volume": 0.8 },
   "covil": { "inicioLoop": 0, "fimLoop": 53.7931, "volume": 0.7 },
-  "poco": { "inicioLoop": 29.5, "fimLoop": 67.76, "volume": 1.4 },
-  "templo": { "inicioLoop": 24.165, "fimLoop": 66.475, "volume": 1.7 }
+  "poco": { "inicioLoop": 33.5478, "fimLoop": 77.0251, "volume": 0.87 },
+  "templo": { "inicioLoop": 27.4852, "fimLoop": 75.5648, "volume": 0.77 }
 }
