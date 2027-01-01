@@ -311,6 +311,11 @@
     // devolve em ms quando ela termina, ou null se não havia música tocando
     async function encerrarTrilha() {
       if (!trilhaAtual || !ligado) return null;
+      return batida();
+    }
+    // a mesma batida, tocada uma vez: no K.O. e na entrada da tela de versus
+    async function batida() {
+      if (!ligado) return null;
       const buffer = await carregarMusica("fim");
       pararTrilha(0.04);
       trilhaPedida = null;
@@ -386,6 +391,9 @@
       falar,
       trilha,
       encerrarTrilha,
+      batida,
+      // corta a música na hora (sem o fade da troca de tela)
+      cortarTrilha: () => (pararTrilha(0.04), (trilhaPedida = null)),
       // baixa e decodifica a música antes de precisar dela (decodificar não exige clique)
       prepararTrilha: (nome) => void carregarMusica(nome),
       // várias falas seguidas, cada uma entrando quando a voz da anterior termina
@@ -658,16 +666,19 @@
   /* ---------- seleção de lutadores ---------- */
   const grade = $("#grade-lutadores");
 
+  // tamanho da palavra mais longa do nome: a fonte do card encolhe só quando ela não cabe
+  const maiorPalavra = (nome) => Math.max(...nome.split(/\s+/).map((p) => p.length));
+
   function desenharSelecao() {
     grade.innerHTML = estado.lutadores
       .map((l, i) => {
         const marca = estado.p1?.id === l.id ? "p1" : estado.passo === "p2" && estado.p2?.id === l.id ? "p2" : "";
         return `<li role="none">
-          <button class="card-lutador" role="option" type="button" style="${corReino(l)}" data-i="${i}"
+          <button class="card-lutador" role="option" type="button" style="${corReino(l)};--maior:${maiorPalavra(l.nome)}" data-i="${i}"
             aria-selected="${i === estado.cursor}" data-marca="${marca}"
             aria-label="${escapar(l.nome)}, ${escapar(l.raca)}, ${escapar(l.reino)}">
             <span class="card-figura">${figura(l)}</span>
-            <span class="card-nome">${escapar(l.nome)}</span>
+            <span class="card-nome">${l.nome.split(/\s+/).map((p) => `<span>${escapar(p)}</span>`).join(" ")}</span>
           </button>
         </li>`;
       })
@@ -699,7 +710,7 @@
       <div class="previa-figura">${figura(l)}</div>
       <div class="previa-dados">
         <h3>${escapar(l.nome)}</h3>
-        <p class="previa-raca">${escapar(l.raca)} · <span class="previa-reino">${escapar(l.reino)}</span></p>
+        <p class="previa-raca"><span>${escapar(l.raca)}</span><span class="previa-reino">${escapar(l.reino)}</span></p>
         <div class="previa-poder" title="Nível de poder"><span style="width:${l.nivel_poder}%"></span><b>${l.nivel_poder}</b></div>
         <ul class="previa-golpes">${(l.golpes || []).map((g) => `<li><span>${escapar(g.nome)}</span><b>${g.dano}</b></li>`).join("")}</ul>
       </div>`;
@@ -1326,10 +1337,19 @@
         <p class="versus-nome">${escapar(p2.nome)}</p>
         <p class="versus-raca">${escapar(p2.raca)} · ${escapar(p2.reino)}</p>
       </div>`;
+    // a música da seleção corta seco e entra a batida "TUM, du-du DUM!" (uma vez só);
+    // quando ela acaba, o locutor anuncia o versus
+    Som.cortarTrilha();
     irPara("versus");
     if (MUSICA_DA_ARENA[arena.id] && Som.ligado) Som.prepararTrilha(MUSICA_DA_ARENA[arena.id]);
-    Som.falar("versus").then((ms) => ms === null && Som.gongo());
-    await Promise.all([esperar(reduzirMovimento ? 1200 : 2600), buscarGolpes(p1), buscarGolpes(p2)]);
+    const anuncio = (async () => {
+      const b = await Som.batida();
+      if (b !== null) await esperar(b);
+      const ms = await Som.falar("versus");
+      if (ms === null) Som.gongo();
+      else await esperar(ms);
+    })();
+    await Promise.all([esperar(reduzirMovimento ? 1200 : 2600), anuncio, buscarGolpes(p1), buscarGolpes(p2)]);
     iniciarLuta();
   }
 
@@ -1871,9 +1891,7 @@
         const ganho = r.dados.ganho_poder ?? 0;
         vencedor.l.nivel_poder = Math.min(100, vencedor.l.nivel_poder + ganho);
         el.dataset.estado = "ok";
-        el.innerHTML = `Luta registrada na API: <b>combate #${r.dados.id}</b>. ${escapar(vencedor.l.nome)} ${
-          ganho ? `ganhou <b>+${ganho}</b> de poder` : "já está no poder máximo"
-        }.`;
+        el.innerHTML = `Luta registrada na API: <b>combate #${r.dados.id}</b>.`;
         return r.dados.id;
       }
       el.dataset.estado = "erro";
@@ -1956,7 +1974,7 @@
   // "Kortal Mombat!" na tela inicial: o navegador só deixa tocar depois do primeiro clique ou tecla,
   // então a fala sai na primeira interação ali (menos o Começar, que já leva à seleção) e a cada volta
   // a música da seleção já vai baixando enquanto o jogador está no título
-  setTimeout(() => Som.ligado && Som.prepararTrilha("selecao"), 1000);
+  setTimeout(() => Som.ligado && (Som.prepararTrilha("selecao"), Som.prepararTrilha("fim")), 1000);
 
   let tituloFalado = false;
   function falarTitulo(e) {

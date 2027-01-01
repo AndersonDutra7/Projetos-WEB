@@ -37,6 +37,7 @@
     <script src="silhuetas.js" defer></script>
     <script src="arenas.js" defer></script>
     <script src="script.js" defer></script>
+    <script src="fogo.js" defer></script>
   </head>
   <body>
     <div class="jogo" id="jogo" data-tela="titulo">
@@ -64,17 +65,21 @@
       <!-- ===================== TÍTULO ===================== -->
       <section class="tela tela-titulo" data-nome="titulo" aria-labelledby="titulo-jogo">
         <div class="titulo-centro">
-          <!-- o emblema gira como uma moeda: cara (Ralph & Teddy) e coroa (o letreiro) -->
+          <div class="titulo-marca">
+          <!-- fogo subindo do letreiro até a moeda (fogo.js) -->
+          <canvas class="fogo-titulo" id="fogo-titulo" aria-hidden="true"></canvas>
+          <!-- o emblema gira como uma moeda: cara (Ralph & Teddy) e coroa (o monograma KM) -->
           <div class="moeda" aria-hidden="true">
             <div class="moeda-giro">
               <img class="moeda-face moeda-frente" src="img/emblema.webp" alt="" width="220" height="220" />
-              <div class="moeda-face moeda-verso"><span>Kortal</span><span>Mombat</span></div>
+              <img class="moeda-face moeda-verso" src="img/emblema-verso.webp" alt="" width="220" height="220" />
             </div>
           </div>
           <h1 id="titulo-jogo" class="logo">
             <span>Kortal</span>
             <span>Mombat</span>
           </h1>
+          </div>
 
           <div class="modos" role="group" aria-label="Modo de jogo">
             <button class="btn btn-principal btn-grande" id="btn-torneio" type="button">

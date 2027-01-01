@@ -344,6 +344,34 @@ kbd {
   text-align: center;
   gap: 0.9rem;
 }
+/* moeda e letreiro: o fogo fica entre os dois (na frente da moeda, atrás das letras) */
+.titulo-marca {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  isolation: isolate;
+}
+.titulo-marca .moeda {
+  position: relative;
+  z-index: 0;
+}
+.titulo-marca .logo {
+  position: relative;
+  z-index: 2;
+}
+.fogo-titulo {
+  position: absolute;
+  z-index: 1;
+  /* passa um pouco das bordas para as chamas não serem cortadas */
+  inset: -8% -14% 0;
+  width: 128%;
+  height: 108%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  filter: blur(2.5px); /* funde as partículas numa chama contínua */
+}
 /* o emblema gira na horizontal como uma moeda, sem parar e bem devagar:
    cara (Ralph & Teddy) e coroa (o letreiro) se revezam */
 .moeda {
@@ -351,14 +379,15 @@ kbd {
   width: var(--moeda);
   aspect-ratio: 1;
   perspective: 900px;
-  filter: drop-shadow(0 0 26px rgba(255, 110, 30, 0.45));
+  /* um pouco apagada para não brilhar mais que o resto da página */
+  filter: brightness(0.8) saturate(0.82) drop-shadow(0 0 22px rgba(255, 110, 30, 0.35));
 }
 .moeda-giro {
   position: relative;
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  animation: moeda 14s linear infinite;
+  animation: moeda 22s linear infinite;
 }
 @keyframes moeda {
   to {
@@ -373,39 +402,8 @@ kbd {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
-/* o verso repete o anel dourado do emblema (93% da imagem) com o fundo vermelho */
 .moeda-verso {
-  inset: 3.6%;
-  width: auto;
-  height: auto;
-  display: grid;
-  place-content: center;
-  border-radius: 50%;
   transform: rotateY(180deg);
-  background: linear-gradient(135deg, #ffe7a3, #b9852a 30%, #f6d37a 52%, #8a5a12 78%, #e8bd5a);
-  box-shadow: inset 0 0 0 2px #4a2c05, 0 0 0 1px #3b2504;
-  font: 900 calc(var(--moeda) * 0.15) / 0.95 var(--logo);
-  text-transform: uppercase;
-  text-align: center;
-}
-.moeda-verso::before {
-  content: "";
-  position: absolute;
-  inset: 8%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 42%, #a8151b 0%, #6a070b 45%, #1c0102 100%);
-  box-shadow: inset 0 0 0 2px #3b2504, 0 0 0 1px #ffe7a3;
-}
-.moeda-verso span {
-  position: relative;
-  background: linear-gradient(180deg, var(--ouro-claro) 0%, #f2c14e 42%, #8a5a12 58%, #f2c14e 78%, #ffe7a3 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.6));
-}
-.moeda-verso span + span {
-  font-size: 0.82em;
 }
 .logo {
   margin: 0;
@@ -416,16 +414,23 @@ kbd {
   font-size: clamp(3rem, 9vw, 6.4rem);
   letter-spacing: 0.02em;
 }
+/* o letreiro imita o "KM" do verso da moeda: ferro martelado com as bordas em brasa */
 .logo span {
   display: block;
-  background: linear-gradient(180deg, var(--ouro-claro) 0%, var(--ouro) 42%, var(--ouro-escuro) 58%, var(--ouro) 78%, var(--ouro-claro) 100%);
+  background:
+    linear-gradient(180deg, rgba(255, 236, 214, 0.35) 0%, transparent 38%, rgba(0, 0, 0, 0.35) 62%, rgba(255, 150, 70, 0.25) 100%),
+    url("img/ferro.webp") 0 0 / 180px,
+    linear-gradient(180deg, #a8968a, #5c4c44 55%, #8a766a); /* enquanto a textura não carrega */
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.55)) drop-shadow(0 0 22px rgba(255, 90, 20, 0.45));
+  -webkit-text-stroke: 1.5px #ff9a3c;
+  filter: drop-shadow(0 0 1px #ffb347) drop-shadow(0 0 6px rgba(255, 110, 20, 0.85)) drop-shadow(0 0 22px rgba(255, 60, 0, 0.55))
+    drop-shadow(0 4px 2px rgba(0, 0, 0, 0.7));
 }
 [data-theme="light"] .logo span {
-  filter: drop-shadow(0 2px 0 rgba(90, 50, 10, 0.35));
+  -webkit-text-stroke-color: #c2410c;
+  filter: drop-shadow(0 0 4px rgba(234, 88, 12, 0.55)) drop-shadow(0 3px 1px rgba(60, 25, 5, 0.45));
 }
 .logo span + span {
   padding-left: 0.6em;
@@ -970,8 +975,12 @@ kbd {
   display: grid;
   grid-template-columns: minmax(200px, 1fr) minmax(0, 2.1fr) minmax(200px, 1fr);
   gap: clamp(0.8rem, 2vw, 1.6rem);
-  align-items: start;
+  /* stretch: o card do oponente, ainda vazio, fica do tamanho do card do jogador */
+  align-items: stretch;
   align-content: start;
+}
+.selecao-centro {
+  align-self: start;
 }
 .selecao-centro {
   display: flex;
@@ -990,6 +999,7 @@ kbd {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 5;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -1013,13 +1023,16 @@ kbd {
   display: block;
   padding: 0.25rem 0.2rem;
   background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.85) 40%);
-  font: 600 clamp(0.85rem, 1.3vw, 1.1rem) / 1 var(--titulo);
+  /* nome inteiro: duas palavras quebram em duas linhas, e a fonte só encolhe
+     se a palavra mais longa (--maior letras) não couber na largura do card */
+  font: 600 min(clamp(0.85rem, 1.3vw, 1.1rem), calc((100cqi - 0.5rem) / (var(--maior, 8) * 0.56))) / 0.95 var(--titulo);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: #f4e9dc;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-wrap: balance;
+}
+.card-nome span {
+  white-space: nowrap; /* "Sub-Husky" não quebra no hífen */
 }
 .card-lutador[aria-selected="true"] {
   border-color: var(--ouro-claro);
@@ -1098,16 +1111,28 @@ kbd {
 .previa-p2 .previa-figura {
   transform: scaleX(-1);
 }
+.previa-dados {
+  container-type: inline-size;
+  min-width: 0;
+}
 .previa-dados h3 {
   margin: 0;
-  font: 600 2rem/1 var(--titulo);
+  font: 600 min(2rem, var(--nome-cqi, 12cqi))/1 var(--titulo);
   text-transform: uppercase;
   letter-spacing: 0.03em;
+  white-space: nowrap;
 }
 .previa-raca {
   margin: 0.2rem 0 0.6rem;
   font-size: 0.85rem;
   color: var(--texto-suave);
+}
+/* raça e reino sempre em linhas próprias: todos os cards ficam com a mesma altura */
+.previa-raca span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .previa-reino {
   color: var(--cor);
@@ -2476,9 +2501,6 @@ kbd {
   justify-self: center;
   width: 100%;
 }
-[data-resultado="vitoria"] .resultado-figura > * {
-  animation: comemorar 0.6s ease-in-out infinite alternate;
-}
 [data-resultado="derrota"] .resultado-figura {
   filter: grayscale(0.6) brightness(0.8);
   transform: rotate(-6deg);
@@ -2689,7 +2711,7 @@ kbd {
     min-height: 170px;
   }
   .previa-dados h3 {
-    font-size: 1.6rem;
+    font-size: min(1.6rem, var(--nome-cqi, 12cqi));
   }
 }
 
@@ -2761,7 +2783,7 @@ kbd {
     height: 120px;
   }
   .previa-dados h3 {
-    font-size: 1.3rem;
+    font-size: min(1.3rem, var(--nome-cqi, 12cqi));
   }
   .previa-golpes,
   .previa-poder {
@@ -2775,7 +2797,7 @@ kbd {
     font-size: 4rem;
   }
   .card-nome {
-    font-size: 0.72rem;
+    font-size: min(0.72rem, calc((100cqi - 0.2rem) / (var(--maior, 8) * 0.56)));
     padding: 0.2rem 0.1rem;
   }
   .card-lutador[data-marca]:not([data-marca=""])::after {
@@ -2795,17 +2817,19 @@ kbd {
       linear-gradient(170deg, color-mix(in srgb, var(--carmim) 55%, #0b0505) 0 49.4%, #f2c14e 49.4% 50.6%, #1a0606 50.6%),
       #0b0505;
   }
+  /* figura em cima, nome e raça embaixo: nada fica cortado na lateral */
   .versus-lado {
-    flex-direction: row;
-    gap: 1rem;
-    text-align: left;
-  }
-  .versus-p2 {
-    flex-direction: row-reverse;
-    text-align: right;
+    min-height: 0;
   }
   .versus-figura {
-    height: 30vh;
+    height: min(28vh, 60vw);
+  }
+  .versus-nome {
+    margin-top: 0.3rem;
+    font-size: clamp(1.6rem, 8vw, 2.2rem);
+  }
+  .versus-raca {
+    font-size: 0.8rem;
   }
   .versus-vs {
     font-size: 4.2rem;
