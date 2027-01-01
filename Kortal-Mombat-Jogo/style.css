@@ -707,10 +707,12 @@ kbd {
   -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent);
   mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent);
 }
+/* o trilho reserva à esquerda o espaço do rosto do jogador, para o conjunto todo (rosto + torre) ficar centralizado */
 .torre-trilho {
   position: absolute;
   top: 0;
   left: 50%;
+  padding-left: calc(var(--andar) + 16px);
   transform-origin: 50% 0;
   transition: opacity 0.4s;
 }
@@ -785,8 +787,9 @@ kbd {
     width: min(100%, 320px);
     min-height: 0;
   }
+  /* rosto + andar (3 rostos de largura) + folga cabem em qualquer celular, com margem */
   .torre-janela {
-    --andar: 72px;
+    --andar: min(72px, 18vw);
   }
   .torre-andar {
     width: calc(var(--andar) * 3);
@@ -2817,18 +2820,37 @@ kbd {
       linear-gradient(170deg, color-mix(in srgb, var(--carmim) 55%, #0b0505) 0 49.4%, #f2c14e 49.4% 50.6%, #1a0606 50.6%),
       #0b0505;
   }
-  /* figura em cima, nome e raça embaixo: nada fica cortado na lateral */
+  /* cada lutador numa linha: a figura numa coluna, nome e raça na outra (o P2 espelhado) */
   .versus-lado {
     min-height: 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "figura nome" "figura raca";
+    align-content: center;
+    align-items: end;
+    column-gap: 0.9rem;
+    width: 100%;
+    text-align: left;
+  }
+  .versus-p2 {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "nome figura" "raca figura";
+    text-align: right;
   }
   .versus-figura {
-    height: min(28vh, 60vw);
+    grid-area: figura;
+    height: min(30vh, 52vw);
   }
   .versus-nome {
-    margin-top: 0.3rem;
-    font-size: clamp(1.6rem, 8vw, 2.2rem);
+    grid-area: nome;
+    margin: 0;
+    font-size: clamp(1.4rem, 7.5vw, 2.2rem);
+    overflow-wrap: break-word;
   }
   .versus-raca {
+    grid-area: raca;
+    align-self: start;
+    margin-top: 0.35rem;
     font-size: 0.8rem;
   }
   .versus-vs {
